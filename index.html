@@ -1466,9 +1466,12 @@ function meshChunk(ci,cj){
           const glow=pal[3]===1;
           const tint=0.93+0.14*hash3(cx,yy,cz);
           const gp_=glow?gp:sp, gn_=glow?gn:sn, gc_=glow?gc:sc, gi_=glow?gi:si;
-          const base=gp_.length/3;
           for(let fi=0;fi<6;fi++){
             if(!faceVisible(cx,yy,cz,fi))continue;
+            // base must be per FACE: every face pushes its own 4 vertices, and
+            // its 6 indices must reference them. A per-voxel base aliases all
+            // extra faces of a voxel onto the first face's quad (see-through).
+            const base=gp_.length/3;
             const n=FACES[fi].n;
             for(let k=0;k<4;k++)_aoB[k]=cornerAO(cx,yy,cz,fi,k);
             // diagonal flip when the AO gradient prefers the other diagonal
