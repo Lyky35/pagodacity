@@ -1119,6 +1119,27 @@ function house(pl,stories){
     const half=hw-k;
     for(let x=ridgeX-half+1;x<=ridgeX+half-1;x++){setV(x,y,z0,P.plaster);setV(x,y,z1,P.plaster);}
   }
+  // --- detail pass: stone footing, timber framing, ring beams, balcony, doorstep
+  for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
+    const edge=x===x0||x===x1||z===z0||z===z1;
+    if(!edge)continue;
+    const yb=Math.min(g,groundAt(x,z));
+    for(let y=yb;y<=yTop;y++){
+      const v=getV(x,y,z);
+      if(v!==wallC&&v!==P.woodDark)continue; // never touch lattice windows / noren
+      if(y===yb)setV(x,y,z,P.wallStone);                    // stone footing course
+      else if(y===g+3||y===yTop)setV(x,y,z,P.woodDark);     // ring beams
+      else if(((x*7+z*3)%5)===0)setV(x,y,z,P.woodDark);     // vertical timber posts
+    }
+  }
+  if(stories===2){ // balcony: rail + posts projecting one voxel off the street face
+    const bz=faceNorth?z0-1:z1+1;
+    for(let x=x0;x<=x1;x++){
+      setV(x,g+5,bz,P.woodDark);
+      if(((x-x0)&1)===0)setV(x,g+4,bz,P.woodDark);
+    }
+  }
+  setV(dx,g,faceNorth?z0-1:z1+1,P.lightStone);              // doorstep stone
   ridgeSpots.push({x:ridgeX,y:yTop+1+Math.round(hw*0.55)+1,z:Math.floor((z0+z1)/2),district:pl.district});
   markBlocked(x0-1,z0-1,x1+1,z1+1);
 }
@@ -1540,47 +1561,110 @@ function makeChunkGeometry(d,withWin){
 }
 
 /* ================= WATER ================= */
-let seaMesh=null, inlandWater=null;
+// One shared shader for sea and inland water:
+//  - four travelling sine octaves displaced in the vertex stage, with the
+//    analytic gradient reused as the wave normal (so reflections ripple)
+//  - fresnel-weighted reflection sampled from a cube camera render of the
+//    scene (pagodas, castle and sky actually mirror in the water)
+//  - depth tint from a per-vertex attribute, sun glint as a tight specular
+let seaMesh=null, inlandWater=null, cubeRT=null, cubeCam=null;
+let refrEvery=6; // refresh the reflection cube every N frames
+const waterUni={
+  uTime:{value:0},
+  uEnv:{value:null},
+  uSunDir:{value:new THREE.Vector3(0,1,0)},
+  uSunCol:{value:new THREE.Color(1,1,1)},
+  // lighthouse beam projection (shared by sea + inland water shaders)
+  uBeamPos:{value:new THREE.Vector3(0,-999,0)},
+  uBeamDir:{value:new THREE.Vector3(0,0,1)},
+  uBeamCol:{value:new THREE.Color(0xffd9a0)},
+  uBeamI:{value:0},
+  uBeamAng:{value:0.115}
+};
+const WATER_VS=`
+uniform float uTime;
+uniform float uWave;
+attribute float aDrop;
+attribute float aTint;
+varying vec3 vW; varying vec3 vN; varying float vT;
+void main(){
+  vec3 p=position;
+  float h=0.0; vec2 gr=vec2(0.0);
+  vec2 d1=vec2(0.86,0.51), d2=vec2(-0.62,0.78), d3=vec2(0.35,-0.94), d4=vec2(-0.97,-0.24);
+  float a1,s1,f1,c1,a2,s2,f2,c2,a3,s3,f3,c3,a4,s4,f4,c4;
+  c1=dot(d1,p.xz)*0.11+uTime*1.05; h+=sin(c1)*0.16; gr+=d1*(0.11*cos(c1)*0.16);
+  c2=dot(d2,p.xz)*0.23+uTime*1.50; h+=sin(c2)*0.10; gr+=d2*(0.23*cos(c2)*0.10);
+  c3=dot(d3,p.xz)*0.47+uTime*2.10; h+=sin(c3)*0.05; gr+=d3*(0.47*cos(c3)*0.05);
+  c4=dot(d4,p.xz)*0.93+uTime*2.90; h+=sin(c4)*0.025;gr+=d4*(0.93*cos(c4)*0.025);
+  p.y+=h*uWave-aDrop;
+  vN=normalize(vec3(-gr.x*uWave,1.0,-gr.y*uWave));
+  vec4 wp=modelMatrix*vec4(p,1.0);
+  vW=wp.xyz; vT=aTint;
+  gl_Position=projectionMatrix*viewMatrix*wp;
+}`;
+const WATER_FS=`
+uniform samplerCube uEnv;
+uniform vec3 uDeep; uniform vec3 uShallow;
+uniform vec3 uSunDir; uniform vec3 uSunCol;
+uniform float uAlpha;
+uniform vec3 uBeamPos; uniform vec3 uBeamDir; uniform vec3 uBeamCol;
+uniform float uBeamI; uniform float uBeamAng;
+uniform float uTime;
+varying vec3 vW; varying vec3 vN; varying float vT;
+void main(){
+  vec3 n=normalize(vN);
+  vec3 v=normalize(cameraPosition-vW);
+  float ndv=max(dot(n,v),0.0);
+  float fres=0.04+0.96*pow(1.0-ndv,3.0);
+  vec3 base=mix(uDeep,uShallow,vT);
+  vec3 refl=textureCube(uEnv,reflect(-v,n)).rgb;
+  vec3 col=mix(base,refl,clamp(fres*1.2,0.0,1.0));
+  vec3 hv=normalize(uSunDir+v);
+  col+=uSunCol*pow(max(dot(n,hv),0.0),180.0)*1.2;
+  // lighthouse beam: soft-edged cone projected onto the water surface
+  vec3 bv=vW-uBeamPos;
+  float bd=length(bv);
+  bv/=max(bd,0.001);
+  float ba=dot(bv,uBeamDir);
+  float beamMask=smoothstep(cos(uBeamAng*1.35),cos(uBeamAng*0.55),ba);
+  float beamFade=smoothstep(430.0,70.0,bd);
+  col+=uBeamCol*uBeamI*beamMask*beamFade*(0.75+0.25*sin(uTime*2.0+bd*0.05));
+  gl_FragColor=vec4(col,mix(uAlpha,1.0,fres));
+}`;
+function waterMaterial(deep,shallow,wave,alpha,depthWrite){
+  return new THREE.ShaderMaterial({
+    transparent:true,depthWrite,
+    uniforms:{
+      uTime:waterUni.uTime,uEnv:waterUni.uEnv,uSunDir:waterUni.uSunDir,uSunCol:waterUni.uSunCol,
+      uBeamPos:waterUni.uBeamPos,uBeamDir:waterUni.uBeamDir,uBeamCol:waterUni.uBeamCol,
+      uBeamI:waterUni.uBeamI,uBeamAng:waterUni.uBeamAng,
+      uDeep:{value:deep},uShallow:{value:shallow},uWave:{value:wave},uAlpha:{value:alpha}
+    },
+    vertexShader:WATER_VS,fragmentShader:WATER_FS
+  });
+}
 function buildSea(){
   const geo=new THREE.PlaneGeometry(3000,3000,160,160);
   geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position;
-  const col=new Float32Array(pos.count*3);
-  const deep=[0x1d/255,0x3f/255,0x5e/255], shallow=[0x3d/255,0x8f/255,0xa6/255];
-  for(let i=0;i<pos.count;i++){
-    const x=pos.getX(i), z=pos.getZ(i);
-    const t=clamp01((landSDF(x,z)+14)/40); // 0 deep .. 1 near coast
-    const k=t*t;
-    col[i*3]=deep[0]+(shallow[0]-deep[0])*k;
-    col[i*3+1]=deep[1]+(shallow[1]-deep[1])*k;
-    col[i*3+2]=deep[2]+(shallow[2]-deep[2])*k;
-  }
-  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  const tint=new Float32Array(pos.count);
   // over inland water (river/canals) the plane is dropped below the riverbed
   // so its waves never poke through the river quads at SEA_Y-0.22
   const drop=new Float32Array(pos.count);
   for(let i=0;i<pos.count;i++){
-    const wx=Math.floor(pos.getX(i)),wz=Math.floor(pos.getZ(i));
+    const x=pos.getX(i), z=pos.getZ(i);
+    const t=clamp01((landSDF(x,z)+14)/40); // 0 deep .. 1 near coast
+    tint[i]=t*t;
+    const wx=Math.floor(x),wz=Math.floor(z);
     if(wx>=-320&&wx<320&&wz>=-320&&wz<320&&waterY[hidx(wx,wz)]>0)drop[i]=1.5;
   }
-  geo.userData.drop=drop;
-  const mat=new THREE.MeshPhongMaterial({vertexColors:true,specular:0x7fa6c6,shininess:70,transparent:true,opacity:0.94});
-  seaMesh=new THREE.Mesh(geo,mat);
+  geo.setAttribute('aTint',new THREE.Float32BufferAttribute(tint,1));
+  geo.setAttribute('aDrop',new THREE.Float32BufferAttribute(drop,1));
+  seaMesh=new THREE.Mesh(geo,waterMaterial(new THREE.Color(0x1d3f5e),new THREE.Color(0x3d8fa6),1.0,0.94,true));
   seaMesh.position.y=SEA_Y-0.25;
-  seaMesh.receiveShadow=true;
+  seaMesh.frustumCulled=false; // waves displace past the flat bounds
   seaMesh.renderOrder=1;
   return seaMesh;
-}
-function animateSea(frame){
-  if(!seaMesh)return;
-  const pos=seaMesh.geometry.attributes.position;
-  const arr=pos.array;
-  const drop=seaMesh.geometry.userData.drop;
-  for(let i=0;i<pos.count;i++){
-    const x=arr[i*3], z=arr[i*3+2];
-    arr[i*3+1]=Math.sin(x*0.012+frame*0.045)*0.22+Math.sin(z*0.017-frame*0.033)*0.18-drop[i];
-  }
-  pos.needsUpdate=true;
 }
 function buildInlandWater(){
   // merged quads over every water column (river, canals, moat, ponds, rice terraces)
@@ -1593,31 +1677,23 @@ function buildInlandWater(){
     if(getV(x,L-1,z)!==0)continue; // covered (rice tufts, bridges)
     const y=L-0.22;
     pos.push(x,y,z, x,y,z+1, x+1,y,z+1, x+1,y,z);
-    for(let k=0;k<4;k++)nor.push(0,1,0);
-    for(let k=0;k<4;k++)col.push(c[0],c[1],c[2]);
+    for(let k=0;k<4;k++){nor.push(0,1,0);col.push(c[0],c[1],c[2]);}
   }
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  const nq=pos.length/12;
+  const tint=new Float32Array(nq*4),drop=new Float32Array(nq*4);
+  for(let i=0;i<nq*4;i++){tint[i]=0.45;drop[i]=0;}
+  g.setAttribute('aTint',new THREE.Float32BufferAttribute(tint,1));
+  g.setAttribute('aDrop',new THREE.Float32BufferAttribute(drop,1));
   const idx=[];
-  for(let i=0;i<pos.length/12;i++){const b=i*4;idx.push(b,b+1,b+2,b,b+2,b+3);}
+  for(let i=0;i<nq;i++){const b=i*4;idx.push(b,b+1,b+2,b,b+2,b+3);}
   g.setIndex(idx);
   g.computeBoundingSphere();
-  const mat=new THREE.ShaderMaterial({
-    transparent:true,depthWrite:false,
-    uniforms:{uTime:{value:0}},
-    vertexShader:`varying vec3 vW; void main(){ vW=position; gl_Position=modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader:`
-      uniform float uTime; varying vec3 vW;
-      void main(){
-        float r=sin(vW.x*0.9+uTime*1.3)*sin(vW.z*0.8-uTime*1.1);
-        float r2=sin((vW.x+vW.z)*0.5+uTime*0.7);
-        vec3 col=vec3(0.20,0.50,0.60)*(0.9+0.18*r+0.08*r2);
-        gl_FragColor=vec4(col,0.8);
-      }`
-  });
-  inlandWater=new THREE.Mesh(g,mat);
+  inlandWater=new THREE.Mesh(g,waterMaterial(new THREE.Color(0x16455c),new THREE.Color(0x3d8fa6),0.35,0.8,false));
+  inlandWater.frustumCulled=false;
   inlandWater.renderOrder=2;
   return inlandWater;
 }/* ================= CREATURES ================= */
@@ -2177,6 +2253,9 @@ function updateDayNight(time){
   curSun.copy(C.sunLow).lerp(C.sunHigh,clamp01(sunDirV.y/0.5));
   su.sunColor.value.copy(curSun);
   su.sunIntensity.value=0.4+dayF;
+  // water reflection probe follows the sun
+  waterUni.uSunDir.value.copy(sunDirV);
+  waterUni.uSunCol.value.copy(curSun).multiplyScalar(0.3+dayF);
   skyMesh.position.copy(camera.position);
   // sun & moon discs
   sunDisc.position.copy(camera.position).addScaledVector(sunDirV,2300);
@@ -2346,6 +2425,7 @@ function applyQuality(q){
   if(q==='low')settings.sky=false;
   else settings.sky=true;
   $('uiSky').checked=settings.sky;
+  refrEvery=q==='low'?12:6;
 }
 function newCity(){
   const s=(Math.random()*0x7fffffff)|0;
@@ -2373,6 +2453,79 @@ function onResize(){
   if(composer)composer.setSize(window.innerWidth,window.innerHeight);
 }
 
+/* ================= LIGHTHOUSE BEAM ================= */
+// Rotating beam at the harbour lantern tower (lx=-42, lz=228 from genLandmarks):
+//  - additive volumetric cone = the visible light path through the air
+//  - THREE.SpotLight    = real projection light on terrain, piers and boats
+//  - water shader term  = the cone projected onto the sea surface (uBeam*)
+let beamGroup=null,beamPitch=null,beamCone=null,beamSpot=null,beamHalo=null;
+const beamDirV=new THREE.Vector3(0,0,1);
+function buildLighthouseBeam(){
+  const lx=-42,lz=228;
+  const gl=groundAt(lx,lz);           // lantern voxels sit at gl+15 (c05.landmarks)
+  beamGroup=new THREE.Group();
+  beamGroup.position.set(lx,gl+15.5,lz);
+  scene.add(beamGroup);
+  beamPitch=new THREE.Group();        // fixed downward tilt so the beam reaches the water
+  beamPitch.rotation.x=0.10;
+  beamGroup.add(beamPitch);
+  const LEN=300,R=Math.tan(0.14)*LEN; // ~8° full cone, 300 long
+  const geo=new THREE.ConeGeometry(R,LEN,48,1,true);
+  geo.translate(0,-LEN/2,0);          // apex to the origin ...
+  geo.rotateX(-Math.PI/2);            // ... and axis along +Z
+  const mat=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+    uniforms:{uCol:{value:new THREE.Color(0xffd9a0)},uI:{value:0}},
+    vertexShader:`
+      varying vec3 vN; varying vec3 vW; varying float vL;
+      void main(){
+        vL=clamp(position.z/${LEN.toFixed(1)},0.0,1.0);
+        vN=normalize(mat3(modelMatrix)*normal);
+        vec4 wp=modelMatrix*vec4(position,1.0);
+        vW=wp.xyz;
+        gl_Position=projectionMatrix*viewMatrix*wp;
+      }`,
+    fragmentShader:`
+      uniform vec3 uCol; uniform float uI;
+      varying vec3 vN; varying vec3 vW; varying float vL;
+      void main(){
+        vec3 v=normalize(cameraPosition-vW);
+        float rim=pow(1.0-abs(dot(normalize(vN),v)),1.4); // silhouette edges glow
+        float a=uI*pow(1.0-vL,1.7)*(0.30+0.70*rim);
+        gl_FragColor=vec4(uCol*a,a);
+      }`
+  });
+  beamCone=new THREE.Mesh(geo,mat);
+  beamCone.renderOrder=3;
+  beamCone.frustumCulled=false;
+  beamPitch.add(beamCone);
+  // real projection light (no shadows: the directional map already covers the city)
+  beamSpot=new THREE.SpotLight(0xffdca8,0,520,0.16,0.5,1.5);
+  beamSpot.position.set(0,0,1);
+  beamSpot.target.position.set(0,0,200);
+  beamPitch.add(beamSpot);
+  beamPitch.add(beamSpot.target);
+  // lamp halo
+  beamHalo=new THREE.Mesh(
+    new THREE.SphereGeometry(2.6,16,12),
+    new THREE.MeshBasicMaterial({color:0xfff3d0,transparent:true,opacity:0,
+      blending:THREE.AdditiveBlending,depthWrite:false}));
+  beamHalo.renderOrder=3;
+  beamGroup.add(beamHalo);
+}
+function updateBeam(time){
+  if(!beamGroup)return;
+  beamGroup.rotation.y=time*0.55;     // one full sweep every ~11.4 s
+  const mix=0.12+0.88*nightF;         // beam reads strongest at night
+  beamCone.material.uniforms.uI.value=0.6*mix;
+  beamSpot.intensity=2600*mix+150;
+  beamHalo.material.opacity=0.55*mix;
+  beamPitch.getWorldDirection(beamDirV);
+  waterUni.uBeamPos.value.copy(beamGroup.position);
+  waterUni.uBeamDir.value.copy(beamDirV);
+  waterUni.uBeamI.value=0.38*mix;
+}
+
 /* ================= MAIN LOOP ================= */
 let lastT=0;
 function loop(now){
@@ -2398,11 +2551,17 @@ function loop(now){
     t.y=Math.max(0,Math.min(120,t.y));
   }
   updateDayNight(time);
+  updateBeam(time);
   updateClouds(dt);
   updateCreatures(dt,time,nightF,camera.position);
-  // water
-  if(inlandWater)inlandWater.material.uniforms.uTime.value=time;
-  if((frameNo&1)===0)animateSea(frameNo);
+  // water: shared time uniform + periodic reflection-cube refresh
+  waterUni.uTime.value=time;
+  if(cubeCam&&(frameNo%refrEvery)===0){
+    const sv=seaMesh.visible,iv=inlandWater.visible;
+    seaMesh.visible=false;inlandWater.visible=false;
+    cubeCam.update(renderer,scene);
+    seaMesh.visible=sv;inlandWater.visible=iv;
+  }
   // bloom breathes with the night
   bloomPass.strength=settings.bloom*(1+nightF*0.6);
   composer.render();
@@ -2458,6 +2617,13 @@ async function boot(){
   controls.minDistance=30;controls.maxDistance=900;
   controls.minPolarAngle=0.1;controls.maxPolarAngle=1.5;
   controls.update();
+  // reflection probe: the water shader mirrors the scene from this cube camera
+  cubeRT=new THREE.WebGLCubeRenderTarget(settings.quality==='low'?64:128);
+  cubeCam=new THREE.CubeCamera(2,4000,cubeRT);
+  cubeCam.position.set(0,16,0);
+  scene.add(cubeCam);
+  waterUni.uEnv.value=cubeRT.texture;
+  buildLighthouseBeam();
   // materials for chunk meshes
   solidMat=new THREE.MeshLambertMaterial({vertexColors:true});
   solidMat.onBeforeCompile=sh=>{
