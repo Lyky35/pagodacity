@@ -469,7 +469,7 @@ async function genDistricts(){
         if((z0===5||z0===-13)&&Math.abs((x+Math.floor(w/2))%24)<=2)isStall=true;
         if(!isStall){
           const cx=x+Math.floor(w/2),cz=z0+Math.floor(d/2);
-          if(!blocked[hidx(cx,cz)])plots.push({x0:x,z0,z:w,d,district:districtAt(cx,cz)});
+          if(!blocked[hidx(cx,cz)])plots.push({x0:x,z0,w,d,district:districtAt(cx,cz)});
         }else{
           stallSpots.push({x0:x,z0:z0,w:Math.min(w,5)});
         }
@@ -1842,6 +1842,10 @@ function buildCreatures(){
     catsTail.setColorAt(i,tmpC.setRGB(col[0]*0.8,col[1]*0.8,col[2]*0.8));
   }
   for(const m of [catsBody,catsHead,catsTail])if(m.instanceColor)m.instanceColor.needsUpdate=true;
+  // put every creature mesh into the scene (updateCreatures only writes matrices)
+  scene.add(citizens,citizens.userData.parts[0],citizens.userData.parts[1]);
+  scene.add(boats,ships,koi,birds,petals,fireflies,skyL,riverL);
+  scene.add(catsBody,catsHead,catsTail);
 }
 function updateCreatures(dt,time,night,camPos){
   const showC=citizens&&citizens.visible;
@@ -2546,6 +2550,7 @@ globalThis.__PC_TEST__={
   setSeed(s){SEED=s|0;rng=mulberry32(SEED);noise2D=createNoise2D(mulberry32(SEED^0x9e3779b9));},
   resetWorld,genAll,meshWorld,meshChunk,connectivityCheck,voxelHash,
   get stats(){return{triangles:triCount,faces:faceCount,chunks:meshedChunks};},
+  get debug(){return{scene,camera,controls};},
   plotCount:()=>plots.length,
   graphSize:()=>graphNodes.length+' nodes / '+graphEdges.length+' edges',
   ridgeSpots:()=>ridgeSpots.length
