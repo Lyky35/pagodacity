@@ -1583,21 +1583,21 @@ const waterUni={
 };
 const WATER_VS=`
 uniform float uTime;
-uniform float uWave;
+uniform float uAmp;
+uniform float uFreq;
 attribute float aDrop;
 attribute float aTint;
-varying vec3 vW; varying vec3 vN; varying float vT;
+varying vec3 vW; varying float vT;
+// displacement uses only long swells: the sea grid is ~19 units per quad,
+// anything shorter aliases into spikes (normals are rebuilt per-fragment)
 void main(){
   vec3 p=position;
-  float h=0.0; vec2 gr=vec2(0.0);
-  vec2 d1=vec2(0.86,0.51), d2=vec2(-0.62,0.78), d3=vec2(0.35,-0.94), d4=vec2(-0.97,-0.24);
-  float a1,s1,f1,c1,a2,s2,f2,c2,a3,s3,f3,c3,a4,s4,f4,c4;
-  c1=dot(d1,p.xz)*0.11+uTime*1.05; h+=sin(c1)*0.16; gr+=d1*(0.11*cos(c1)*0.16);
-  c2=dot(d2,p.xz)*0.23+uTime*1.50; h+=sin(c2)*0.10; gr+=d2*(0.23*cos(c2)*0.10);
-  c3=dot(d3,p.xz)*0.47+uTime*2.10; h+=sin(c3)*0.05; gr+=d3*(0.47*cos(c3)*0.05);
-  c4=dot(d4,p.xz)*0.93+uTime*2.90; h+=sin(c4)*0.025;gr+=d4*(0.93*cos(c4)*0.025);
-  p.y+=h*uWave-aDrop;
-  vN=normalize(vec3(-gr.x*uWave,1.0,-gr.y*uWave));
+  vec2 xz=p.xz*uFreq;
+  vec2 d1=vec2(0.86,0.51), d2=vec2(-0.62,0.78);
+  float c1=dot(d1,xz)*0.055+uTime*0.90;
+  float c2=dot(d2,xz)*0.110+uTime*1.30;
+  float h=sin(c1)*0.30+sin(c2)*0.18;
+  p.y+=h*uAmp-aDrop;
   vec4 wp=modelMatrix*vec4(p,1.0);
   vW=wp.xyz; vT=aTint;
   gl_Position=projectionMatrix*viewMatrix*wp;
@@ -1607,12 +1607,28 @@ uniform samplerCube uEnv;
 uniform vec3 uDeep; uniform vec3 uShallow;
 uniform vec3 uSunDir; uniform vec3 uSunCol;
 uniform float uAlpha;
+uniform float uFreq; uniform float uNrm;
 uniform vec3 uBeamPos; uniform vec3 uBeamDir; uniform vec3 uBeamCol;
 uniform float uBeamI; uniform float uBeamAng;
 uniform float uTime;
-varying vec3 vW; varying vec3 vN; varying float vT;
+varying vec3 vW; varying float vT;
+// analytic wave field, evaluated per fragment: crisp ripple normals at any
+// viewing scale, with the short octaves faded out with distance to kill shimmer
 void main(){
-  vec3 n=normalize(vN);
+  vec2 xz=vW.xz*uFreq;
+  float t=uTime;
+  vec2 g=vec2(0.0);
+  vec2 d1=vec2(0.86,0.51), d2=vec2(-0.62,0.78), d3=vec2(0.35,-0.94);
+  vec2 d4=vec2(-0.97,-0.24), d5=vec2(0.62,0.78), d6=vec2(-0.50,0.86);
+  float c1=dot(d1,xz)*0.055+t*0.90; g+=d1*(0.055*cos(c1)*0.30);
+  float c2=dot(d2,xz)*0.110+t*1.30; g+=d2*(0.110*cos(c2)*0.18);
+  float c3=dot(d3,xz)*0.230+t*1.60; g+=d3*(0.230*cos(c3)*0.10);
+  float c4=dot(d4,xz)*0.470+t*2.20; g+=d4*(0.470*cos(c4)*0.05);
+  float c5=dot(d5,xz)*0.930+t*2.90; g+=d5*(0.930*cos(c5)*0.025);
+  float c6=dot(d6,xz)*1.700+t*3.60; g+=d6*(1.700*cos(c6)*0.012);
+  float dist=length(cameraPosition-vW);
+  float df=1.0/(1.0+dist*0.012);           // short-ripple fade with distance
+  vec3 n=normalize(vec3(-g.x*uNrm*df,1.0,-g.y*uNrm*df));
   vec3 v=normalize(cameraPosition-vW);
   float ndv=max(dot(n,v),0.0);
   float fres=0.04+0.96*pow(1.0-ndv,3.0);
@@ -1631,14 +1647,15 @@ void main(){
   col+=uBeamCol*uBeamI*beamMask*beamFade*(0.75+0.25*sin(uTime*2.0+bd*0.05));
   gl_FragColor=vec4(col,mix(uAlpha,1.0,fres));
 }`;
-function waterMaterial(deep,shallow,wave,alpha,depthWrite){
+function waterMaterial(deep,shallow,cfg,alpha,depthWrite){
   return new THREE.ShaderMaterial({
     transparent:true,depthWrite,
     uniforms:{
       uTime:waterUni.uTime,uEnv:waterUni.uEnv,uSunDir:waterUni.uSunDir,uSunCol:waterUni.uSunCol,
       uBeamPos:waterUni.uBeamPos,uBeamDir:waterUni.uBeamDir,uBeamCol:waterUni.uBeamCol,
       uBeamI:waterUni.uBeamI,uBeamAng:waterUni.uBeamAng,
-      uDeep:{value:deep},uShallow:{value:shallow},uWave:{value:wave},uAlpha:{value:alpha}
+      uDeep:{value:deep},uShallow:{value:shallow},uAlpha:{value:alpha},
+      uAmp:{value:cfg.amp},uFreq:{value:cfg.freq},uNrm:{value:cfg.nrm}
     },
     vertexShader:WATER_VS,fragmentShader:WATER_FS
   });
@@ -1660,7 +1677,7 @@ function buildSea(){
   }
   geo.setAttribute('aTint',new THREE.Float32BufferAttribute(tint,1));
   geo.setAttribute('aDrop',new THREE.Float32BufferAttribute(drop,1));
-  seaMesh=new THREE.Mesh(geo,waterMaterial(new THREE.Color(0x1d3f5e),new THREE.Color(0x3d8fa6),1.0,0.94,true));
+  seaMesh=new THREE.Mesh(geo,waterMaterial(new THREE.Color(0x1d3f5e),new THREE.Color(0x3d8fa6),{amp:1.0,freq:1.0,nrm:2.2},0.94,true));
   seaMesh.position.y=SEA_Y-0.25;
   seaMesh.frustumCulled=false; // waves displace past the flat bounds
   seaMesh.renderOrder=1;
@@ -1692,7 +1709,7 @@ function buildInlandWater(){
   for(let i=0;i<nq;i++){const b=i*4;idx.push(b,b+1,b+2,b,b+2,b+3);}
   g.setIndex(idx);
   g.computeBoundingSphere();
-  inlandWater=new THREE.Mesh(g,waterMaterial(new THREE.Color(0x16455c),new THREE.Color(0x3d8fa6),0.35,0.8,false));
+  inlandWater=new THREE.Mesh(g,waterMaterial(new THREE.Color(0x16455c),new THREE.Color(0x3d8fa6),{amp:0.10,freq:5.0,nrm:1.6},0.8,false));
   inlandWater.frustumCulled=false;
   inlandWater.renderOrder=2;
   return inlandWater;
@@ -2557,6 +2574,9 @@ function loop(now){
   // water: shared time uniform + periodic reflection-cube refresh
   waterUni.uTime.value=time;
   if(cubeCam&&(frameNo%refrEvery)===0){
+    // probe rides with the viewer: a fixed centre probe mirrors the city at
+    // the wrong parallax for water far from the middle of the map
+    cubeCam.position.set(camera.position.x,Math.max(camera.position.y,10),camera.position.z);
     const sv=seaMesh.visible,iv=inlandWater.visible;
     seaMesh.visible=false;inlandWater.visible=false;
     cubeCam.update(renderer,scene);
@@ -2618,7 +2638,7 @@ async function boot(){
   controls.minPolarAngle=0.1;controls.maxPolarAngle=1.5;
   controls.update();
   // reflection probe: the water shader mirrors the scene from this cube camera
-  cubeRT=new THREE.WebGLCubeRenderTarget(settings.quality==='low'?64:128);
+  cubeRT=new THREE.WebGLCubeRenderTarget(settings.quality==='low'?64:256);
   cubeCam=new THREE.CubeCamera(2,4000,cubeRT);
   cubeCam.position.set(0,16,0);
   scene.add(cubeCam);
