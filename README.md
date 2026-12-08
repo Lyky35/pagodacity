@@ -11,6 +11,7 @@ A huge, living, procedurally generated cyberpunk megacity with a neon-lit pagoda
 - Same seed, same city, on every machine. Share a city as a link: `index.html?seed=12345`.
 - Chunked face meshing with per-vertex ambient occlusion, night-first day/night cycle, heavy bloom, glowing neon palette, instanced flying cars on lane networks, patrol drones, rain, citizens with glowing visors, cargo barges, bio-koi, holo lanterns, data motes, rooftop cats and a smog sky.
 - Blade Runner dressing: neon corner tubes, parapet tube wraps, facade band courses and projecting sign boxes on the tenements, giant voxel mega-ads with framed glyph fields and baked scanlines on tall buildings, plus animated holo-billboards (procedural glyphs, scanlines, flicker, bright sweeps) standing off the rooftops of the tallest towers.
+- Neon respects the day/night cycle: every tube and ad powers down to dark glass in daylight, and at night a bright chase runs up the facades like the LED walls of the big cities, while the holo-billboards fade to a faint ghost by day.
 
 ## Run it
 

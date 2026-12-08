@@ -2698,8 +2698,14 @@ function buildHoloAds(){
     holoAds.push(m);
   }
 }
-function updateHoloAds(time){
-  for(let i=0;i<holoAds.length;i++)holoAds[i].material.uniforms.uTime.value=time;
+function updateHoloAds(time,night){
+  // projections wash out in daylight: keep a faint ghost, full power at night
+  const a=0.88*(0.12+0.88*night);
+  for(let i=0;i<holoAds.length;i++){
+    const u=holoAds[i].material.uniforms;
+    u.uTime.value=time;
+    u.uAlpha.value=a;
+  }
 }/* ================= APP STATE ================= */
 let renderer,scene,camera,controls,composer,bloomPass,solidMat,glowMat;
 let sun,moonLight,hemi,skyMesh,sunDisc,moonDisc,starField,cloudMesh;
@@ -2707,6 +2713,9 @@ const CLOUD_DAY=new THREE.Color(0x4a3a5e),CLOUD_NIGHT=new THREE.Color(0x16101f);
 let pointLights=[];
 let cloudState=[];
 const windowGlow={value:0};
+// shared neon power uniforms: uNeonGlow = night factor (0 day .. 1 night),
+// uNeonTime drives the rising chase; referenced by glowMat's onBeforeCompile
+const neonGlow={value:0},neonTime={value:0};
 let timeOfDay=0.82,timeSpeed=1,lastActive=0,tween=null; // the city boots at night
 const DAY_LEN=180;
 let fpsFrames=0,fpsTime=0,fpsVal=0,frameNo=0;
@@ -2856,6 +2865,8 @@ function updateDayNight(time){
   scene.fog.density=(0.0013+nightF*0.0011)*settings.fog;
   // night window glow + lantern point lights
   windowGlow.value=nightF;
+  neonGlow.value=nightF;
+  neonTime.value=time;
   const flick=0.86+0.14*Math.sin(time*11.3)*Math.sin(time*7.1+1.7);
   for(let i=0;i<pointLights.length;i++){
     pointLights[i].intensity=nightF*95*flick*(0.9+0.1*Math.sin(time*13+i*2.3));
@@ -3127,7 +3138,7 @@ function loop(now){
   updateBeam(time);
   updateClouds(dt);
   updateCreatures(dt,time,nightF,camera.position);
-  updateHoloAds(time);
+  updateHoloAds(time,nightF);
   // water: shared time uniform + periodic reflection-cube refresh
   waterUni.uTime.value=time;
   if(cubeCam&&(frameNo%refrEvery)===0){
@@ -3213,6 +3224,26 @@ async function boot(){
       .replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive + vec3(0.55,0.8,1.0)*2.0*vWinLit*uNightLit;');
   };
   glowMat=new THREE.MeshBasicMaterial({vertexColors:true});
+  // neon power logic: by day every tube is dark glass; at night they light and
+  // a bright chase runs UP the facades like the LED walls of the big cities
+  glowMat.onBeforeCompile=sh=>{
+    sh.uniforms.uNeonGlow=neonGlow;
+    sh.uniforms.uNeonTime=neonTime;
+    sh.vertexShader=sh.vertexShader
+      .replace('#include <common>','#include <common>\nvarying vec3 vNeonW;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvNeonW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader
+      .replace('#include <common>','#include <common>\nuniform float uNeonGlow;\nuniform float uNeonTime;\nvarying vec3 vNeonW;')
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        float nite=uNeonGlow;
+        float lum=dot(diffuseColor.rgb,vec3(0.3333));
+        vec3 offCol=mix(vec3(lum),diffuseColor.rgb,0.22)*0.09+vec3(0.010,0.012,0.018);
+        float band=fract(vNeonW.y*0.052-uNeonTime*0.50);
+        float chase=smoothstep(0.36,0.0,1.0-band);
+        float flick=0.88+0.12*sin(uNeonTime*6.3+vNeonW.y*2.1+vNeonW.x*0.7);
+        vec3 litCol=diffuseColor.rgb*(0.72+1.05*chase)*flick;
+        diffuseColor.rgb=mix(offCol,litCol,clamp(nite*1.15,0.0,1.0));`);
+  };
   addToScene=(bucket,ci,cj,d)=>{
     const geo=makeChunkGeometry(d,bucket==='solid');
     const mesh=new THREE.Mesh(geo,bucket==='solid'?solidMat:glowMat);

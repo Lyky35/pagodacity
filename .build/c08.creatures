@@ -577,6 +577,12 @@ function buildHoloAds(){
     holoAds.push(m);
   }
 }
-function updateHoloAds(time){
-  for(let i=0;i<holoAds.length;i++)holoAds[i].material.uniforms.uTime.value=time;
+function updateHoloAds(time,night){
+  // projections wash out in daylight: keep a faint ghost, full power at night
+  const a=0.88*(0.12+0.88*night);
+  for(let i=0;i<holoAds.length;i++){
+    const u=holoAds[i].material.uniforms;
+    u.uTime.value=time;
+    u.uAlpha.value=a;
+  }
 }
