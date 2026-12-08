@@ -491,3 +491,92 @@ function updateCreatures(dt,time,night,camPos){
     catsTail.instanceMatrix.needsUpdate=true;
   }
 }
+
+/* ================= HOLO BILLBOARDS ================= */
+// Animated Blade Runner ad panels on the tallest towers: procedural glyph
+// fields, travelling scanlines, per-cell flicker and a slow bright sweep.
+// Spots are collected by genBillboards() (c06); meshes are built here.
+let holoAds=[];
+const HOLO_VS=`
+#include <fog_pars_vertex>
+varying vec2 vUv;
+void main(){
+  vUv=uv;
+  vec4 mvPosition=modelViewMatrix*vec4(position,1.0);
+  gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const HOLO_FS=`
+#include <fog_pars_fragment>
+uniform vec3 uColA; uniform vec3 uColB;
+uniform float uTime; uniform float uSeed; uniform float uAlpha;
+varying vec2 vUv;
+float h21(vec2 p){
+  p=fract(p*vec2(123.34,456.21));
+  p+=dot(p,p+45.32);
+  return fract(p.x*p.y);
+}
+void main(){
+  vec2 grid=vec2(26.0,14.0);
+  vec2 cell=floor(vUv*grid);
+  vec2 f=fract(vUv*grid);
+  float r=h21(cell+uSeed);
+  float r2=h21(cell*1.71+uSeed+3.1);
+  float on=step(0.30,r);
+  // two glyph variants per cell: framed pixel or horizontal bar
+  float box=step(0.10,f.x)*step(f.x,0.90)*step(0.10,f.y)*step(f.y,0.90);
+  float bar=step(0.30,abs(f.y-0.5))*step(0.08,f.x)*step(f.x,0.85);
+  float shape=mix(box,bar,step(0.55,r2));
+  float flick=0.72+0.28*sin(uTime*(2.0+r*9.0)+r*47.0);
+  float drop=step(0.05,fract(r*91.7+floor(uTime*(1.5+r*2.0)+r*13.0)*0.37));
+  float scan=0.86+0.14*sin(vUv.y*220.0-uTime*8.0);
+  float bandPos=fract(uTime*0.045+uSeed*0.137);
+  float band=smoothstep(0.10,0.0,abs(vUv.y-bandPos));
+  vec3 col=mix(uColA,uColB,step(0.62,r2));
+  col+=vec3(band*0.9);
+  float a=on*shape*flick*drop*scan*uAlpha;
+  float bx=min(vUv.x,1.0-vUv.x),by=min(vUv.y,1.0-vUv.y);
+  float frame=clamp(step(bx,0.010)+step(by,0.016),0.0,1.0);
+  col=mix(col,uColB,frame);
+  a=max(a,frame*0.85*uAlpha);
+  if(a<0.02)discard;
+  gl_FragColor=vec4(col*1.7*a,a);
+  #include <fog_fragment>
+}`;
+function buildHoloAds(){
+  const themes=[[0x2af2ff,0xe8f6ff],[0xff2ad4,0xffb32a],[0xff3344,0xe8f6ff],[0x9dff3a,0x2af2ff],
+    [0x9a4aff,0xff5a78],[0xff7a2a,0xffd9a0],[0x3a8aff,0xa0fffa],[0xff69b4,0x9a4aff]];
+  for(let i=0;i<holoSpots.length;i++){
+    const s=holoSpots[i];
+    const th=themes[i%themes.length];
+    const w=Math.min(s.w,s.x1-s.x0+2),h=s.h;
+    const mat=new THREE.ShaderMaterial({
+      uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
+        uTime:{value:0},
+        uColA:{value:new THREE.Color(th[0])},
+        uColB:{value:new THREE.Color(th[1])},
+        uSeed:{value:s.seed*0.731},
+        uAlpha:{value:0.88}
+      }]),
+      vertexShader:HOLO_VS,fragmentShader:HOLO_FS,
+      transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:true
+    });
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);
+    const dir=s.faceNorth?-1:1; // street side of the building
+    if(s.rooftop){
+      // standing just off the parapet, facing the street
+      m.position.set(s.cx,s.topY+1.5+h/2,s.streetZ+dir*1.8);
+    }else{
+      // wall projection hovering over the upper facade, clear of voxel ads
+      const yc=Math.max(s.g+4+h/2,s.topY-h/2-2);
+      m.position.set(s.cx,yc,s.streetZ+dir*2.6);
+    }
+    m.rotation.y=s.faceNorth?Math.PI:0;
+    m.renderOrder=4;
+    scene.add(m);
+    holoAds.push(m);
+  }
+}
+function updateHoloAds(time){
+  for(let i=0;i<holoAds.length;i++)holoAds[i].material.uniforms.uTime.value=time;
+}

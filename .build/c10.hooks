@@ -2,6 +2,7 @@
 function resetWorld(){
   world.fill(0);heights.fill(0);waterY.fill(0);topSolid.fill(-1);blocked.fill(0);roadY.fill(-1);
   plots.length=0;stallSpots.length=0;ridgeSpots.length=0;
+  bldgs.length=0;holoSpots.length=0;
   graphNodes.length=0;graphEdges.length=0;nodeMap.clear();
   triCount=0;faceCount=0;meshedChunks=0;
   rng=mulberry32(SEED);

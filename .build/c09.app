@@ -425,6 +425,7 @@ function loop(now){
   updateBeam(time);
   updateClouds(dt);
   updateCreatures(dt,time,nightF,camera.position);
+  updateHoloAds(time);
   // water: shared time uniform + periodic reflection-cube refresh
   waterUni.uTime.value=time;
   if(cubeCam&&(frameNo%refrEvery)===0){
@@ -526,6 +527,7 @@ async function boot(){
   scene.add(buildInlandWater());
   buildSkyAndLights();
   buildCreatures();
+  buildHoloAds();
   buildPost();
   buildPanel();
   bindKeys();

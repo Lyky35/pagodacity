@@ -1,4 +1,7 @@
 /* ================= HOUSES: CYBER-TENEMENTS ================= */
+// building records collected while houses are raised — consumed by
+// genBillboards() for mega-ad placement and holo-billboard spots
+const bldgs=[],holoSpots=[];
 async function genHouses(){
   for(let i=0;i<plots.length;i++){
     const pl=plots[i];
@@ -16,6 +19,7 @@ async function genHouses(){
     house(pl);
     if(i%64===63)await tick();
   }
+  await genBillboards();
 }
 // one rectangular mass: walls, facade grammar, roof, plinth, rooftop clutter.
 // m.base lifts a mass (stacked top storey); m.pairs are its window band rows.
@@ -60,9 +64,14 @@ function hMass(m){
       setV(x,y,z,p);
     }
   }
-  // corner posts
-  for(const [px,pz] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])
-    for(let y=Math.max(b,Math.min(g,groundAt(px,pz)));y<=yTop;y++)setV(px,y,pz,P.carbon);
+  // corner posts — gated buildings get glowing neon corner tubes
+  // (segmented: every 4th course stays carbon, like tube joints)
+  const tubes=stories>=2?(hash3(x0*3+1,z0*5+2,13)<0.28?[[x0,z0],[x1,z1]]:hash3(x0,z0,13)<0.14?[[x0,z0]]:null):null;
+  for(const [px,pz] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]]){
+    const isTube=tubes&&tubes.some(t=>t[0]===px&&t[1]===pz);
+    for(let y=Math.max(b,Math.min(g,groundAt(px,pz)));y<=yTop;y++)
+      setV(px,y,pz,isTube&&((y&3)!==3)?m.neon:P.carbon);
+  }
   // AC units hanging under the window pairs on the long faces
   if(m.facade==='grid'||m.facade==='bands'){
     for(const pr of m.pairs){
@@ -87,8 +96,10 @@ function hMass(m){
   if(m.form==='flat'){
     // deck plate on the wall ring, parapet, neon street-edge trim
     fillBox(x0,yTop+1,z0,x1,yTop+1,z1,m.roofA);
-    for(let x=x0;x<=x1;x++){setV(x,yTop+2,z0,m.edgeC);setV(x,yTop+2,z1,m.edgeC);}
-    for(let z=z0;z<=z1;z++){setV(x0,yTop+2,z,m.edgeC);setV(x1,yTop+2,z,m.edgeC);}
+    // gated buildings wrap the whole parapet in segmented neon tubes
+    const paraNeon=hash3(x0*7+3,z0*11+5,17)<0.45;
+    for(let x=x0;x<=x1;x++){const c=paraNeon&&(x&1)===0?m.neon:m.edgeC;setV(x,yTop+2,z0,c);setV(x,yTop+2,z1,c);}
+    for(let z=z0;z<=z1;z++){const c=paraNeon&&(z&1)===0?m.neon:m.edgeC;setV(x0,yTop+2,z,c);setV(x1,yTop+2,z,c);}
     // neon parapet trim on the street-facing edge only (never floats)
     if(m.streetZ===z0||m.streetZ===z1)
       for(let x=x0;x<=x1;x+=2)setV(x,yTop+2,m.streetZ,m.neon);
@@ -109,6 +120,15 @@ function hMass(m){
       const bz=m.streetZ===z0?z0:z1;
       const bw=Math.min(3,cw-2);
       for(let k2=0;k2<bw;k2++){setV(x0+1+k2,yTop+2,bz,m.neon);setV(x0+1+k2,yTop+3,bz,m.neon);}
+    }
+    // gated buildings get a segmented neon band course at mid height on the
+    // street face (recolors plain wall only — windows and fixtures untouched)
+    if(stories>=2&&hash3(x0*5+1,z0*3+7,19)<0.35){
+      const by=b+3;
+      if(by<yTop){
+        for(let x=x0+1;x<x1;x++)
+          if(getV(x,by,m.streetZ)===wallC&&((x&3)!==0))setV(x,by,m.streetZ,m.neon);
+      }
     }
     return {ridgeY:yTop+3,ridgeX:Math.floor((x0+x1)/2),zc:Math.floor((z0+z1)/2)};
   }
@@ -243,6 +263,27 @@ function house(pl){
     const top=Math.min(g+4,dmTop);
     for(let y=g+1;y<=top;y++)setV(sx2,y,oz,((y&1)===0)?neon:P.carbon);
   }
+  // projecting sign boxes stacked on the street face: carbon backing on the
+  // wall row, glowing face one voxel further out (every voxel stays
+  // face-adjacent to the structure behind it)
+  if(dm.stories>=2&&s1>0.3){
+    const oz2=faceNorth?dz-2:dz+2;
+    const nBoxes=s2<0.55?1:2;
+    for(let bi=0;bi<nBoxes;bi++){
+      const bx=dm.x0+1+Math.floor(hash3(dm.x0*3+bi*17,dm.z0*5,23)*Math.max(1,dm.x1-dm.x0-2));
+      const byy=g+5+bi*3+Math.floor(hash3(dm.z0*7,dm.x0+bi*5,29)*2);
+      if(bx+2>dm.x1||byy>dmTop-2)continue;
+      if(getV(bx,byy,dz)===0||getV(bx+1,byy,dz)===0||getV(bx+2,byy,dz)===0)continue;
+      for(let k2=0;k2<3;k2++){
+        setV(bx+k2,byy,oz,P.carbon);
+        setV(bx+k2,byy,oz2,(bi===0&&k2===1)?P.neonWhite:neon);
+      }
+      if(getV(bx+1,byy+1,dz)!==0){
+        setV(bx+1,byy+1,oz,P.carbon);
+        setV(bx+1,byy+1,oz2,neon); // top lip
+      }
+    }
+  }
   // vending machine + doorstep
   setV(dx+1,Math.min(g,groundAt(dx+1,oz)),oz,P.neonAmber);
   setV(dx,g,oz,P.pad);
@@ -292,7 +333,75 @@ function house(pl){
   }
   for(let i=0;i<infos.length;i++)
     ridgeSpots.push({x:infos[i].ridgeX,y:infos[i].ridgeY+1,z:infos[i].zc,district:pl.district});
+  // record the finished massing for the billboard pass
+  const topAll=Math.max(...masses.map(mm2=>(mm2.base===undefined?g:mm2.base)+mm2.stories*4-1));
+  bldgs.push({x0,z0,x1,z1,g,topY:topAll,streetZ,faceNorth,cls,district:pl.district,
+    h1:hash01(x0*19+5,z0*23+7),h2:hash01(x0*31+2,z0*37+11),neon});
   markBlocked(x0-3,z0-3,x1+3,z1+3);
+}
+
+/* ================= GIANT ADS & HOLO BILLBOARDS ================= */
+// Blade Runner-style mega ads: framed glyph fields mounted one voxel off the
+// street face of tall buildings. Every panel voxel requires a solid wall
+// voxel directly behind it, so connectivity is preserved by construction.
+const AD_THEMES=[
+  [P.neonCyan,P.neonWhite],[P.neonMagenta,P.neonAmber],[P.neonRed,P.neonWhite],
+  [P.neonLime,P.neonCyan],[P.neonViolet,P.neonRose],[P.neonOrange,P.neonWhite],
+  [P.neonBlue,P.neonCyan],[P.holoPink,P.neonViolet]
+];
+async function genBillboards(){
+  for(const b of bldgs){
+    const wallH=b.topY-b.g;
+    if(wallH<9||b.h1>0.22)continue;          // tall enough + density gate
+    const mega=wallH>=16&&b.h2<0.55;
+    const span=b.x1-b.x0+1;
+    const maxW=Math.min(mega?16:10,span-3);
+    if(maxW<4)continue;
+    const W=4+Math.floor(b.h2*(maxW-3));
+    const H=Math.min(mega?11:7,wallH-3);
+    if(H<3)continue;
+    const theme=AD_THEMES[Math.floor(b.h1*AD_THEMES.length*7.31)%AD_THEMES.length];
+    const frame=theme[1];
+    const x0p=b.x0+1+Math.floor(hash3(b.x0,b.z0,31)*Math.max(1,span-W));
+    const y0p=b.g+2+Math.floor(hash3(b.z0,b.x0,37)*Math.max(1,wallH-H-2));
+    const fz=b.streetZ+(b.faceNorth?-1:1);   // one voxel off the wall
+    const seed=Math.floor(b.h1*9973)+b.x0*7+b.z0;
+    let placed=0;
+    for(let yy=y0p;yy<y0p+H;yy++)for(let xx=x0p;xx<x0p+W;xx++){
+      if(getV(xx,yy,b.streetZ)===0)continue; // no wall behind: never float
+      if(getV(xx,yy,fz)!==0)continue;        // don't clobber existing fixtures
+      const border=xx===x0p||xx===x0p+W-1||yy===y0p||yy===y0p+H-1;
+      let c;
+      if(border)c=frame;
+      else{
+        const r=hash3(xx*7+1,yy*13+2,seed);
+        if(r<((yy%3)===2?0.5:0.34))continue; // dark pixels + baked scanlines
+        c=r>0.965?P.neonWhite:theme[r>0.62?1:0];
+      }
+      setV(xx,yy,fz,c);
+      placed++;
+    }
+    if(placed<6)continue;
+    // mega ads get a vertical side strip (kanji-column look)
+    if(mega&&placed>20){
+      const sxp=hash3(b.x0,b.z0,41)<0.5?x0p-1:x0p+W;
+      if(sxp>=b.x0&&sxp<=b.x1)
+        for(let yy=y0p;yy<y0p+H;yy++){
+          if(getV(sxp,yy,b.streetZ)===0||getV(sxp,yy,fz)!==0)continue;
+          setV(sxp,yy,fz,((yy&1)===0)?theme[0]:P.carbon);
+        }
+    }
+  }
+  // animated holo-billboard spots on the tallest towers (meshes built in c08)
+  const tall=bldgs.filter(b=>b.topY-b.g>=18)
+    .sort((A,B)=>(B.topY-B.g)-(A.topY-A.g)||A.x0-B.x0||A.z0-B.z0);
+  for(let i=0;i<Math.min(12,tall.length);i++){
+    const b=tall[i];
+    holoSpots.push({cx:(b.x0+b.x1)/2,cz:(b.z0+b.z1)/2,topY:b.topY,g:b.g,x0:b.x0,x1:b.x1,
+      streetZ:b.streetZ,faceNorth:b.faceNorth,seed:i*131+7,
+      w:12+((i*37)%7),h:7+((i*53)%4),rooftop:i%2===0});
+  }
+  await tick();
 }
 
 /* ================= SKYWAY BRIDGES ================= */
