@@ -100,13 +100,15 @@ function meshChunk(ci,cj){
               gn_.push(n[0],n[1],n[2]);
               gc_.push(vc[k][3],vc[k][4],vc[k][5]);
             }
-            if(flip){si.push(base+1,base+2,base+3, base+3,base+0,base+1);}
-            else{si.push(base+0,base+1,base+2, base+0,base+2,base+3);}
+            if(flip){gi_.push(base+1,base+2,base+3, base+3,base+0,base+1);}
+            else{gi_.push(base+0,base+1,base+2, base+0,base+2,base+3);}
             faces++;
-            // window voxels carry a "lit at night" flag in a parallel vertex attribute
+            // window voxels carry a "lit at night" flag in a parallel vertex
+            // attribute — solid faces only, or the attribute desyncs from the
+            // solid vertex buffer in chunks that also contain glow voxels
             const lit=(!glow&&p===P.window&&hash3(cx*3+1,yy,cz*5+2)<0.35)?1:0;
             if(lit)anyWin=true;
-            wl.push(lit,lit,lit,lit);
+            if(!glow)wl.push(lit,lit,lit,lit);
           }
         }
     }
