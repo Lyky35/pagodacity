@@ -1,0 +1,233 @@
+/* ================= CITY WALL ================= */
+const AVENUE_Z=[-96,-48,0,48,96,144];
+const NS_X=[];for(let x=-160;x<=160;x+=32)NS_X.push(x);
+const LANE_Z=[];for(let z=-144;z<=144;z+=16)LANE_Z.push(z);
+async function genWalls(){
+  const g0=CITY_Y; // wall sits on the basin floor
+  function wallCol(x,z){
+    const hi=hidx(x,z);
+    const g=Math.max(g0,groundAt(x,z));
+    let cutTop=-1;
+    if(waterY[hi]>0)cutTop=g+3;                       // arched water gate (canals)
+    for(const az of AVENUE_Z){                        // avenue openings through the wall
+      if(Math.abs(z-az)<=3&&(x>=177||x<=-177)){cutTop=g+5;break;}
+    }
+    for(let y=g;y<=g+6;y++){
+      if(cutTop>=0&&y<=cutTop)continue;
+      setV(x,y,z,y===g+6?P.woodDark:P.wallStone);
+    }
+    markBlocked(x,z,x,z);
+  }
+  for(let x=-180;x<=180;x++){for(let z=-150;z<=-147;z++)wallCol(x,z);for(let z=157;z<=160;z++)wallCol(x,z);}
+  for(let z=-150;z<=160;z++){for(let x=-180;x<=-177;x++)wallCol(x,z);for(let x=177;x<=180;x++)wallCol(x,z);}
+  // gate openings (cut after the fact), then gate houses
+  function cutGate(x0,x1,z0,z1,top){for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)for(let y=CITY_Y;y<=top;y++)clearV(x,y,z);}
+  cutGate(-5,5,156,161,17);   // south gate, middle opening (Suzaku passes through)
+  cutGate(-16,-12,156,161,16);cutGate(12,16,156,161,16); // south gate side openings
+  cutGate(-3,3,-151,-146,16); // north gate
+  cutGate(-181,-176,2,8,16);cutGate(176,181,2,8,16); // east & west gates
+  // south gate house: two-storey roof
+  fillBox(-20,19,155,20,22,162,P.plaster);
+  fillBox(-20,19,155,-19,22,162,P.woodDark);fillBox(19,19,155,20,22,162,P.woodDark);
+  for(let x=-18;x<=18;x+=4){setV(x,20,155,P.window);setV(x,20,162,P.window);}
+  fillBox(-23,23,153,23,23,164,P.slate2);ringBox(-23,23,153,23,23,164,P.slate3);
+  fillBox(-14,24,156,14,26,161,P.plaster);
+  fillBox(-17,27,154,17,27,163,P.slate2);ringBox(-17,27,154,17,27,163,P.slate3);
+  fillBox(-10,28,158,10,28,159,P.slate3);
+  setV(-11,28,158,P.gold);setV(11,28,159,P.gold);
+  // north gate roof
+  fillBox(-8,19,-152,8,19,-145,P.slate2);ringBox(-8,19,-152,8,19,-145,P.slate3);
+  // east / west gate roofs
+  fillBox(175,19,1,182,19,9,P.slate2);fillBox(-182,19,1,-175,19,9,P.slate2);
+  // watchtowers every 40 voxels
+  function tower(tx,tz){
+    const g=CITY_Y+7;
+    fillBox(tx-2,g,tz-2,tx+2,g+2,tz+2,P.woodDark);
+    setV(tx,g+1,tz-2,P.window);setV(tx,g+1,tz+2,P.window);setV(tx-2,g+1,tz,P.window);setV(tx+2,g+1,tz,P.window);
+    fillBox(tx-3,g+3,tz-3,tx+3,g+3,tz+3,P.slate3);
+    fillBox(tx-2,g+4,tz-2,tx+2,g+4,tz+2,P.slate1);
+    fillBox(tx-1,g+5,tz-1,tx,g+5,tz+5,P.slate2);
+  }
+  for(let x=-160;x<=160;x+=40){if(Math.abs(x)>8){tower(x,-148);tower(x,158);}}
+  for(let z=-130;z<=140;z+=40){if(Math.abs(z-5)>10){tower(-178,z);tower(178,z);}}
+  // corner towers: 3-storey yagura, white plaster, dark tiled roofs
+  function yagura(cx,cz){
+    const g=CITY_Y;
+    for(let s=0;s<3;s++){
+      const yb=g+s*5;
+      fillBox(cx-4,yb,cz-4,cx+4,yb+3,cz+4,P.plaster);
+      fillBox(cx-4,yb,cz-4,cx-4,yb+3,cz-4,P.woodDark);fillBox(cx+4,yb,cz-4,cx+4,yb+3,cz-4,P.woodDark);
+      fillBox(cx-4,yb,cz+4,cx-4,yb+3,cz+4,P.woodDark);fillBox(cx+4,yb,cz+4,cx+4,yb+3,cz+4,P.woodDark);
+      for(let k=-3;k<=3;k+=2){setV(cx+k,yb+2,cz-4,P.window);setV(cx+k,yb+2,cz+4,P.window);setV(cx-4,yb+2,cz+k,P.window);setV(cx+4,yb+2,cz+k,P.window);}
+      fillBox(cx-5,yb+4,cz-5,cx+5,yb+4,cz+5,P.slate3);
+      fillBox(cx-4,yb+4,cz-4,cx+4,yb+4,cz+4,P.slate2);
+    }
+    fillBox(cx-1,g+15,cz-1,cx,g+16,cz,P.slate2);
+    setV(cx,g+17,cz,P.goldBright);
+  }
+  yagura(-178,-148);yagura(178,-148);yagura(-178,158);yagura(178,158);
+  await tick();
+}
+function ringBox(x0,y0,z0,x1,y1,z1,p){
+  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
+    if(x===x0||x===x1||z===z0||z===z1)setV(x,y0,z,p);
+  }
+}
+
+/* ================= STREET PLAN ================= */
+const graphNodes=[],graphEdges=[];const nodeMap=new Map();
+function node(x,z){const k=x+','+z;let n=nodeMap.get(k);if(n===undefined){n=graphNodes.length;graphNodes.push([x,z]);nodeMap.set(k,n);}return n;}
+function link(a,b){if(a!==b)graphEdges.push([a,b]);}
+function paintStreet(x,z0,z1,p){
+  for(let z=z0;z<=z1;z++){
+    if(x<-320||x>=320||z<-320||z>=320)continue;
+    const hi=hidx(x,z);
+    if(waterY[hi]>0)continue; // bridges span water
+    const g=heights[hi];
+    if(g>CITY_Y+2)continue;   // don't pave steep ground
+    if(g<=3&&landSDF(x,z)>-6)continue; // not on the sea floor
+    setV(x,g-1,z,p);
+    blocked[hi]=1;
+    roadY[hi]=g;
+  }
+}
+function paintBorder(x,z){
+  if(x<-320||x>=320||z<-320||z>=320)return;
+  const hi=hidx(x,z);
+  if(waterY[hi]>0)return;
+  setV(x,heights[hi]-1,z,P.darkStone);
+}
+async function genStreets(){
+  // lanes: packed earth, every 16
+  for(const zc of LANE_Z){for(let x=-176;x<=176;x++)paintStreet(x,zc-1,zc+1,P.dirt);}
+  // north-south streets, every 32, 5 wide
+  for(const xc of NS_X){
+    for(let z=-149;z<=159;z++){
+      for(let dx=-2;dx<=2;dx++)paintStreet(xc+dx,z,z,P.wallStone);
+    }
+  }
+  // east-west avenues, every 48, 7 wide, with dark border; extended east over the river
+  for(const zc of AVENUE_Z){
+    for(let x=-180;x<=180;x++){paintStreet(x,zc-3,zc+3,P.wallStone);paintBorder(x,zc-3);paintBorder(x,zc+3);}
+    const xcE=riverX(zc),hwE=riverW(zc)/2;
+    for(let x=181;x<=Math.floor(xcE-hwE)-4;x++)paintStreet(x,zc-3,zc+3,P.dirt);
+    for(let x=Math.ceil(xcE+hwE)+4;x<=Math.floor(xcE+hwE)+12;x++)paintStreet(x,zc-3,zc+3,P.dirt);
+  }
+  // Suzaku avenue: south gate to the palace gate, splitting around the grand pagoda plaza
+  for(let z=60;z<=160;z++){
+    for(let dx=-4;dx<=4;dx++)paintStreet(dx,z,z,P.lightStone);
+    paintBorder(-4,z);paintBorder(4,z);
+  }
+  for(let z=-95;z<=-20;z++){
+    for(let dx=-4;dx<=4;dx++)paintStreet(dx,z,z,P.lightStone);
+    paintBorder(-4,z);paintBorder(4,z);
+  }
+  for(const sx of [-24,24]){
+    for(let z=-20;z<=60;z++){
+      for(let dx=-2;dx<=2;dx++)paintStreet(sx+dx,z,z,P.lightStone);
+    }
+  }
+  // harbour road: Suzaku continued south to the bay
+  const roadPts=[[0,161],[-6,185],[-16,205],[-24,222]];
+  for(let i=0;i<roadPts.length-1;i++){
+    const [ax,az]=roadPts[i],[bx,bz]=roadPts[i+1];
+    const steps=Math.max(Math.abs(bx-ax),Math.abs(bz-az));
+    for(let s=0;s<=steps;s++){
+      const t=s/steps;const px=Math.round(lerp(ax,bx,t)),pz=Math.round(lerp(az,bz,t));
+      for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)paintStreet(px+dx,pz+dz,pz+dz,i===0?P.lightStone:P.dirt);
+    }
+  }
+  // street graph
+  for(const zc of AVENUE_Z){let prev=-1;for(const xc of NS_X){const n=node(xc,zc);if(prev>=0)link(prev,n);prev=n;}}
+  for(const xc of NS_X){let prev=-1;for(const zc of AVENUE_Z){const n=node(xc,zc);if(prev>=0)link(prev,n);prev=n;}}
+  const suz=[[0,160],[0,144],[0,96],[0,60],[0,-20],[0,-48],[0,-95]];
+  for(let i=0;i<suz.length-1;i++)link(node(suz[i][0],suz[i][1]),node(suz[i+1][0],suz[i+1][1]));
+  link(node(0,60),node(-24,60));link(node(-24,60),node(-24,-20));link(node(-24,-20),node(0,-20));
+  link(node(0,60),node(24,60));link(node(24,60),node(24,-20));link(node(24,-20),node(0,-20));
+  link(node(0,-95),node(0,-92)); // across the palace moat bridge
+  const harrow=[[0,160],[-6,185],[-16,205],[-24,222]];
+  for(let i=0;i<harrow.length-1;i++)link(node(harrow[i][0],harrow[i][1]),node(harrow[i+1][0],harrow[i+1][1]));
+  await tick();
+}
+
+/* ================= DISTRICTS & PLOTS ================= */
+const plots=[],stallSpots=[],ridgeSpots=[];
+const districtOf={palace:0,merchant:1,craft:2,farm:3,harbour:4,temple:5,castle:6,plaza:7};
+function districtAt(x,z){
+  if(Math.abs(x)<=70&&z<=-88)return districtOf.palace;
+  if(Math.hypot(x-125,z-10)<=42)return districtOf.temple;
+  if(Math.hypot(x+130,z-30)<=52)return districtOf.castle;
+  if(Math.hypot(x,z-20)<=46)return districtOf.plaza;
+  if(z>163)return districtOf.harbour;
+  if(Math.abs(x)<=40&&z>=-60&&z<=120)return districtOf.merchant;
+  if(x>=-170&&x<=-40&&z>=30&&z<=150)return districtOf.craft;
+  return districtOf.merchant;
+}
+async function genDistricts(){
+  // reserve landmark zones
+  markBlocked(-70,-160,70,-88);                    // palace compound + moat
+  for(let dz=-46;dz<=46;dz++)for(let dx=-46;dx<=46;dx++){ // grand pagoda plaza
+    if(dx*dx+dz*dz<=46*46){const x=dx,z=20+dz;if(x>=-320&&x<320&&z>=-320&&z<320)blocked[hidx(x,z)]=1;}
+  }
+  for(let dz=-42;dz<=42;dz++)for(let dx=-42;dx<=42;dx++){ // temple hill
+    if(dx*dx+dz*dz<=42*42){const x=125+dx,z=10+dz;if(x>=-320&&x<320&&z>=-320&&z<320)blocked[hidx(x,z)]=1;}
+  }
+  for(let dz=-52;dz<=52;dz++)for(let dx=-52;dx<=52;dx++){ // castle hill
+    if(dx*dx+dz*dz<=52*52){const x=-130+dx,z=30+dz;if(x>=-320&&x<320&&z>=-320&&z<320)blocked[hidx(x,z)]=1;}
+  }
+  markBlocked(-100,164,115,235);                   // harbour district (own village below)
+  // horizontal street bands -> free planting strips
+  const occ=[];
+  for(const zc of AVENUE_Z)occ.push([zc-4,zc+4]);
+  for(const zc of LANE_Z)occ.push([zc-2,zc+2]);
+  occ.sort((a,b)=>a[0]-b[0]);
+  const strips=[];let cur=-146;
+  for(const [a,b] of occ){if(a>cur)strips.push([cur,a-1]);cur=Math.max(cur,b+1);}
+  if(cur<=156)strips.push([cur,156]);
+  // plots: narrow lots facing each street, filled from the corners inward
+  for(const [z0,z1] of strips){
+    const d=z1-z0+1;
+    if(d<8)continue;
+    for(let bx=-160;bx<=128;bx+=32){
+      let x=bx+4;
+      while(x<=bx+28-5){
+        let w=randInt(5,8);
+        if(x+w-1>bx+28)w=bx+28-x+1;
+        if(w<5)break;
+        // skip market-stall spots on the market avenue (z=0) frontage
+        let isStall=false;
+        if((z0===5||z0===-13)&&Math.abs((x+Math.floor(w/2))%24)<=2)isStall=true;
+        if(!isStall){
+          const cx=x+Math.floor(w/2),cz=z0+Math.floor(d/2);
+          if(!blocked[hidx(cx,cz)])plots.push({x0:x,z0,w,d,district:districtAt(cx,cz)});
+        }else{
+          stallSpots.push({x0:x,z0:z0,w:Math.min(w,5)});
+        }
+        x+=w+1;
+      }
+    }
+  }
+  // neighbourhood pagodas: >= 10 across the city, spaced >= 60 apart
+  const pagodaCands=[[ -96,-72],[-56,24],[56,-24],[96,72],[-136,-24],[136,-72],[-88,96],[88,120],[-136,72],[120,-120],[-24,-72],[72,48]];
+  const chosen=[];
+  for(const c of pagodaCands){
+    if(chosen.every(p=>Math.hypot(p[0]-c[0],p[1]-c[1])>=60))chosen.push(c);
+  }
+  const pagodaSpots=[];
+  for(const [px,pz] of chosen){
+    if(blocked[hidx(px,pz)])continue;
+    clearDisc(px,pz,CITY_Y,CITY_Y+40,15);
+    for(let dz=-16;dz<=16;dz++)for(let dx=-16;dx<=16;dx++)if(dx*dx+dz*dz<=16*16)markBlocked(px+dx,pz+dz,px+dx,pz+dz);
+    const tiers=pick([3,3,5,5]);
+    const r0=randInt(5,7);
+    const style=pick(['jade','slate','copper','red']);
+    pagodaSpots.push({x:px,z:pz,tiers,r0,style,dir:1});
+    // remove plots that fell inside
+    for(let i=plots.length-1;i>=0;i--){
+      const pl=plots[i];const cx=pl.x0+pl.w/2,cz=pl.z0+pl.d/2;
+      if(Math.hypot(cx-px,cz-pz)<18)plots.splice(i,1);
+    }
+  }
+  for(const ps of pagodaSpots)buildPagoda(ps.x,ps.z,groundAt(ps.x,ps.z),ps.tiers,ps.r0,5,ROOF_STYLES[ps.style],1);
+  await tick();
+}

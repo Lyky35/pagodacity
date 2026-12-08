@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel Pagoda City</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0a0f18;font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;}
+  canvas{display:block;}
+  #overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(1200px 800px at 50% 40%,#16233a 0%,#0a0f18 70%);color:#dfe8f4;z-index:50;transition:opacity .6s;}
+  #overlay.done{opacity:0;pointer-events:none;}
+  #overlay h1{font-size:20px;letter-spacing:.35em;font-weight:600;margin:0 0 18px;text-align:center;}
+  #barWrap{width:280px;height:6px;background:#22304a;border-radius:3px;overflow:hidden;}
+  #bar{height:100%;width:0%;background:linear-gradient(90deg,#e8a33d,#d05a43);transition:width .15s;}
+  #ovText{margin-top:12px;font-size:12px;color:#8fa3c0;letter-spacing:.12em;}
+  #hud{position:fixed;top:14px;left:16px;z-index:20;pointer-events:none;color:#e8eef8;text-shadow:0 1px 3px rgba(0,0,0,.7);}
+  #hud .title{font-size:15px;font-weight:700;letter-spacing:.3em;}
+  #hud .hint{font-size:11px;color:#aebcd4;margin-top:4px;line-height:1.5;}
+  #hud .clock{font-size:22px;font-weight:600;margin-top:8px;font-variant-numeric:tabular-nums;}
+  #hud .seed{font-size:11px;color:#aebcd4;margin-top:2px;}
+  #panel{position:fixed;top:14px;right:14px;z-index:30;width:242px;background:rgba(16,24,40,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.09);border-radius:12px;color:#dfe8f4;font-size:12px;}
+  #panelHead{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;cursor:pointer;user-select:none;font-weight:600;letter-spacing:.08em;}
+  #panelBody{padding:0 12px 12px;}
+  #panel.collapsed #panelBody{display:none;}
+  .row{display:flex;justify-content:space-between;align-items:center;margin:7px 0;gap:8px;}
+  .row label{color:#9fb0ca;}
+  .row input[type=range]{flex:1;accent-color:#e8a33d;min-width:60px;}
+  .row select{background:#22304a;color:#dfe8f4;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:2px 4px;accent-color:#e8a33d;}
+  .row input[type=checkbox]{accent-color:#e8a33d;}
+  .row .val{width:40px;text-align:right;color:#e8eef8;font-variant-numeric:tabular-nums;}
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin:6px 0;}
+  .toggles label{display:flex;gap:5px;align-items:center;color:#9fb0ca;cursor:pointer;}
+  #stats{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);color:#8fa3c0;font-size:11px;line-height:1.6;}
+  #fps{color:#7fd08f;}
+  button.mini{background:#22304a;border:1px solid rgba(255,255,255,.12);color:#dfe8f4;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px;}
+  button.mini:hover{background:#2c3d5e;}
+  @media (max-width:700px){#panel{width:200px;}}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.186.1/examples/jsm/",
+    "simplex-noise": "https://cdn.jsdelivr.net/npm/simplex-noise@4.0.3/+esm"
+  }
+}
+</script>
+</head>
+<body>
+<div id="overlay"><h1>VOXEL PAGODA CITY</h1><div id="barWrap"><div id="bar"></div></div><div id="ovText">Building the city… 0%</div></div>
+<div id="hud">
+  <div class="title">VOXEL PAGODA CITY</div>
+  <div class="hint">drag to orbit · scroll to zoom · right-drag to pan<br>T fast-forward · 1-8 views · N new city</div>
+  <div class="clock" id="clock">--:--</div>
+  <div class="seed" id="seedLabel">seed …</div>
+</div>
+<div id="panel" class="collapsed">
+  <div id="panelHead"><span>CONTROLS</span><span id="panelArrow">▸</span></div>
+  <div id="panelBody"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { createNoise2D } from 'simplex-noise';
+
+/* ================= SEED & PRNG ================= */
+const TAU = Math.PI * 2;
+const _qs = (typeof location !== 'undefined' && location.search) ? location.search : '';
+let SEED = parseInt(new URLSearchParams(_qs).get('seed'), 10);
+if (!Number.isFinite(SEED)) SEED = 20261017;
+SEED |= 0;
+
+function mulberry32(a){return function(){a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+let rng = mulberry32(SEED);
+function rand(){return rng();}
+function randRange(a,b){return a+(b-a)*rng();}
+function randInt(a,b){return a+Math.floor(rng()*(b-a+1));}
+function pick(arr){return arr[Math.floor(rng()*arr.length)];}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
+function hash01(x,z){let h=Math.imul(x|0,0x27d4eb2d)^Math.imul(z|0,0x165667b1)^Math.imul(SEED,0x9e3779b9);h=Math.imul(h^(h>>>15),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);h^=h>>>16;return (h>>>0)/4294967296;}
+function hash3(x,y,z){let h=Math.imul(x|0,0x27d4eb2d)^Math.imul(y|0,0x9e3779b1)^Math.imul(z|0,0x165667b1)^Math.imul(SEED,0x27220a95);h=Math.imul(h^(h>>>15),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);h^=h>>>16;return (h>>>0)/4294967296;}
+let noise2D = createNoise2D(mulberry32(SEED ^ 0x9e3779b9));
+function fbm(x,y,oct){let a=0.5,f=1,s=0,n=0;for(let i=0;i<oct;i++){s+=a*noise2D(x*f,y*f);n+=a;a*=0.5;f*=2.03;}return s/n;}
+function ridged(x,y,oct){let a=0.5,f=1,s=0,n=0;for(let i=0;i<oct;i++){s+=a*(1-Math.abs(noise2D(x*f,y*f)));n+=a;a*=0.5;f*=2.03;}return s/n;}
+function smoothstep(a,b,x){const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);}
+function lerp(a,b,t){return a+(b-a)*t;}
+function clamp01(x){return x<0?0:(x>1?1:x);}
+const tick=()=>new Promise(r=>{if(typeof requestAnimationFrame!=='undefined')requestAnimationFrame(()=>r());else setTimeout(r,0);});

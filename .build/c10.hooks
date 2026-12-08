@@ -1,0 +1,51 @@
+/* ================= TEST HOOKS (used by the headless verification, harmless in the browser) ================= */
+function resetWorld(){
+  world.fill(0);heights.fill(0);waterY.fill(0);topSolid.fill(-1);blocked.fill(0);roadY.fill(-1);
+  plots.length=0;stallSpots.length=0;ridgeSpots.length=0;
+  graphNodes.length=0;graphEdges.length=0;nodeMap.clear();
+  triCount=0;faceCount=0;meshedChunks=0;
+  rng=mulberry32(SEED);
+}
+function voxelHash(){
+  let h=0x811c9dc5;
+  for(let i=0;i<world.length;i++){h^=world[i];h=Math.imul(h,0x01000193);}
+  return h>>>0;
+}
+// flood fill from every solid voxel at y<=1 over 6 neighbours must reach every solid voxel
+function connectivityCheck(){
+  let solidCount=0;
+  for(let i=0;i<world.length;i++)if(world[i])solidCount++;
+  const seen=new Uint8Array(world.length);
+  const stack=new Int32Array(Math.max(4096,solidCount)); // each voxel is pushed at most once
+  let sp=0,seeds=0;
+  for(let z=-320;z<320;z++)for(let x=-320;x<320;x++)for(let y=0;y<=1;y++){
+    const vi=vidx(x,y,z);
+    if(world[vi]&&!seen[vi]){seen[vi]=1;stack[sp++]=vi;seeds++;}
+  }
+  let reached=0;
+  while(sp>0){
+    const vi=stack[--sp];
+    reached++;
+    const y=(vi/409600)|0;
+    const z=((vi/640)|0)%640-320;
+    const x=vi%640-320;
+    if(y>0){const n=vi-409600;if(world[n]&&!seen[n]){seen[n]=1;stack[sp++]=n;}}
+    if(y<WY-1){const n=vi+409600;if(world[n]&&!seen[n]){seen[n]=1;stack[sp++]=n;}}
+    if(x>-320){const n=vi-1;if(world[n]&&!seen[n]){seen[n]=1;stack[sp++]=n;}}
+    if(x<319){const n=vi+1;if(world[n]&&!seen[n]){seen[n]=1;stack[sp++]=n;}}
+    if(z>-320){const n=vi-640;if(world[n]&&!seen[n]){seen[n]=1;stack[sp++]=n;}}
+    if(z<319){const n=vi+640;if(world[n]&&!seen[n]){seen[n]=1;stack[sp++]=n;}}
+  }
+  return {seeds,reached,solidCount,floating:solidCount-reached};
+}
+globalThis.__PC_TEST__={
+  get world(){return world;},
+  get SEED(){return SEED;},
+  setSeed(s){SEED=s|0;rng=mulberry32(SEED);noise2D=createNoise2D(mulberry32(SEED^0x9e3779b9));},
+  resetWorld,genAll,meshWorld,meshChunk,connectivityCheck,voxelHash,
+  get stats(){return{triangles:triCount,faces:faceCount,chunks:meshedChunks};},
+  get debug(){return{scene,camera,controls};},
+  plotCount:()=>plots.length,
+  graphSize:()=>graphNodes.length+' nodes / '+graphEdges.length+' edges',
+  ridgeSpots:()=>ridgeSpots.length
+};

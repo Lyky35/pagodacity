@@ -1,0 +1,508 @@
+/* ================= HOUSES ================= */
+async function genHouses(){
+  for(let i=0;i<plots.length;i++){
+    const pl=plots[i];
+    const h=hash01(pl.x0*3+11,pl.z0*7+5);
+    // 20% of deep plots become small courtyard gardens
+    if(h<0.2&&pl.d>=11){
+      const gx=pl.x0+Math.floor(pl.w/2),gz=pl.z0+Math.floor(pl.d/2);
+      const g=groundAt(gx,gz);
+      if(hash01(gx,gz)<0.6)cherryTree(gx,gz);else pineTree(gx,gz);
+      stoneLantern(pl.x0+1,pl.z0+1);
+      for(let k=0;k<3;k++)setV(gx+((k*5)%3)-1,g,gz+((k*7)%3)-1,P.rock);
+      markBlocked(pl.x0,pl.z0,pl.x0+pl.w-1,pl.z0+pl.d-1);
+      continue;
+    }
+    house(pl);
+    if(i%64===63)await tick();
+  }
+}
+// one rectangular mass: walls, facade grammar, roof, plinth.
+// m.base lifts a mass (stacked top storey); m.pairs are its window band rows.
+function hMass(m){
+  const {x0,z0,x1,z1,g,stories}=m;
+  const b=m.base===undefined?g:m.base;
+  const yTop=b+stories*4-1;
+  const wallC=m.wallC;
+  for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
+    const edge=x===x0||x===x1||z===z0||z===z1;
+    if(!edge)continue;
+    const yb=Math.max(b,Math.min(g,groundAt(x,z)));
+    for(let y=yb;y<=yTop;y++){
+      let p=wallC;
+      const onX=x===x0||x===x1;
+      const hor=onX?z-z0:x-x0;
+      const span=onX?z1-z0+1:x1-x0+1;
+      if(hor>0&&hor<span-1){
+        const mm=hor&3;
+        if(m.facade==='grid'){
+          if(mm===0||mm===3){for(const pr of m.pairs)if(y>=pr[0]-1&&y<=pr[1]+1)p=P.woodDark;}
+          else if(mm===1||mm===2){for(const pr of m.pairs)if(y===pr[0]||y===pr[1])p=P.window;}
+        }else if(m.facade==='plank'){
+          if(mm===1&&y>=m.pairs[0][0]&&y<=m.pairs[0][1])p=P.window;
+        }else if(m.facade==='lattice'){
+          const sf=z===m.streetZ;
+          if(sf&&((x&1)===0)&&(y===b+1||y===b+2||(stories===2&&y===b+5)))p=P.window;
+          else if(mm===1&&y>=m.pairs[0][0]&&y<=m.pairs[0][1])p=P.window;
+        }else{ // earth: farmhouse beams + small windows
+          if(mm===2&&y>=m.pairs[0][0]&&y<=m.pairs[0][1])p=P.window;
+          if(mm===0&&(y===b+3||y===yTop))p=P.woodDark;
+        }
+      }
+      if(m.trim&&z===m.streetZ&&(x===x0||x===x1))p=P.woodDark;
+      setV(x,y,z,p);
+    }
+  }
+  for(const [px,pz] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])
+    for(let y=Math.max(b,Math.min(g,groundAt(px,pz)));y<=yTop;y++)setV(px,y,pz,P.woodDark);
+  // roof
+  const hw=Math.floor((x1-x0+1)/2)+m.over;
+  const ridgeX=Math.floor((x0+x1)/2);
+  const zc=Math.floor((z0+z1)/2);
+  const zA=z0-m.over,zB=z1+m.over;
+  const ridgeY=yTop+1+Math.round(hw*m.pitch);
+  if(m.form==='hip'){
+    for(let k=0;k<=hw;k++){
+      const y=yTop+1+Math.round(k*m.pitch);
+      const xa=ridgeX-hw+k,xb=ridgeX+hw-k;
+      const za=Math.min(zA+k,zc),zf=Math.max(zB-k,zc);
+      fillBox(xa,y,za,xb,y,zf,k>=hw?m.roofB:(k===0?m.edgeC:m.roofA));
+    }
+    setV(ridgeX,ridgeY+1,zc,m.finial);
+  }else if(m.form==='iroya'){
+    for(let k=0;k<=hw;k++){
+      const y=yTop+1+Math.round(k*m.pitch);
+      const xa=ridgeX-hw+k,xb=ridgeX+hw-k;
+      if(k*2<hw){
+        const za=Math.min(zA+k,zc),zf=Math.max(zB-k,zc);
+        fillBox(xa,y,za,xb,y,zf,k===0?m.edgeC:m.roofA);
+      }else{
+        fillBox(xa,y,zA,xb,y,zB,k===hw?m.roofB:(k*2===hw?m.edgeC:m.roofA));
+      }
+    }
+    setV(ridgeX,ridgeY+1,zA,m.finial);
+    setV(ridgeX,ridgeY+1,zB,m.finial);
+  }else{
+    for(let k=0;k<=hw;k++){
+      const y=yTop+1+Math.round(k*m.pitch);
+      fillBox(ridgeX-hw+k,y,zA,ridgeX-hw+k,y,zB,k===0?m.edgeC:m.roofA);
+      fillBox(ridgeX+hw-k,y,zA,ridgeX+hw-k,y,zB,k===0?m.edgeC:m.roofA);
+    }
+    for(let k=0;k<hw;k++){
+      const y=yTop+1+Math.round(k*m.pitch);
+      fillBox(ridgeX-hw+k,y,zA,ridgeX+hw-k,y,zB,k<hw-1?m.roofA:m.roofB);
+    }
+    fillBox(ridgeX,ridgeY,zA,ridgeX,ridgeY+(m.thatch?1:0),zB,m.thatch?m.roofB:m.edgeC);
+    for(let k=0;k<hw;k++){
+      const y=yTop+1+Math.round(k*m.pitch);
+      const half=hw-k;
+      for(let x=ridgeX-half+1;x<=ridgeX+half-1;x++){setV(x,y,z0,wallC);setV(x,y,z1,wallC);}
+    }
+    setV(ridgeX,yTop+2,z0,P.window);
+    setV(ridgeX,yTop+2,z1,P.window);
+    setV(ridgeX,ridgeY+1,zA,m.finial);
+    setV(ridgeX,ridgeY+1,zB,m.finial);
+  }
+  // plinth + timber framing
+  for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
+    const edge=x===x0||x===x1||z===z0||z===z1;
+    if(!edge)continue;
+    const yb=Math.max(b,Math.min(g,groundAt(x,z)));
+    for(let y=yb;y<=yTop;y++){
+      const v=getV(x,y,z);
+      if(v!==wallC&&v!==P.woodDark)continue; // never touch windows / noren
+      if(b<=g&&(y===yb||(m.plinth&&y===yb+1)))setV(x,y,z,P.wallStone);
+      else if(y===b+3||y===yTop)setV(x,y,z,P.woodDark);
+      else if(((x*7+z*3)%m.postStep)===0)setV(x,y,z,P.woodDark);
+    }
+  }
+  return {ridgeY,ridgeX,zc};
+}
+function house(pl){
+  const {x0,z0,w,d}=pl;
+  const g=groundAt(x0+Math.floor(w/2),z0+Math.floor(d/2));
+  if(g<5||g>Y_MAX-14)return;
+  // --- per-plot parameter hashes: style, form, roof, facade
+  const s=hash01(x0*13+7,z0*11+3);
+  const s2=hash01(x0*29+3,z0*31+11);
+  const s3=hash01(x0*41+9,z0*43+5);
+  const s4=hash01(x0*53+13,z0*59+7);
+  let style=s<0.12?'kura':s<0.32?'shop':s<0.5?'minka':s<0.74?'machiya':s<0.9?'inn':'mansion';
+  if(pl.district===districtOf.merchant&&style!=='minka'&&s3<0.55)style='mansion';
+  if(pl.district===districtOf.craft&&style==='minka')style='shop';
+  if(pl.district===districtOf.harbour&&style==='inn')style='shop';
+  const thatch=style==='minka';
+  let form=s2<0.3?'rect':s2<0.55?'L':s2<0.75?'step':s2<0.88?'tower':'rect';
+  if(thatch||style==='shop')form='rect';
+  if((form==='L'||form==='step')&&(w<6||d<8))form='rect';
+  if(form==='tower'&&(w<5||d<8||g>Y_MAX-22))form='rect';
+  const over=(style==='mansion'||style==='inn')?2:1;
+  const pitch=thatch?0.9:(s3<0.3?0.55:s3<0.65?0.7:0.9);
+  const rs=thatch?{a:P.thatch1,b:P.thatch2,e:P.thatch2}
+    :(style==='kura'||style==='mansion'||s4<0.22)?{a:P.slate2,b:P.slate1,e:P.slate3}
+    :(style==='inn'&&s4<0.45)?{a:P.copper,b:P.copperEdge,e:P.copperEdge}
+    :{a:P.roof1,b:P.roof2,e:P.roofEdge};
+  const wallC=thatch?P.dirt:(style==='mansion'||style==='kura')?P.plaster:(s4<0.28?P.woodDark:P.plaster);
+  const facade=thatch?'earth':style==='machiya'?'lattice':style==='shop'?'plank':(s3<0.5?'grid':'plank');
+  const mainForm=thatch?'gable':(style==='kura'||style==='mansion'||style==='inn')?'hip':(s3<0.3?'gable':s3<0.65?'iroya':'hip');
+  const faceNorth=hash01(x0+1,z0+1)<0.5;
+  const streetZ=faceNorth?z0:z0+d-1;
+  const x1=x0+w-1,z1=z0+d-1;
+  const finial=(style==='mansion'||style==='inn')?P.gold:P.darkStone;
+  const masses=[];
+  const mk=(a,b2,c,dd,st,fo,bs,fover)=>{
+    masses.push({x0:a,z0:b2,x1:c,z1:dd,g,stories:st,base:bs||g,form:fo,
+      wallC,roofA:rs.a,roofB:rs.b,edgeC:rs.e,pitch,over:fover||over,
+      facade,thatch,trim:style==='machiya'||style==='mansion',streetZ,
+      pairs:st===2?[[(bs||g)+2,(bs||g)+3],[(bs||g)+5,(bs||g)+6]]:[[(bs||g)+1,(bs||g)+2]],
+      finial,plinth:style==='kura'||style==='mansion',postStep:style==='mansion'?4:5});
+  };
+  const st0=(style==='shop'||style==='minka')?1:2;
+  if(form==='L'){
+    const hd=Math.max(4,Math.floor(d*0.6)),ww=Math.max(3,Math.floor(w*0.55));
+    mk(x0,z0,x1,z0+hd-1,st0,mainForm);
+    mk(x1-ww+1,z0+hd,x1,z1,1,s3<0.5?'gable':'hip',undefined,1);
+  }else if(form==='step'){
+    const mw=Math.max(4,Math.floor(w*0.65));
+    mk(x0,z0,x0+mw-1,z1,st0,mainForm);
+    mk(x0+mw,z0,x1,z1,1,'gable',undefined,1);
+  }else if(form==='tower'){
+    mk(x0,z0,x1,z1,2,mainForm);
+    mk(x0+1,z0+1,x1-1,z1-1,1,'hip',g+8,1);
+  }else{
+    mk(x0,z0,x1,z1,st0,mainForm);
+  }
+  const infos=masses.map(hMass);
+  // --- entrance on the mass that meets the street
+  const dm=masses.find(m=>streetZ>=m.z0&&streetZ<=m.z1)||masses[0];
+  const dx=Math.floor((dm.x0+dm.x1)/2);
+  const dz=streetZ;
+  for(let y=Math.min(g,groundAt(dx,dz));y<=g+2;y++)setV(dx,y,dz,P.woodDark);
+  const noren=[P.norenIndigo,P.norenRed,P.norenOchre][Math.floor(hash01(dx,dz)*3)];
+  const oz=faceNorth?dz-1:dz+1;
+  setV(dx,g+3,oz,noren);
+  setV(dx+1,g+3,oz,P.lantern);
+  if(style==='inn')setV(dx-1,g+3,oz,P.lanternRed);
+  if(s3>0.7){ // store jars by the door
+    setV(dx+2,Math.min(g,groundAt(dx+2,oz)),oz,P.woodDark);
+    setV(dx-2,Math.min(g,groundAt(dx-2,oz)),oz,P.woodDark);
+  }
+  setV(dx,g,oz,P.lightStone);
+  if(dm.stories===2){ // skirt eave + veranda around the street mass
+    for(let x=dm.x0-1;x<=dm.x1+1;x++){setV(x,g+4,dm.z0-1,rs.e);setV(x,g+4,dm.z1+1,rs.e);}
+    for(let z=dm.z0-1;z<=dm.z1+1;z++){setV(dm.x0-1,g+4,z,rs.e);setV(dm.x1+1,g+4,z,rs.e);}
+    for(let x=dm.x0-1;x<=dm.x1+1;x++)for(const bz of [dm.z0-1,dm.z1+1]){
+      setV(x,g+5,bz,P.woodDark);
+      if(((x-x0)&1)===0)setV(x,g+4,bz,P.woodDark);
+    }
+    for(let z=dm.z0-1;z<=dm.z1+1;z++)for(const bx of [dm.x0-1,dm.x1+1]){
+      setV(bx,g+5,z,P.woodDark);
+      if(((z-z0)&1)===0)setV(bx,g+4,z,P.woodDark);
+    }
+    if(s2>0.86){ // projecting bay window on the upper street face
+      for(const yy of [g+5,g+6]){
+        setV(dx-1,yy,oz,P.woodDark);setV(dx+1,yy,oz,P.woodDark);
+        setV(dx,yy,oz,P.window);
+      }
+    }
+  }
+  if(style==='shop'){ // awning + sign board
+    for(let x=dm.x0+1;x<=dm.x1-1;x++)if(x!==dx)setV(x,g+3,oz,P.awning);
+    setV(dx-2,g+2,oz,P.wood);
+  }
+  // low fence along the street edge on courtyard plots
+  if(form==='L'||form==='step'||s4>0.75){
+    const fz=faceNorth?z0-1:z1+1;
+    for(let x=x0;x<=x1;x+=2){
+      if(Math.abs(x-dx)<2)continue;
+      const yb=Math.min(g,groundAt(x,fz));
+      for(let y=yb;y<=g+1;y++)setV(x,y,fz,P.wood);
+    }
+  }
+  // mansion front yard on a free corner
+  if(style==='mansion'&&d>=9){
+    const inside=(x,z)=>masses.some(m=>x>=m.x0&&x<=m.x1&&z>=m.z0&&z<=m.z1);
+    const corners=[[x0+1,z1-1],[x1-1,z0+1],[x0+1,z0+1],[x1-1,z1-1]];
+    const cy=corners.find(([cx,cz])=>!inside(cx,cz));
+    if(cy){
+      stoneLantern(cy[0],cy[1]);
+      for(let k=0;k<3;k++){
+        const bx=cy[0]+1+k,bz=cy[1]+((k*3)%2);
+        if(!inside(bx,bz))setV(bx,Math.min(g,groundAt(bx,bz)),bz,P.bush);
+      }
+    }
+  }
+  for(let i=0;i<infos.length;i++)
+    ridgeSpots.push({x:infos[i].ridgeX,y:infos[i].ridgeY+1,z:infos[i].zc,district:pl.district});
+  markBlocked(x0-3,z0-3,x1+3,z1+3);
+}
+
+/* ================= BRIDGES ================= */
+// arch: deck y = round(lerp(gL,gR,t) - 1 + archH*sin(pi*t)); railings on both sides
+function archBridge(x0,z0,x1,z1,archH,width,deckC,railC){
+  const alongX=Math.abs(x1-x0)>=Math.abs(z1-z0);
+  const span=alongX?Math.abs(x1-x0):Math.abs(z1-z0);
+  // deck ends are always (x0,z0) and (x1,z1), whichever axis dominates
+  const gA=groundAt(x0,z0);
+  const gB=groundAt(x1,z1);
+  const halfW=Math.floor(width/2);
+  let prevY=null;
+  for(let i=0;i<=span;i++){
+    const t=i/span;
+    const y=Math.round(lerp(gA,gB,t)-1+archH*Math.sin(Math.PI*t));
+    const cx=alongX?Math.round(lerp(x0,x1,t)):x0;
+    const cz=alongX?z0:Math.round(lerp(z0,z1,t));
+    // riser: keep consecutive deck columns face-connected on steep steps
+    if(prevY!==null&&y!==prevY){
+      for(let yy=Math.min(prevY,y);yy<Math.max(prevY,y)+1;yy++){
+        if(yy===y)continue; // the deck itself is placed below
+        for(let w=-halfW;w<=halfW;w++){
+          if(alongX)setV(cx,yy,cz+w,deckC);
+          else setV(cx+w,yy,cz,deckC);
+        }
+      }
+    }
+    for(let w=-halfW;w<=halfW;w++){
+      if(alongX){setV(cx,y,cz+w,deckC);roadY[hidx(cx,cz+w)]=y+1;}
+      else{setV(cx+w,y,cz,deckC);roadY[hidx(cx+w,cz)]=y+1;}
+    }
+    if(y>Math.min(gA,gB)){ // railing only over the water span
+      for(const s of [-halfW,halfW]){
+        if(alongX)setV(cx,y+1,cz+s,railC);
+        else setV(cx+s,y+1,cz,railC);
+      }
+    }
+    prevY=y;
+  }
+}
+async function genBridges(){
+  // north-south streets over the two canals (red lacquer; Suzaku gets stone)
+  for(const zc of [-40,70]){
+    for(const xc of NS_X){
+      const stone=xc===0;
+      archBridge(xc,zc-5,xc,zc+5,stone?4:3,5,stone?P.lightStone:P.wood,stone?P.darkStone:P.torii);
+    }
+  }
+  // avenues over the river (only where both banks are solid ground)
+  function findBank(zc,dir){
+    const xc=riverX(zc),hw=riverW(zc)/2;
+    let x=Math.floor(xc+dir*hw)+dir*2;
+    for(let i=0;i<20;i++){
+      if(landSDF(x,zc)<-2&&groundAt(x,zc)>=5)return x;
+      x+=dir;
+    }
+    return null;
+  }
+  for(const zc of AVENUE_Z){
+    const xw=findBank(zc,-1),xe=findBank(zc,1);
+    if(xw===null||xe===null)continue;
+    archBridge(xw,zc,xe,zc,4,7,P.lightStone,P.darkStone);
+  }
+  // Suzaku over the palace moat
+  archBridge(0,-98,0,-90,3,9,P.lightStone,P.darkStone);
+  await tick();
+}
+
+/* ================= STREET LANTERNS & MARKET ================= */
+async function genLanterns(){
+  // stone lanterns every 12 voxels on both sides of Suzaku and the avenues
+  for(const zc of AVENUE_Z){
+    for(let x=-168;x<=168;x+=12){
+      let nearCross=false;
+      for(const nx of NS_X)if(Math.abs(nx-x)<4){nearCross=true;break;}
+      if(nearCross)continue;
+      stoneLantern(x,zc-3);stoneLantern(x,zc+3);
+    }
+  }
+  for(let z=64;z<=156;z+=12){stoneLantern(-4,z);stoneLantern(4,z);}
+  for(let z=-92;z<=-24;z+=12){stoneLantern(-4,z);stoneLantern(4,z);}
+  // market street (avenue z=0): paper lanterns strung between houses on a dark line
+  for(const lz of [-4,4]){
+    let prevY=null;
+    for(let x=-170;x<=170;x++){
+      const g=groundAt(x,lz);
+      if(g>CITY_Y+2){prevY=null;continue;}
+      const y=g+2;
+      // step filler keeps the string face-connected across ground changes
+      if(prevY!==null&&y!==prevY)setV(x,prevY,lz,P.woodDark);
+      setV(x,y,lz,P.woodDark); // the string line, 2 above the street
+      prevY=y;
+      if(((x%8)+8)%8===0){
+        const c=(((x/8)|0)%2===0)?P.lantern:P.lanternRed;
+        setV(x,g+1,lz,c);
+      }
+      if(((x%16)+16)%16===4){setV(x,g,lz,P.woodDark);setV(x,g+1,lz,P.woodDark);} // posts keep it connected
+    }
+  }
+  // market stalls with cloth awnings in alternating colours
+  const awnings=[P.norenIndigo,P.awning,P.norenOchre,P.red1];
+  for(let i=0;i<stallSpots.length;i++){
+    const st=stallSpots[i];
+    const g=groundAt(st.x0,st.z0);
+    if(g<5)continue;
+    const c=awnings[i%4];
+    for(let x=st.x0;x<=st.x0+st.w-1;x++){
+      for(let z=st.z0;z<=st.z0+1;z++){
+        setV(x,g,z,P.wood);
+        setV(x,g+1,z,c);
+      }
+    }
+    setV(st.x0,g+2,st.z0,P.woodDark);setV(st.x0+st.w-1,g+2,st.z0+1,P.woodDark);
+  }
+  await tick();
+}
+
+/* ================= TREES, GARDENS ================= */
+function cherryTree(x,z){
+  if(x<-318||x>=318||z<-318||z>=318)return;
+  const hi=hidx(x,z);
+  if(waterY[hi]>0)return;
+  const g=groundAt(x,z);
+  if(g<6||g>=88)return;
+  if(topSolid[hi]>g)return;
+  if(!forcePlant&&blockedArea(x,z,4))return;
+  const h=randInt(4,8);
+  for(let i=0;i<h;i++)setV(x,g+i,z,P.trunk);
+  const rx=randRange(3,4.5),rz=randRange(3,4.5),ry=randRange(2.5,3.2);
+  const cy=g+h;
+  const ri=Math.ceil(Math.max(rx,rz,ry));
+  for(let dy=-Math.ceil(ry);dy<=Math.ceil(ry);dy++)
+    for(let dz=-ri;dz<=ri;dz++)
+      for(let dx=-ri;dx<=ri;dx++){
+        const v=(dx*dx)/(rx*rx)+(dy*dy)/(ry*ry)+(dz*dz)/(rz*rz);
+        if(v>1)continue;
+        // canopy stays solid: nibbled edges can sever pieces from the trunk
+        const fh=hash3(x+dx,cy+dy+7,z+dz);
+        const c=fh<0.4?P.cherry2:(fh<0.7?P.cherry3:(fh<0.9?P.cherry1:P.cherry4));
+        setV(x+dx,cy+dy,z+dz,c);
+      }
+  // petal carpet
+  if(getV(x,g-1,z)===P.grass||getV(x,g-1,z)===P.grassD)setV(x,g-1,z,P.cherry3);
+}
+function pineTree(x,z){
+  if(x<-318||x>=318||z<-318||z>=318)return;
+  const hi=hidx(x,z);
+  if(waterY[hi]>0)return;
+  const g=groundAt(x,z);
+  if(g<6)return;
+  if(topSolid[hi]>g)return;
+  if(!forcePlant&&blockedArea(x,z,3))return;
+  const h=randInt(5,9);
+  for(let i=0;i<h;i++)setV(x,g+i,z,P.trunk);
+  // diamond rings, radii non-increasing: the inner diamond is never nibbled,
+  // so every layer stays connected to the trunk through the centre column
+  for(let i=0;i<h-1;i++){
+    const r=Math.max(1,Math.round((1-i/(h-1))*2.6));
+    for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){
+      const md=Math.abs(dx)+Math.abs(dz);
+      if(md>r)continue;
+      if(md===r&&hash3(x+dx,g+h+i,z+dz)<=0.15)continue; // nibble the outer ring only
+      setV(x+dx,g+h-2+i,z+dz,P.pine);
+    }
+  }
+}
+function mapleTree(x,z){
+  const hi=hidx(x,z);
+  if(waterY[hi]>0)return;
+  const g=groundAt(x,z);
+  if(g<6||topSolid[hi]>g)return;
+  const h=randInt(4,6);
+  for(let i=0;i<h;i++)setV(x,g+i,z,P.trunk);
+  const cy=g+h;
+  for(let dy=-2;dy<=2;dy++)for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){
+    if(dx*dx+dz*dz+dy*dy*1.6>9)continue;
+    setV(x+dx,cy+dy,z+dz,hash3(x+dx,cy,z+dz)<0.5?P.maple1:P.maple2);
+  }
+}
+function bambooGrove(x0,z0,x1,z1){
+  for(let z=z0;z<=z1;z+=2)for(let x=x0;x<=x1;x+=2){
+    if(hash01(x*3,z*5)<0.55)continue;
+    const hi=hidx(x,z);
+    if(waterY[hi]>0)continue;
+    const g=groundAt(x,z);
+    if(g<6||topSolid[hi]>g)continue;
+    const h=randInt(5,8);
+    for(let i=0;i<h;i++)setV(x,g+i,z,P.bamboo);
+    setV(x+1,g+h-1,z,P.bamboo);setV(x,g+h,z,P.bamboo);setV(x-1,g+h-2,z,P.bamboo);
+  }
+}
+async function genTrees(){
+  // cherry along both canals and the river inside the city
+  for(const zc of [-40,70]){
+    for(let x=-172;x<=172;x+=randInt(7,10)){cherryTree(x,zc-6);cherryTree(x,zc+6);}
+  }
+  for(let z=-146;z<=156;z+=8){
+    const xc=riverX(z),hw=riverW(z)/2;
+    cherryTree(Math.round(xc-hw-4),z);cherryTree(Math.round(xc+hw+4),z);
+  }
+  // general scatter with clearance rules
+  let n=0;
+  for(let z=-316;z<=316;z+=3)for(let x=-316;x<=316;x+=3){
+    n++;
+    if((n&1023)===0)await tick();
+    const hi=hidx(x,z);
+    if(blocked[hi])continue;
+    if(waterY[hi]>0)continue;
+    const g=heights[hi];
+    const inCity=Math.abs(x)<=182&&z>=-152&&z<=162;
+    const jx=x+Math.floor(hash01(x,z)*3),jz=z+Math.floor(hash01(z,x)*3);
+    const hj=hidx(jx,jz);
+    if(blocked[hj]||waterY[hj])continue;
+    const gg=heights[hj];
+    if(topSolid[hj]>gg)continue;
+    const r=hash01(x*13+1,z*7+3);
+    if(g>=40&&z<-140){ if(r<0.3)pineTree(jx,jz); else if(r<0.34)rockCluster(jx,jz); }
+    else if(Math.hypot(jx-125,jz-10)<40){ forcePlant=true; if(r<0.22)cherryTree(jx,jz); else if(r<0.3)pineTree(jx,jz); else if(r<0.36)rockCluster(jx,jz); forcePlant=false; }
+    else if(Math.hypot(jx+130,jz-30)<48){ forcePlant=true; if(r<0.18)pineTree(jx,jz); else if(r<0.24)rockCluster(jx,jz); forcePlant=false; }
+    else if(jx>=-195&&jx<=-160&&jz>=0&&jz<=60){ if(r<0.5)bambooGrove(jx,jz,jx,jz); }
+    else if(!inCity){
+      if(jx>=-262&&jx<=-196&&jz>=38&&jz<=142)continue; // rice terraces stay open
+      if(r<0.07){ if(hash01(jx,jz)<0.5)cherryTree(jx,jz); else pineTree(jx,jz); }
+      else if(r<0.1)rockCluster(jx,jz);
+      else if(r<0.16)bushCluster(jx,jz);
+    }
+    else{ if(r<0.012)cherryTree(jx,jz); else if(r<0.03)bushCluster(jx,jz); }
+  }
+  await tick();
+}
+function rockCluster(x,z){
+  const hi=hidx(x,z);
+  if(waterY[hi]>0||topSolid[hi]<0)return; // skip sea columns (no skirt voxels)
+  const g=groundAt(x,z);
+  if(topSolid[hi]>g)return;
+  const n=2+Math.floor(hash01(x,z)*3);
+  for(let i=0;i<n;i++){
+    const ox=Math.floor(hash3(x+i,z,1)*3)-1,oz=Math.floor(hash3(x,z+i,2)*3)-1;
+    // each rock sits on its own column's ground; offset columns can cross
+    // the shoreline into empty sea columns, so guard per column
+    const gx=x+ox,gz=z+oz,gh=hidx(gx,gz);
+    if(waterY[gh]>0||topSolid[gh]<0)continue;
+    setV(gx,groundAt(gx,gz),gz,P.rock);
+  }
+}
+function bushCluster(x,z){
+  const hi=hidx(x,z);
+  if(waterY[hi]>0||topSolid[hi]<0)return; // skip sea columns (no skirt voxels)
+  const g=groundAt(x,z);
+  if(topSolid[hi]>g)return;
+  const n=1+Math.floor(hash01(z,x)*3);
+  for(let i=0;i<n;i++){
+    const ox=Math.floor(hash3(x,i,z)*3)-1,oz=Math.floor(hash3(z,i,x)*3)-1;
+    // own-column ground level; offset columns can cross the shoreline
+    const gx=x+ox,gz=z+oz,gh=hidx(gx,gz);
+    if(waterY[gh]>0||topSolid[gh]<0)continue;
+    setV(gx,groundAt(gx,gz),gz,P.bush);
+  }
+}
+
+/* ================= RICE TERRACES ================= */
+async function genRice(){
+  for(let z=40;z<=140;z++)for(let x=-260;x<=-197;x++){
+    const hi=hidx(x,z);
+    if(landSDF(x,z)>-8)continue;
+    const G=heights[hi];
+    waterY[hi]=G+1; // shallow water at the step height
+    if((((x%3)+3)%3)===0&&(((z%2)+2)%2)===0)setV(x,G,z,P.rice); // rice tufts in rows
+    if((z&31)===31)await tick();
+  }
+}

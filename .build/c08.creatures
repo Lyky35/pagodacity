@@ -1,0 +1,432 @@
+/* ================= CREATURES ================= */
+function lcg(s){s=s|0;return function(){s=(Math.imul(s,1664525)+1013904223)|0;return (s>>>8)/16777216;};}
+function boxGeometry(boxes){
+  const pos=[],nor=[],col=[],idx=[];
+  for(const b of boxes){
+    for(let fi=0;fi<6;fi++){
+      const F=FACES[fi],base=pos.length/3;
+      for(let k=0;k<4;k++){
+        const c=F.c[k];
+        pos.push(b.x+(c[0]-0.5)*b.sx,b.y+(c[1]-0.5)*b.sy,b.z+(c[2]-0.5)*b.sz);
+        nor.push(F.n[0],F.n[1],F.n[2]);
+        col.push(b.r,b.g,b.b);
+      }
+      idx.push(base,base+1,base+2,base,base+2,base+3);
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  return g;
+}
+const dummy=new THREE.Object3D(),dummy2=new THREE.Object3D(),tmpC=new THREE.Color(),tmpV=new THREE.Vector3();
+let citizens=null,boats=null,ships=null,koi=null,birds=null,petals=null,fireflies=null,skyL=null,riverL=null,catsBody=null,catsHead=null,catsTail=null;
+let catSpots=[];
+const MAXCIT=400;
+let citState=[];
+let edgeOK=[],edgeLen=[],nodeAdj=[];
+let boatState=[],mooredBoats=[],shipState=[],koiState=[],birdState=[];
+let petalState=[],fireflyState=[],skyState=[],riverLState=[];
+
+function buildCreatureGraph(){
+  nodeAdj=graphNodes.map(()=>[]);
+  edgeOK=[];edgeLen=[];
+  for(let i=0;i<graphEdges.length;i++){
+    const [a,b]=graphEdges[i];
+    const [ax,az]=graphNodes[a],[bx,bz]=graphNodes[b];
+    const len=Math.hypot(bx-ax,bz-az);
+    edgeLen.push(len);
+    let ok=true;
+    const steps=Math.max(2,Math.ceil(len/2));
+    for(let s=0;s<=steps;s++){
+      const t=s/steps;
+      const x=Math.round(lerp(ax,bx,t)),z=Math.round(lerp(az,bz,t));
+      if(x<-320||x>=320||z<-320||z>=320||roadY[hidx(x,z)]<0){ok=false;break;}
+    }
+    edgeOK.push(ok);
+    if(ok){nodeAdj[a].push(i);nodeAdj[b].push(i);}
+  }
+}
+function buildCreatures(){
+  const lam=new THREE.MeshLambertMaterial({vertexColors:true});
+  const bas=new THREE.MeshBasicMaterial({vertexColors:true});
+  // --- citizens: body / head / hat ---
+  const bodyG=boxGeometry([{x:0,y:0.95,z:0,sx:0.66,sy:0.9,sz:0.42,r:1,g:1,b:1}]);
+  const headG=boxGeometry([{x:0,y:1.62,z:0,sx:0.44,sy:0.44,sz:0.44,r:0.93,g:0.79,b:0.66}]);
+  const hatG=boxGeometry([{x:0,y:1.92,z:0,sx:0.62,sy:0.16,sz:0.62,r:0.22,g:0.2,b:0.24}]);
+  citizens=new THREE.InstancedMesh(bodyG,lam,MAXCIT);
+  const heads=new THREE.InstancedMesh(headG,lam,MAXCIT);
+  const hats=new THREE.InstancedMesh(hatG,lam,MAXCIT);
+  for(const m of [citizens,heads,hats]){m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=false;}
+  const kimono=[[0.24,0.28,0.45],[0.62,0.22,0.18],[0.72,0.55,0.25],[0.45,0.45,0.48],[0.35,0.3,0.28],[0.8,0.62,0.2]];
+  const cr=lcg(SEED^0xC172);
+  buildCreatureGraph();
+  citState=[];
+  const usable=[];for(let i=0;i<graphEdges.length;i++)if(edgeOK[i])usable.push(i);
+  for(let i=0;i<MAXCIT;i++){
+    const e=usable.length?usable[Math.floor(cr()*usable.length)]:0;
+    const [a,b]=graphEdges[e]||[0,0];
+    citState.push({e,from:a,to:b,t:cr(),speed:2.2+cr()*1.6,phase:cr()*TAU,pick:0});
+    // kimono colour by district of the citizen's current node
+    const [nx,nz]=graphNodes[a]||[0,0];
+    const d=districtAt(nx,nz);
+    let c;
+    if(d===districtOf.temple&&cr()<0.5)c=[0.85,0.6,0.15]; // monks
+    else c=kimono[Math.floor(cr()*kimono.length)];
+    citizens.setColorAt(i,tmpC.setRGB(c[0],c[1],c[2]));
+    heads.setColorAt(i,tmpC.setRGB(1,1,1));
+    hats.setColorAt(i,tmpC.setRGB(0.9+cr()*0.2,0.9+cr()*0.2,0.9+cr()*0.2));
+  }
+  if(citizens.instanceColor)citizens.instanceColor.needsUpdate=true;
+  if(heads.instanceColor)heads.instanceColor.needsUpdate=true;
+  if(hats.instanceColor)hats.instanceColor.needsUpdate=true;
+  citizens.userData.parts=[heads,hats];
+  // --- boats ---
+  const sampanG=boxGeometry([
+    {x:0,y:0.25,z:0,sx:1.2,sy:0.5,sz:2.6,r:0.42,g:0.31,b:0.19},
+    {x:0,y:0.55,z:0,sx:1.0,sy:0.14,sz:2.2,r:0.55,g:0.42,b:0.26},
+    {x:0,y:1.5,z:-0.3,sx:0.12,sy:1.9,sz:0.12,r:0.3,g:0.24,b:0.15},
+    {x:0,y:1.65,z:0.25,sx:0.08,sy:1.35,sz:1.05,r:0.92,g:0.89,b:0.8}
+  ]);
+  const shipG=boxGeometry([
+    {x:0,y:0.4,z:0,sx:2.0,sy:0.8,sz:5.2,r:0.35,g:0.26,b:0.16},
+    {x:0,y:0.9,z:0,sx:1.7,sy:0.2,sz:4.6,r:0.5,g:0.38,b:0.24},
+    {x:0,y:2.2,z:-1.2,sx:0.16,sy:2.8,sz:0.16,r:0.3,g:0.24,b:0.15},
+    {x:0,y:2.4,z:1.2,sx:0.16,sy:2.4,sz:0.16,r:0.3,g:0.24,b:0.15},
+    {x:0,y:2.6,z:-0.5,sx:0.1,sy:1.9,sz:1.5,r:0.9,g:0.86,b:0.75},
+    {x:0,y:2.5,z:1.9,sx:0.1,sy:1.6,sz:1.3,r:0.85,g:0.8,b:0.7}
+  ]);
+  boats=new THREE.InstancedMesh(sampanG,lam,28);
+  boats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);boats.frustumCulled=false;
+  ships=new THREE.InstancedMesh(shipG,lam,2);
+  ships.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ships.frustumCulled=false;
+  const br=lcg(SEED^0xB0A7);
+  boatState=[];
+  for(let i=0;i<24;i++){
+    const kind=i<12?0:(i<18?1:2); // 0 river, 1 canal z=-40, 2 canal z=70
+    boatState.push({kind,t:br(),dir:br()<0.5?1:-1,speed:3+br()*3,lane:(br()-0.5)*5,phase:br()*TAU});
+  }
+  // 4 moored sampans near the piers (static)
+  mooredBoats=[];
+  for(let i=0;i<4;i++){
+    const px=[-25,-5,35,75][i];
+    mooredBoats.push({x:px+2.4,y:5.85,z:220+i*5,yaw:0.4+i*0.7,phase:i*1.7});
+  }
+  shipState=[];
+  const shipPos=[[8,242,0.4],[52,247,-0.9]];
+  for(const [sx,sz,sy] of shipPos)shipState.push({x:sx,z:sz,yaw:sy,phase:br()*TAU});
+  // --- koi ---
+  const koiG=boxGeometry([{x:0,y:0,z:0,sx:0.55,sy:0.16,sz:0.2,r:1,g:1,b:1}]);
+  koi=new THREE.InstancedMesh(koiG,new THREE.MeshBasicMaterial({vertexColors:true}),40);
+  koi.instanceMatrix.setUsage(THREE.DynamicDrawUsage);koi.frustumCulled=false;
+  const kr=lcg(SEED^0xC01);
+  koiState=[];
+  const ponds=[[38,-106.5,5,2.4,20],[26,20,2.6,4,10],[-26,20,2.6,4,10]];
+  let ki=0;
+  const koiCols=[[0.9,0.45,0.15],[0.95,0.9,0.85],[0.85,0.3,0.2],[0.95,0.75,0.3]];
+  for(const [px,pz,rx,rz,n] of ponds){
+    for(let i=0;i<n;i++){
+      koiState.push({px,pz,rx:rx*(0.4+kr()*0.6),rz:rz*(0.4+kr()*0.6),a:kr()*TAU,w:(0.4+kr()*0.8)*(kr()<0.5?1:-1),phase:kr()*TAU});
+      koi.setColorAt(ki,tmpC.setRGB(...koiCols[Math.floor(kr()*koiCols.length)]));
+      ki++;
+    }
+  }
+  if(koi.instanceColor)koi.instanceColor.needsUpdate=true;
+  // --- birds ---
+  const birdG=boxGeometry([
+    {x:0,y:0,z:0,sx:0.24,sy:0.14,sz:0.6,r:0.2,g:0.22,b:0.26},
+    {x:0,y:0.02,z:0,sx:0.95,sy:0.06,sz:0.3,r:0.28,g:0.3,b:0.34}
+  ]);
+  birds=new THREE.InstancedMesh(birdG,new THREE.MeshLambertMaterial({vertexColors:true}),24);
+  birds.instanceMatrix.setUsage(THREE.DynamicDrawUsage);birds.frustumCulled=false;
+  birdState=[];
+  const br2=lcg(SEED^0xB10D2);
+  for(let i=0;i<24;i++){
+    const castle=i>=12;
+    birdState.push({cx:castle?-130:0,cz:castle?30:20,r:castle?25+br2()*30:35+br2()*45,y:(castle?42:55)+br2()*30,a:br2()*TAU,w:(0.15+br2()*0.25)*(br2()<0.5?1:-1),phase:br2()*TAU});
+  }
+  // --- petals ---
+  const petalG=boxGeometry([{x:0,y:0,z:0,sx:0.16,sy:0.04,sz:0.12,r:1,g:1,b:1}]);
+  petals=new THREE.InstancedMesh(petalG,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.9}),600);
+  petals.instanceMatrix.setUsage(THREE.DynamicDrawUsage);petals.frustumCulled=false;
+  const pr=lcg(SEED^0x9E7A);
+  petalState=[];
+  for(let i=0;i<600;i++){
+    petalState.push({ang:pr()*TAU,rad:6+pr()*54,h:4+pr()*38,fall:1.1+pr()*1.6,swayA:0.5+pr()*1.4,swayF:0.6+pr()*1.2,phase:pr()*TAU,spin:pr()*TAU});
+    petals.setColorAt(i,tmpC.setHSL(0.94+pr()*0.04,0.75,0.8+pr()*0.12));
+  }
+  if(petals.instanceColor)petals.instanceColor.needsUpdate=true;
+  // --- fireflies ---
+  const flyG=boxGeometry([{x:0,y:0,z:0,sx:0.12,sy:0.12,sz:0.12,r:0.85,g:1,b:0.5}]);
+  fireflies=new THREE.InstancedMesh(flyG,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0}),120);
+  fireflies.instanceMatrix.setUsage(THREE.DynamicDrawUsage);fireflies.frustumCulled=false;
+  const fr=lcg(SEED^0xF17E);
+  fireflyState=[];
+  for(let i=0;i<120;i++){
+    const canal=i<80;
+    fireflyState.push({canal,z:canal?(i<40?-40:70):(br()<0?0:0),x:canal?-170+fr()*340:0,phase:fr()*TAU,spd:0.3+fr()*0.6,rad:1+fr()*3});
+  }
+  for(let i=0;i<40;i++){fireflyState[i].z=(i<20?-40:70)+(fr()-0.5)*4;fireflyState[i].x=-170+fr()*360;}
+  for(let i=80;i<120;i++){const z=-200+fr()*460;fireflyState[i].x=riverX(z)+(fr()-0.5)*10;fireflyState[i].z=z;}
+  // --- sky lanterns ---
+  const skyG=boxGeometry([{x:0,y:0,z:0,sx:0.45,sy:0.62,sz:0.45,r:1,g:0.71,b:0.35}]);
+  skyL=new THREE.InstancedMesh(skyG,new THREE.MeshBasicMaterial({vertexColors:true}),400);
+  skyL.instanceMatrix.setUsage(THREE.DynamicDrawUsage);skyL.frustumCulled=false;
+  const sr=lcg(SEED^0x5E70);
+  skyState=[];
+  for(let i=0;i<400;i++){
+    const river=i<240;
+    let x,z,y0;
+    if(river){z=-200+sr()*470;x=riverX(z)+(sr()-0.5)*10;y0=6;}
+    else{x=125+(sr()-0.5)*44;z=10+(sr()-0.5)*44;y0=groundAt(Math.round(x),Math.round(z))+1;}
+    skyState.push({x,y:y0+sr()*120,z,vy:1.1+sr()*1.7,drift:sr()*TAU,phase:sr()*TAU});
+    skyL.setColorAt(i,tmpC.setRGB(1,0.71,0.35));
+  }
+  if(skyL.instanceColor)skyL.instanceColor.needsUpdate=true;
+  // --- river lanterns ---
+  const rlG=boxGeometry([{x:0,y:0,z:0,sx:0.22,sy:0.16,sz:0.22,r:1,g:0.76,b:0.4}]);
+  riverL=new THREE.InstancedMesh(rlG,new THREE.MeshBasicMaterial({vertexColors:true}),150);
+  riverL.instanceMatrix.setUsage(THREE.DynamicDrawUsage);riverL.frustumCulled=false;
+  riverLState=[];
+  const rr=lcg(SEED^0x1234);
+  for(let i=0;i<150;i++){
+    const z=-280+rr()*550;
+    riverLState.push({z,off:(rr()-0.5)*8,spd:0.7+rr()*1.1,phase:rr()*TAU});
+  }
+  // --- cats: one per district on a roof ridge ---
+  const catBodyG=boxGeometry([{x:0,y:0.2,z:0,sx:0.6,sy:0.3,sz:0.26,r:1,g:1,b:1}]);
+  const catHeadG=boxGeometry([{x:0.34,y:0.42,z:0,sx:0.28,sy:0.28,sz:0.26,r:1,g:1,b:1}]);
+  const catTailG=boxGeometry([{x:-0.16,y:0.16,z:0,sx:0.1,sy:0.42,sz:0.08,r:1,g:1,b:1}]);
+  const catMat=new THREE.MeshLambertMaterial({vertexColors:true});
+  catsBody=new THREE.InstancedMesh(catBodyG,catMat,8);
+  catsHead=new THREE.InstancedMesh(catHeadG,catMat,8);
+  catsTail=new THREE.InstancedMesh(catTailG,catMat,8);
+  for(const m of [catsBody,catsHead,catsTail]){m.frustumCulled=false;}
+  catSpots=[];
+  const byDistrict={};
+  for(const rs of ridgeSpots){(byDistrict[rs.district]=byDistrict[rs.district]||[]).push(rs);}
+  const dOrder=[0,1,2,3,4,5,6,7];
+  const catR=lcg(SEED^0xC47);
+  for(let i=0;i<8;i++){
+    const list=byDistrict[dOrder[i]];
+    let spot=null;
+    if(list&&list.length)spot=list[Math.floor(catR()*list.length)];
+    if(!spot&&ridgeSpots.length)spot=ridgeSpots[Math.floor(catR()*ridgeSpots.length)];
+    if(!spot){spot={x:0,y:20,z:0};}
+    catSpots.push({x:spot.x,y:spot.y,z:spot.z,yaw:catR()*TAU,phase:catR()*TAU});
+    const col=catR()<0.4?[0.2,0.2,0.22]:(catR()<0.5?[0.75,0.55,0.3]:[0.55,0.55,0.58]);
+    catsBody.setColorAt(i,tmpC.setRGB(...col));
+    catsHead.setColorAt(i,tmpC.setRGB(...col));
+    catsTail.setColorAt(i,tmpC.setRGB(col[0]*0.8,col[1]*0.8,col[2]*0.8));
+  }
+  for(const m of [catsBody,catsHead,catsTail])if(m.instanceColor)m.instanceColor.needsUpdate=true;
+  // put every creature mesh into the scene (updateCreatures only writes matrices)
+  scene.add(citizens,citizens.userData.parts[0],citizens.userData.parts[1]);
+  scene.add(boats,ships,koi,birds,petals,fireflies,skyL,riverL);
+  scene.add(catsBody,catsHead,catsTail);
+}
+function updateCreatures(dt,time,night,camPos){
+  const showC=citizens&&citizens.visible;
+  // citizens walk the street graph
+  if(showC){
+    const n=citizens.count;
+    for(let i=0;i<n;i++){
+      const st=citState[i];
+      st.t+=st.speed*dt/edgeLen[st.e];
+      if(st.t>=1){
+        // reached the far node: pick the next edge there
+        const nodeAtEnd=st.to;
+        const adj=nodeAdj[nodeAtEnd];
+        let chosen=-1;
+        if(adj&&adj.length){
+          st.pick=(st.pick+1)%adj.length;
+          chosen=adj[st.pick];
+          if(adj.length>1&&chosen===st.e)chosen=adj[(st.pick+1)%adj.length];
+        }
+        if(chosen>=0&&edgeOK[chosen]){
+          st.e=chosen;
+          const [a,b]=graphEdges[chosen];
+          if(a===nodeAtEnd){st.from=a;st.to=b;st.t=0.02;}
+          else{st.from=b;st.to=a;st.t=0.98;}
+        } else st.t=1; // dead end: stay put
+      }
+      const [ax,az]=graphNodes[st.from],[bx,bz]=graphNodes[st.to];
+      const px=lerp(ax,bx,st.t),pz=lerp(az,bz,st.t);
+      let y=roadY[hidx(Math.round(px),Math.round(pz))];
+      if(y<0)y=CITY_Y;
+      const bob=Math.abs(Math.sin(time*2*st.speed+st.phase))*0.09;
+      dummy.position.set(px,y+bob,pz);
+      dummy.rotation.set(0,Math.atan2(bx-ax,bz-az),0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      const dx=px-camPos.x,dz=pz-camPos.z;
+      if(dx*dx+dz*dz>260*260)dummy.scale.setScalar(0);
+      dummy.updateMatrix();
+      citizens.setMatrixAt(i,dummy.matrix);
+      citizens.userData.parts[0].setMatrixAt(i,dummy.matrix);
+      citizens.userData.parts[1].setMatrixAt(i,dummy.matrix);
+    }
+    citizens.instanceMatrix.needsUpdate=true;
+    citizens.userData.parts[0].instanceMatrix.needsUpdate=true;
+    citizens.userData.parts[1].instanceMatrix.needsUpdate=true;
+  }
+  // boats on the water
+  if(boats&&boats.visible){
+    for(let i=0;i<24;i++){
+      const b=boatState[i];
+      b.t+=b.dir*b.speed*dt;
+      let x,z,y;
+      if(b.kind===0){
+        const span=560;
+        if(b.t>span){b.t=span;b.dir=-1;} if(b.t<0){b.t=0;b.dir=1;}
+        z=-290+b.t; x=riverX(z)+b.lane; y=SEA_Y-0.25+0.2;
+      }else{
+        const zc=b.kind===1?-40:70;
+        const xEnd=riverX(zc)-riverW(zc)/2-6, span=xEnd+170;
+        if(b.t>span){b.t=span;b.dir=-1;} if(b.t<0){b.t=0;b.dir=1;}
+        x=-170+b.t; z=zc+b.lane*0.5; y=12-0.22+0.2;
+      }
+      const dx2=b.kind===0?(riverX(z+2)-riverX(z-2))/4:b.dir;
+      dummy.position.set(x,y+Math.sin(time*1.4+b.phase)*0.06,z);
+      dummy.rotation.set(Math.sin(time*1.1+b.phase)*0.03,b.kind===0?Math.atan2(dx2,1)*(b.dir<0?-1:1):(b.dir<0?Math.PI:0),Math.sin(time*0.9+b.phase)*0.04);
+      dummy.scale.setScalar(1);dummy.updateMatrix();
+      boats.setMatrixAt(i,dummy.matrix);
+    }
+    for(let i=0;i<4;i++){
+      const m=mooredBoats[i];
+      dummy.position.set(m.x,5.9+Math.sin(time*1.2+m.phase)*0.05,m.z);
+      dummy.rotation.set(0,m.yaw,Math.sin(time*0.8+m.phase)*0.03);
+      dummy.scale.setScalar(1);dummy.updateMatrix();
+      boats.setMatrixAt(24+i,dummy.matrix);
+    }
+    boats.instanceMatrix.needsUpdate=true;
+  }
+  if(ships&&ships.visible){
+    for(let i=0;i<2;i++){
+      const s=shipState[i];
+      dummy.position.set(s.x,5.9+Math.sin(time*0.9+s.phase)*0.12,s.z);
+      dummy.rotation.set(Math.sin(time*0.7+s.phase)*0.04,s.yaw,Math.sin(time*1.05+s.phase)*0.05);
+      dummy.scale.setScalar(1);dummy.updateMatrix();
+      ships.setMatrixAt(i,dummy.matrix);
+    }
+    ships.instanceMatrix.needsUpdate=true;
+  }
+  // koi
+  if(koi&&koi.visible){
+    for(let i=0;i<koiState.length;i++){
+      const k=koiState[i];
+      k.a+=k.w*dt;
+      const x=k.px+Math.cos(k.a)*k.rx,z=k.pz+Math.sin(k.a)*k.rz;
+      dummy.position.set(x,11.3+Math.sin(time*2+k.phase)*0.05,z);
+      dummy.rotation.set(0,-k.a-(k.w>0?Math.PI/2:-Math.PI/2),0);
+      dummy.scale.setScalar(1);dummy.updateMatrix();
+      koi.setMatrixAt(i,dummy.matrix);
+    }
+    koi.instanceMatrix.needsUpdate=true;
+  }
+  // birds
+  if(birds&&birds.visible){
+    for(let i=0;i<24;i++){
+      const b=birdState[i];
+      b.a+=b.w*dt;
+      const x=b.cx+Math.cos(b.a)*b.r,z=b.cz+Math.sin(b.a)*b.r;
+      dummy.position.set(x,b.y+Math.sin(time*0.8+b.phase)*2,z);
+      dummy.rotation.set(0,-b.a-(b.w>0?Math.PI/2:-Math.PI/2),0.35*(b.w>0?1:-1));
+      dummy.scale.setScalar(1);dummy.updateMatrix();
+      birds.setMatrixAt(i,dummy.matrix);
+    }
+    birds.instanceMatrix.needsUpdate=true;
+  }
+  // petals fall around the camera target
+  if(petals&&petals.visible){
+    const tx=controls?controls.target.x:0,tz=controls?controls.target.z:0,ty=controls?controls.target.y:20;
+    for(let i=0;i<600;i++){
+      const p=petalState[i];
+      p.h-=p.fall*dt;
+      if(p.h<=0){p.h=38+((i*37)%9);p.ang=((i*97+((time*13)|0))%628)/10;}
+      const sway=Math.sin(time*p.swayF+p.phase)*p.swayA;
+      dummy.position.set(tx+Math.cos(p.ang)*p.rad+sway,ty+p.h-2,tz+Math.sin(p.ang)*p.rad+Math.cos(time*p.swayF*0.7+p.phase)*p.swayA);
+      dummy.rotation.set(p.spin+time*2,p.spin*1.3+time*1.4,0);
+      dummy.scale.setScalar(1);dummy.updateMatrix();
+      petals.setMatrixAt(i,dummy.matrix);
+    }
+    petals.instanceMatrix.needsUpdate=true;
+  }
+  // fireflies along the canals at night
+  if(fireflies){
+    fireflies.material.opacity=night*0.95;
+    fireflies.visible=night>0.08;
+    if(fireflies.visible){
+      for(let i=0;i<120;i++){
+        const f=fireflyState[i];
+        const x=f.x+Math.sin(time*f.spd+f.phase)*f.rad;
+        const z=f.z+Math.cos(time*f.spd*0.8+f.phase)*f.rad;
+        const y=(f.canal?12:SEA_Y)+1.2+Math.sin(time*1.3+f.phase*2)*0.7;
+        dummy.position.set(x,y,z);
+        dummy.rotation.set(0,0,0);
+        dummy.scale.setScalar(0.7+0.5*Math.sin(time*3+f.phase));
+        dummy.updateMatrix();
+        fireflies.setMatrixAt(i,dummy.matrix);
+      }
+      fireflies.instanceMatrix.needsUpdate=true;
+    }
+  }
+  // sky lantern festival
+  if(skyL){
+    skyL.visible=night>0.25;
+    if(skyL.visible){
+      for(let i=0;i<400;i++){
+        const s=skyState[i];
+        s.y+=s.vy*dt;
+        s.x+=Math.sin(time*0.4+s.drift)*0.25*dt;
+        if(s.y>175){s.y=6;const river=i<240;if(river){const z=-200+((i*61)%470);s.z=z;s.x=riverX(z);}else{s.x=125+((i*37)%44)-22;s.z=10+((i*53)%44)-22;}}
+        const fade=s.y<120?1:Math.max(0.12,1-(s.y-120)/55);
+        dummy.position.set(s.x,s.y,s.z);
+        dummy.rotation.set(0,s.drift+time*0.2,0);
+        dummy.scale.setScalar(1);dummy.updateMatrix();
+        skyL.setMatrixAt(i,dummy.matrix);
+        skyL.setColorAt(i,tmpC.setRGB(1*fade+0.15,0.71*fade,0.35*fade));
+      }
+      skyL.instanceMatrix.needsUpdate=true;
+      if(skyL.instanceColor)skyL.instanceColor.needsUpdate=true;
+    }
+  }
+  // river lanterns drifting downstream
+  if(riverL){
+    riverL.visible=night>0.15;
+    if(riverL.visible){
+      for(let i=0;i<150;i++){
+        const r=riverLState[i];
+        r.z+=r.spd*dt;
+        if(r.z>285)r.z=-285;
+        dummy.position.set(riverX(r.z)+r.off+Math.sin(time*0.6+r.phase)*0.6,SEA_Y-0.05+Math.sin(time*1.5+r.phase)*0.05,r.z);
+        dummy.rotation.set(0,time*0.3+r.phase,0);
+        dummy.scale.setScalar(1);dummy.updateMatrix();
+        riverL.setMatrixAt(i,dummy.matrix);
+      }
+      riverL.instanceMatrix.needsUpdate=true;
+    }
+  }
+  // cats on the ridges
+  if(catsBody&&catsBody.visible){
+    for(let i=0;i<8;i++){
+      const c=catSpots[i];
+      dummy.position.set(c.x,c.y+0.15,c.z);
+      dummy.rotation.set(0,c.yaw,0);
+      dummy.scale.setScalar(1);dummy.updateMatrix();
+      catsBody.setMatrixAt(i,dummy.matrix);
+      catsHead.setMatrixAt(i,dummy.matrix);
+      // tail sways around its base
+      dummy2.position.set(c.x,c.y+0.15,c.z);
+      dummy2.rotation.set(0,c.yaw+Math.sin(time*2.2+c.phase)*0.5,0);
+      dummy2.scale.setScalar(1);dummy2.updateMatrix();
+      catsTail.setMatrixAt(i,dummy2.matrix);
+    }
+    catsBody.instanceMatrix.needsUpdate=true;
+    catsHead.instanceMatrix.needsUpdate=true;
+    catsTail.instanceMatrix.needsUpdate=true;
+  }
+}

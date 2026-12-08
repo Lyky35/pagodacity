@@ -1,0 +1,267 @@
+function genCastle(){
+  const cx=-130,cz=30;
+  const gTop=groundAt(cx,cz); // ~34
+  // sloped stone base: 10 layers, each 1 voxel smaller
+  for(let i=0;i<10;i++){
+    const hw=20-i;
+    fillBox(cx-hw,gTop+i,cz-hw,cx+hw,gTop+i,cz+hw,i===0?P.darkStone:P.wallStone);
+    ringBox(cx-hw,gTop+i,cz-hw,cx+hw,gTop+i,cz+hw,P.darkStone);
+  }
+  const yBase=gTop+10;
+  // flat cap so the vertical keep walls sit on the stepped base
+  fillBox(cx-12,gTop+9,cz-12,cx+12,gTop+9,cz+12,P.wallStone);
+  // 5-storey keep (tenshu): white plaster, black wood, grey roofs with gables
+  let hw=12;
+  for(let s=0;s<5;s++){
+    const yb=yBase+s*5;
+    for(let x=cx-hw;x<=cx+hw;x++)for(let z=cz-hw;z<=cz+hw;z++){
+      if(x>cx-hw&&x<cx+hw&&z>cz-hw&&z<cz+hw)continue;
+      for(let y=yb;y<=yb+3;y++){
+        let p=P.plaster;
+        if(y===yb+2&&((x+z)&1)===0)p=P.window;
+        setV(x,y,z,p);
+      }
+      setV(x,yb,z,P.woodDark);
+    }
+    for(const [ox,oz] of [[-hw,-hw],[hw,-hw],[-hw,hw],[hw,hw]])
+      for(let y=yb;y<=yb+3;y++)setV(cx+ox,y,cz+oz,P.woodDark);
+    // hip roof: shrinking layers, then a ridge
+    const rh=Math.min(hw,4);
+    for(let k=0;k<rh;k++){
+      const half=hw-k;
+      fillBox(cx-half,yb+4+k,cz-half,cx+half,yb+4+k,cz+half,k===0?P.roof1:P.roof2);
+      ringBox(cx-half,yb+4+k,cz-half,cx+half,yb+4+k,cz+half,P.roofEdge);
+    }
+    const rl=Math.max(2,hw-rh);
+    fillBox(cx-rl,yb+4+rh,cz-1,cx+rl,yb+4+rh,cz+1,P.roofEdge);
+    hw--;
+  }
+  // ridge + gold ridge fish (shachi) at the top
+  const yR=yBase+28;
+  fillBox(cx-4,yR,cz-1,cx+4,yR,cz+1,P.roofEdge);
+  // shachi: vertical gold stacks beside the ridge ends (no diagonal steps)
+  setV(cx-5,yR,cz,P.gold);setV(cx-5,yR+1,cz,P.gold);setV(cx-5,yR+2,cz,P.goldBright);
+  setV(cx+5,yR,cz,P.gold);setV(cx+5,yR+1,cz,P.gold);setV(cx+5,yR+2,cz,P.goldBright);
+  // inner walls following the hill
+  for(let a=0;a<64;a++){
+    const ang=a*TAU/64;
+    for(let rr=30;rr<=32;rr++){
+      const x=Math.round(cx+rr*Math.cos(ang)),z=Math.round(cz+rr*Math.sin(ang));
+      if(x<-320||x>=320||z<-320||z>=320)continue;
+      const g=groundAt(x,z);
+      for(let y=g;y<=g+3;y++)setV(x,y,z,P.wallStone);
+      setV(x,g+4,z,P.slate3);
+      markBlocked(x,z,x,z);
+    }
+  }
+  // two smaller turrets
+  for(const [tx,tz] of [[-152,8],[-110,52]]){
+    const g=groundAt(tx,tz);
+    for(let s=0;s<2;s++){
+      const yb=g+s*5;
+      fillBox(tx-3,yb,tz-3,tx+3,yb+3,tz+3,P.plaster);
+      for(let x=tx-3;x<=tx+3;x+=2){setV(x,yb+2,tz-3,P.window);setV(x,yb+2,tz+3,P.window);}
+      fillBox(tx-4,yb+4,tz-4,tx+4,yb+4,tz+4,P.roof1);
+      ringBox(tx-4,yb+4,tz-4,tx+4,yb+4,tz+4,P.roofEdge);
+    }
+    fillBox(tx-1,g+10,tz-1,tx,g+10,tz,P.roof2);
+    markBlocked(tx-5,tz-5,tx+5,tz+5);
+  }
+  markBlocked(cx-48,cz-48,cx+48,cz+48);
+}
+
+function genHarbour(){
+  // flatten the harbour district toward the bay (ground 8, pier decks flush at 7)
+  for(let z=165;z<=235;z++)for(let x=-90;x<=110;x++){
+    const hi=hidx(x,z);
+    if(inBay(x,z))continue;
+    if(landSDF(x,z)>-2)continue;
+    const f=1-smoothstep(0,8,Math.max(Math.abs(x-10)-100,Math.max(165-z,z-235)));
+    heights[hi]=Math.round(lerp(heights[hi],8,f));
+  }
+  // re-fill changed columns: clear above the new ground, then skirt fill
+  for(let z=165;z<=235;z++)for(let x=-90;x<=110;x++){
+    const hi=hidx(x,z);
+    if(inBay(x,z))continue;
+    const G=heights[hi];
+    for(let y=G;y<WY;y++)clearV(x,y,z);
+    if(landSDF(x,z)>-4&&G<=3)continue;
+    const m=Math.min(groundAt(x-1,z),groundAt(x+1,z),groundAt(x,z-1),groundAt(x,z+1));
+    const ymin=Math.max(m-1,(G-1)-29,1);
+    for(let y=G-1;y>=ymin;y--)setV(x,y,z,y===G-1?P.sand:P.dirt);
+  }
+  // stone quays along the bay shore
+  for(let x=-45;x<=105;x++){
+    const t=1-((x-30)/75)*((x-30)/75);
+    if(t<=0)continue;
+    const shoreZ=Math.round(255-38*Math.sqrt(t));
+    for(let z=shoreZ-4;z<=shoreZ+1;z++){
+      const hi=hidx(x,z);
+      if(waterY[hi]>0||inBay(x,z)){
+        for(let y=4;y<=7;y++)setV(x,y,z,P.wallStone); // quay wall into the water
+        continue;
+      }
+      const g=heights[hi];
+      for(let y=Math.min(g,7);y<=7;y++)setV(x,y,z,P.wallStone);
+      setV(x,7,z,P.lightStone);
+      markBlocked(x,z,x,z);
+    }
+  }
+  // repaint the harbour road over the re-flattened ground
+  const roadPts=[[0,161],[-6,185],[-16,205],[-24,222]];
+  for(let i=0;i<roadPts.length-1;i++){
+    const [ax,az]=roadPts[i],[bx,bz]=roadPts[i+1];
+    const steps=Math.max(Math.abs(bx-ax),Math.abs(bz-az));
+    for(let s=0;s<=steps;s++){
+      const t=s/steps;const px=Math.round(lerp(ax,bx,t)),pz=Math.round(lerp(az,bz,t));
+      for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)paintStreet(px+dx,pz+dz,pz+dz,i===0?P.lightStone:P.dirt);
+    }
+  }
+  // 6 wooden piers with moored sampans (hulls face-connected to the pier decks)
+  const piers=[-25,-5,15,35,55,75];
+  for(const px of piers){
+    const t=1-((px-30)/75)*((px-30)/75);
+    const shoreZ=t>0?Math.round(255-38*Math.sqrt(t)):220;
+    const z0=Math.min(shoreZ-2,218);
+    for(let z=z0;z<=z0+20;z++){
+      const hi=hidx(px,z);
+      if(!inBay(px,z)&&waterY[hi]<=0){
+        for(let y=1;y<=7;y++)setV(px,y,z,P.wood); // legs + deck on the land side
+      }else{
+        setV(px,7,z,P.wood); // deck over water
+        if((z-z0)%5===0){setV(px,4,z,P.woodDark);setV(px,5,z,P.woodDark);setV(px,6,z,P.woodDark);}
+      }
+    }
+    // two sampans moored along the pier, over the water
+    for(const bz of [z0+12,z0+18]){
+      for(const side of [-1,1]){
+        const bx=px+side;
+        for(let dz=-2;dz<=2;dz++){
+          setV(bx,6,bz+dz,P.woodDark);
+          if(Math.abs(dz)<2)setV(bx,7,bz+dz,P.wood);
+        }
+        setV(bx,7,bz,P.trunk);setV(bx,8,bz,P.plaster); // mast + sail
+      }
+    }
+    markBlocked(px-2,z0,px+2,z0+20);
+  }
+  // lighthouse lantern tower
+  const lx=-42,lz=228;
+  const gl=groundAt(lx,lz);
+  for(let y=gl;y<=gl+14;y++){
+    const rr=y<gl+10?3:2;
+    fillDisc(lx,lz,y,rr,y%4===0?P.lightStone:P.wallStone);
+  }
+  fillDisc(lx,lz,gl+15,3,P.darkStone);
+  setV(lx,gl+15,lz,P.lantern);setV(lx+1,gl+15,lz,P.lantern);setV(lx-1,gl+15,lz,P.lantern);setV(lx,gl+15,lz+1,P.lantern);setV(lx,gl+15,lz-1,P.lantern);
+  fillDisc(lx,lz,gl+16,2,P.darkStone);
+  setV(lx,gl+17,lz,P.goldBright);
+  markBlocked(lx-4,lz-4,lx+4,lz+4);
+  // fish-market sheds with tarp roofs
+  const tarps=[P.norenIndigo,P.awning,P.norenOchre,P.red1];
+  for(let s=0;s<5;s++){
+    const sx=-64+s*12,sz=196+((s%2)*8);
+    const g=groundAt(sx,sz);
+    for(const [ox,oz] of [[-3,-2],[3,-2],[-3,2],[3,2]])setV(sx+ox,g,sz+oz,P.wood);
+    for(let x=sx-3;x<=sx+3;x++)for(let z=sz-2;z<=sz+2;z++)setV(x,g+1,z,tarps[s%4]);
+    setV(sx,g,sz,P.wood);setV(sx,g+1,sz,P.gravel);
+  }
+  // harbour temple: a small 3-tier pagoda for the district
+  buildPagoda(60,188,groundAt(60,188),3,5,5,ROOF_STYLES.copper,1);
+  // fishing village north of the bay
+  const vills=[[-30,175],[-10,172],[10,176],[30,171],[-50,180],[80,182],[95,190],[-70,190]];
+  for(const [vx,vz] of vills){
+    if(inBay(vx,vz))continue;
+    const g=groundAt(vx,vz);
+    if(g<4)continue;
+    farmHouse(vx,vz,g);
+  }
+  markBlocked(-90,165,110,235);
+}
+
+function farmHouse(x,z,g){
+  const w=5,d=4;
+  fillBox(x-2,g,z-1,x+2,g+3,z+2,P.plaster);
+  for(let xx=x-2;xx<=x+2;xx++){setV(xx,g+2,z-1,P.window);}
+  setV(x,g,z-1,P.woodDark);setV(x,g+1,z-1,P.woodDark);
+  setV(x,g+2,z-2,P.norenOchre);
+  for(let k=0;k<=3;k++){
+    fillBox(x-3+k,g+4-k,z-2,x+3-k,g+4-k,z+2,k===0?P.thatch2:P.thatch1);
+  }
+  markBlocked(x-3,z-2,x+3,z+2);
+}
+
+function genToriiMountain(){
+  // find the highest peak within 160 voxels north of the wall, west of the river
+  let best=-1,bx=0,bz=-260;
+  for(let z=-310;z<=-160;z+=2)for(let x=-160;x<=160;x+=2){
+    if(x>riverX(z)-riverW(z)/2-12)continue;
+    const g=heights[hidx(x,z)];
+    if(g>best){best=g;bx=x;bz=z;}
+  }
+  summit=[bx,bz];
+  const start=[172,-144];
+  // path polyline with a gentle wiggle, clamped west of the river
+  const pts=[];
+  const N=40;
+  for(let i=0;i<=N;i++){
+    const t=i/N;
+    let px=lerp(start[0],bx,t)+Math.sin(t*Math.PI*3)*10*(1-t*0.6);
+    let pz=lerp(start[1],bz,t);
+    px=Math.min(px,riverX(pz)-riverW(pz)/2-10);
+    pts.push([Math.round(px),Math.round(pz)]);
+  }
+  // dirt path + 60 torii gates standing 2 apart
+  let s=0;const gateEvery=2.2;let nextGate=4;let gates=0;
+  for(let i=0;i<pts.length-1;i++){
+    const [ax,az]=pts[i],[cxx,cz]=pts[i+1];
+    const steps=Math.max(Math.abs(cxx-ax),Math.abs(cz-az));
+    for(let st=0;st<=steps;st++){
+      const t=steps===0?0:st/steps;
+      const px=Math.round(lerp(ax,cxx,t)),pz=Math.round(lerp(az,cz,t));
+      for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+        const x=px+dx,z=pz+dz;
+        if(x<-320||x>=320||z<-320||z>=320)continue;
+        const hi=hidx(x,z);
+        if(waterY[hi]>0)continue;
+        setV(x,heights[hi]-1,z,P.dirt);
+      }
+      if(steps>0)s++;
+      if(s>=nextGate&&gates<60){
+        nextGate+=gateEvery;
+        gates++;
+        toriiGate(px,pz,Math.abs(cxx-ax)>=Math.abs(cz-az));
+      }
+    }
+  }
+  // summit shrine: terrace + small 3-tier pagoda
+  const gS=groundAt(bx,bz);
+  fillDisc(bx,bz,gS-1,6,P.wallStone);
+  fillDisc(bx,bz,gS,5,P.lightStone);
+  buildPagoda(bx,bz,gS+1,3,4,4,ROOF_STYLES.red,1);
+  stoneLantern(bx-6,bz);stoneLantern(bx+6,bz);
+  markBlocked(bx-8,bz-8,bx+8,bz+8);
+}
+
+function toriiGate(x,z,along){
+  const g=groundAt(x,z);
+  if(g<6)return;
+  // posts stand perpendicular to the path; each reaches its own ground
+  // (y0 never below g+2 so the nuki always finds a post)
+  for(const s of [-2,2]){
+    const gx=along?x:x+s, gz=along?z+s:z;
+    const y0=Math.min(groundAt(gx,gz)-1,g+2);
+    for(let y=y0;y<=g+5;y++)setV(gx,y,gz,P.torii);
+    setV(gx,g+6,gz,P.torii);
+  }
+  // kasagi (top beam) with upswept ends, nuki (lower beam)
+  if(along){
+    for(let k=-4;k<=4;k++)setV(x,g+5,z+k,P.torii);
+    setV(x,g+6,z-4,P.torii);setV(x,g+6,z+4,P.torii);
+    for(let k=-2;k<=2;k++)setV(x,g+3,z+k,P.torii);
+  }else{
+    for(let k=-4;k<=4;k++)setV(x+k,g+5,z,P.torii);
+    setV(x-4,g+6,z,P.torii);setV(x+4,g+6,z,P.torii);
+    for(let k=-2;k<=2;k++)setV(x+k,g+3,z,P.torii);
+  }
+}
