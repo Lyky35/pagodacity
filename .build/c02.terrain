@@ -13,7 +13,7 @@ const roadY=new Int16Array(WX*WZ);             // walkable surface level per col
 roadY.fill(-1);
 function vidx(x,y,z){return ((y*WZ)+(z+320))*WX+(x+320);}
 function hidx(x,z){return (z+320)*WX+(x+320);}
-function inB(x,y,z){return x>=-320&&x<320&&z>=-320&&z<320&&y>=0&&y<WY;}
+function inB(x,y,z){return x>=-320&&x<320&&z<-320&&z<320&&y>=0&&y<WY;}
 function setV(x,y,z,p){
   if(x<-320||x>=320||z<-320||z>=320||y<0||y>=WY||p===0)return;
   world[vidx(x,y,z)]=p;
@@ -30,7 +30,7 @@ function isWaterVoxel(x,y,z){
 }
 function markBlocked(x0,z0,x1,z1){
   for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
-    if(x>=-320&&x<320&&z>=-320&&z<320)blocked[hidx(x,z)]=1;
+    if(x>=-320&&x<320&&z<-320&&z<320)blocked[hidx(x,z)]=1;
   }
 }
 function blockedArea(x,z,r){
@@ -44,27 +44,34 @@ function blockedArea(x,z,r){
 
 /* ================= PALETTE ================= */
 // [r,g,b,bucket]  bucket: 0 = solid (Lambert), 1 = glow (Basic, feeds bloom)
+// night city of neon: dark concrete/steel/glass, plus saturated glow tubes
 const PAL=[null,
-[0x71,0xa3,0x54,0],[0x55,0x82,0x3e,0],[0xd9,0xc5,0x8a,0],[0x7d,0x7a,0x72,0],[0xed,0xf1,0xf5,0],[0x8a,0x6a,0x45,0],
-[0x8f,0x8a,0x80,0],[0x5f,0x5b,0x54,0],[0xb0,0xaa,0xa0,0],[0xe9,0xe1,0xd2,0],[0x5a,0x3d,0x28,0],[0x8a,0x62,0x38,0],
-[0x26,0x2a,0x33,0],[0x4a,0x55,0x68,0],[0x5f,0x6b,0x7d,0],[0x33,0x3b,0x47,0],[0x2f,0x8f,0x7e,0],[0x46,0xa8,0x92,0],[0x1f,0x6b,0x5e,0],
-[0x3f,0x8f,0x7a,0],[0xc0,0x88,0x50,0],[0xb7,0x41,0x2f,0],[0xd0,0x5a,0x43,0],[0x7f,0x2d,0x20,0],[0x6b,0x72,0x80,0],[0x4b,0x55,0x63,0],[0x37,0x41,0x51,0],
-[0xc9,0xa8,0x6a,0],[0xa8,0x87,0x4f,0],[0xd2,0xa6,0x3c,0],[0xff,0xd7,0x6a,1],[0xc2,0x3b,0x2e,0],[0x6b,0x4a,0x2f,0],
-[0xff,0xb3,0xd1,0],[0xff,0xd0,0xe2,0],[0xff,0xf0,0xf6,0],[0xff,0x9c,0xc2,0],[0x2f,0x5d,0x3a,0],[0x74,0xa8,0x48,0],[0xe0,0x48,0x2f,0],[0xe8,0x82,0x2f,0],
-[0xff,0xc3,0x6a,1],[0xff,0x6a,0x4a,1],[0x39,0x48,0x67,0],[0xa8,0x3a,0x2a,0],[0xc0,0x8a,0x3a,0],[0x4f,0x8f,0x3f,0],[0x86,0xa8,0x5a,0],
-[0xd8,0x4a,0x4a,0],[0xe8,0xc8,0x4a,0],[0xf0,0xf0,0xe8,0],[0x5a,0x9e,0x3a,0],[0x9a,0x8f,0x82,0],[0xc8,0x7a,0x3a,0]
+ [0x12,0x14,0x1a,0],[0x1c,0x20,0x29,0],[0x2c,0x31,0x3d,0],[0x46,0x4e,0x5e,0],[0x5a,0x64,0x78,0],
+ [0x26,0x2b,0x36,0],[0x39,0x40,0x4d,0],[0x14,0x17,0x1e,0],[0x1a,0x22,0x30,0],[0x16,0x18,0x1e,0],
+ [0x20,0x24,0x2d,0],[0x4a,0x52,0x60,0],[0x22,0x30,0x44,0],[0x24,0x2a,0x35,0],[0x31,0x39,0x46,0],
+ [0x3e,0x47,0x55,0],[0xbe,0xc8,0xd7,0],[0x28,0x78,0x8c,0],[0x22,0x27,0x31,0],[0x2e,0x34,0x40,0],
+ [0x33,0x3a,0x47,0],[0x18,0x24,0x38,0],[0x2a,0x2d,0x33,0],[0x1e,0x21,0x27,0],[0x24,0x33,0x28,0],
+ [0x18,0x24,0x1c,0],[0x6e,0x6a,0x66,0],[0x3a,0x3e,0x46,0],[0x22,0x26,0x2e,0],[0xff,0xc8,0x5a,0],
+ [0xff,0xb3,0x2a,1],[0xff,0x33,0x44,1],[0x26,0x2a,0x32,0],[0x2a,0xf2,0xff,1],[0xff,0x2a,0xd4,1],
+ [0x9d,0xff,0x3a,1],[0xe8,0xf6,0xff,1],[0x3a,0x8a,0xff,1],[0x9a,0x4a,0xff,1],[0xff,0x7a,0x2a,1],
+ [0xff,0x69,0xb4,1],[0xa0,0xff,0xfa,1],[0xff,0x5a,0x78,1],[0x39,0x48,0x8f,0],[0x6a,0x3a,0x8f,0],
+ [0x8f,0x6a,0x2a,0],[0x2c,0x3a,0x30,0],[0x2a,0x44,0x4a,0],[0xff,0x46,0x5a,1],[0xff,0xbe,0x50,1],
+ [0xd2,0xff,0xf0,1],[0x78,0xff,0x8c,1],[0x34,0x38,0x40,0],[0x20,0x26,0x30,0]
 ];
-const P={grass:1,grassD:2,sand:3,rock:4,snow:5,dirt:6,wallStone:7,darkStone:8,lightStone:9,plaster:10,woodDark:11,wood:12,window:13,
-slate1:14,slate2:15,slate3:16,jade1:17,jade2:18,jade3:19,copper:20,copperEdge:21,red1:22,red2:23,red3:24,
-roof1:25,roof2:26,roofEdge:27,thatch1:28,thatch2:29,gold:30,goldBright:31,torii:32,trunk:33,
-cherry1:34,cherry2:35,cherry3:36,cherry4:37,pine:38,bamboo:39,maple1:40,maple2:41,
-lantern:42,lanternRed:43,norenIndigo:44,norenRed:45,norenOchre:46,bush:47,reed:48,flowerR:49,flowerY:50,flowerW:51,rice:52,gravel:53,awning:54};
+const P={asphaltD:1,asphalt:2,concrete:3,concreteL:4,panel:5,steelD:6,steel:7,carbon:8,glassD:9,soil:10,
+ trim:11,steelM:12,window:13,slate1:14,slate2:15,slate3:16,chrome:17,holoGlass:18,vent:19,pipe:20,tank:21,
+ solar:22,rock:23,rockD:24,moss:25,mossD:26,ash:27,grit:28,concreteD:29,goldChrome:30,
+ neonAmber:31,neonRed:32,postDark:33,neonCyan:34,neonMagenta:35,neonLime:36,neonWhite:37,neonBlue:38,
+ neonViolet:39,neonOrange:40,holoPink:41,neonTube:42,neonRose:43,
+ signIndigo:44,signViolet:45,signAmber:46,shrub:47,reed:48,floraRed:49,floraAmber:50,floraWhite:51,crop:52,pad:53,canopy:54};
+// pagoda / shrine roof styles: dark glass + metal plates, GLOWING neon eave edge
 const ROOF_STYLES={
-  jade:{a:P.jade1,b:P.jade2,c:P.jade3,edge:P.jade3},
-  slate:{a:P.slate2,b:P.slate1,c:P.slate3,edge:P.slate3},
-  copper:{a:P.copper,b:P.copper,c:P.copper,edge:P.copperEdge},
-  red:{a:P.red2,b:P.red1,c:P.red3,edge:P.red3}
+  jade:{a:P.holoGlass,b:P.slate1,c:P.steel,edge:P.neonCyan},
+  slate:{a:P.slate1,b:P.slate2,c:P.slate3,edge:P.neonBlue},
+  copper:{a:P.slate3,b:P.steelD,c:P.chrome,edge:P.neonAmber},
+  red:{a:P.slate2,b:P.slate3,c:P.carbon,edge:P.neonRed}
 };
+const NEONS=[P.neonCyan,P.neonMagenta,P.neonAmber,P.neonLime,P.neonViolet,P.neonBlue,P.neonOrange];
 
 /* ================= SHAPE HELPERS ================= */
 const coastR=a=>1+0.12*Math.sin(3*a+0.7)+0.07*Math.sin(5*a+2.0)+0.04*Math.sin(9*a+0.4);
@@ -73,6 +80,7 @@ function hillLift(x,z,cx,cz,r,flatFrac,h){const d=Math.hypot(x-cx,z-cz);if(d>=r)
 const inBay=(x,z)=>{const dx=(x-30)/75,dz=(z-255)/38;return dx*dx+dz*dz<=1;};
 function riverX(z){let x=215+22*Math.sin(z*0.012)+8*Math.sin(z*0.033+1.3);if(z>170)x=lerp(x,40,smoothstep(170,255,z));return x;}
 function riverW(z){return lerp(9,16,clamp01((z+300)/560));}
+const inCityRect=(x,z)=>Math.abs(x)<=184&&z>=-154&&z<=164;
 function fillBox(x0,y0,z0,x1,y1,z1,p){for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)setV(x,y,z,p);}
 function fillDisc(cx,cz,y,r,p){const ri=Math.ceil(r);for(let dz=-ri;dz<=ri;dz++)for(let dx=-ri;dx<=ri;dx++){if(dx*dx+dz*dz<=r*r)setV(cx+dx,y,cz+dz,p);}}
 function ringDisc(cx,cz,y,r,p){const ri=Math.ceil(r)+1;const ri2=(r-1.4)*(r-1.4);for(let dz=-ri;dz<=ri;dz++)for(let dx=-ri;dx<=ri;dx++){const d=dx*dx+dz*dz;if(d<=r*r&&d>=ri2)setV(cx+dx,y,cz+dz,p);}}
@@ -90,14 +98,9 @@ async function genTerrain(){
       // flatten the city basin (wall rect + 24 margin) toward CITY_Y
       const dx=Math.max(Math.abs(x)-180,0), dz=Math.max(Math.max(-150-z,z-160),0);
       base=lerp(base,CITY_Y,1-smoothstep(0,24,Math.hypot(dx,dz)));
-      // castle + temple hill plateaus
+      // corporate hill + shrine hill plateaus
       base+=hillLift(x,z,-130,30,48,0.5,22);
       base+=hillLift(x,z,125,10,36,0.39,14);
-      // rice terrace steps west of the wall
-      if(x>=-260&&x<=-197&&z>=40&&z<=140&&sd<-8){
-        const i=Math.floor((-197-x)/9);
-        base=Math.max(5,Math.min(base,12-Math.min(i,7)));
-      }
       base=lerp(base,SEA_Y-2,smoothstep(-14,4,sd));
       let G=Math.round(base);
       if(sd>4)G=2;
@@ -113,16 +116,17 @@ async function genTerrain(){
       const hi=hidx(x,z);const G=heights[hi];
       if(landSDF(x,z)>-4&&G<=3)continue; // sea & bay: no voxels, the sea plane covers them
       let surf;
-      if(G>=88)surf=P.snow;
+      if(G>=88)surf=P.ash;
       else if(G>=66)surf=P.rock;
-      else if(G<=6)surf=P.sand;
+      else if(G<=6)surf=P.ash;
       else{
         const fh=hash01(x,z);
-        surf=fh<0.008?P.flowerR:(fh<0.014?P.flowerY:(fh<0.018?P.flowerW:(hash01(x+7,z-3)<0.25?P.grassD:P.grass)));
+        if(inCityRect(x,z))surf=fh<0.05?P.grit:P.asphalt;
+        else surf=fh<0.004?P.floraRed:(fh<0.008?P.floraAmber:(fh<0.012?P.floraWhite:(hash01(x+7,z-3)<0.3?P.mossD:P.moss)));
       }
       const m=Math.min(groundAt(x-1,z),groundAt(x+1,z),groundAt(x,z-1),groundAt(x,z+1));
       const ymin=Math.max(m-1,(G-1)-29,1);
-      for(let y=G-1;y>=ymin;y--)setV(x,y,z,y===G-1?surf:P.dirt);
+      for(let y=G-1;y>=ymin;y--)setV(x,y,z,y===G-1?surf:P.soil);
     }
     if((z&63)===63)await tick();
   }
@@ -130,7 +134,7 @@ async function genTerrain(){
 
 /* ================= RIVER & CANALS ================= */
 async function genRiverAndCanals(){
-  // river Kamo: northern mountains to the harbour bay
+  // the Kamo channel: northern ridges to the dock bay
   for(let z=-312;z<=292;z++){
     const xc=riverX(z), hw=riverW(z)/2;
     for(let x=Math.floor(xc-hw-5);x<=Math.ceil(xc+hw+5);x++){
@@ -142,22 +146,22 @@ async function genRiverAndCanals(){
       if(d<=hw){
         heights[hi]=SEA_Y-2; waterY[hi]=SEA_Y;
         for(let y=SEA_Y-2;y<WY;y++)clearV(x,y,z);
-        for(let y=1;y<=SEA_Y-3;y++)setV(x,y,z,y===SEA_Y-3?P.sand:P.dirt);
+        for(let y=1;y<=SEA_Y-3;y++)setV(x,y,z,y===SEA_Y-3?P.ash:P.soil);
       }else{
-        // banks: stone embankment inside the basin, sand + reeds elsewhere
+        // banks: concrete embankment inside the basin, ash + reeds elsewhere
         const inBasin=Math.abs(x)<=204&&z>=-174&&z<=184;
         const g=heights[hi];
         if(inBasin){
-          for(let y=g;y<=g+1;y++)setV(x,y,z,P.wallStone);
+          for(let y=g;y<=g+1;y++)setV(x,y,z,P.concrete);
         }else{
-          setV(x,g-1,z,P.sand);
+          setV(x,g-1,z,P.ash);
           if(hash01(x,z)<0.07){setV(x,g,z,P.reed);setV(x,g+1,z,P.reed);}
         }
       }
     }
     if((z&31)===31)await tick();
   }
-  // two straight canals, west wall to the river, stone-lined
+  // two straight feed canals, west wall to the river, concrete-lined
   for(const zc of [-40,70]){
     const xEnd=Math.ceil(riverX(zc)-riverW(zc)/2)-1;
     for(let x=-176;x<=xEnd;x++){
@@ -165,15 +169,15 @@ async function genRiverAndCanals(){
         const hi=hidx(x,z);
         heights[hi]=9; waterY[hi]=12;
         for(let y=9;y<WY;y++)clearV(x,y,z);
-        for(let y=1;y<=8;y++)setV(x,y,z,y===8?P.wallStone:P.dirt);
+        for(let y=1;y<=8;y++)setV(x,y,z,y===8?P.concrete:P.soil);
       }
       for(const zz of [zc-3,zc+3]){
-        for(let y=8;y<=11;y++)setV(x,y,zz,P.wallStone);
+        for(let y=8;y<=11;y++)setV(x,y,zz,P.concrete);
         markBlocked(x,zz,x,zz);
       }
     }
-    // stone head wall at the west end
-    for(let z=zc-3;z<=zc+3;z++)for(let y=8;y<=12;y++)setV(-177,y,z,P.wallStone);
+    // concrete head wall at the west end
+    for(let z=zc-3;z<=zc+3;z++)for(let y=8;y<=12;y++)setV(-177,y,z,P.concrete);
     await tick();
   }
 }

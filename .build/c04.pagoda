@@ -1,10 +1,11 @@
-/* ================= PAGODA BUILDER ================= */
+/* ================= SHRINE TOWER (pagoda) BUILDER ================= */
 // One parametric function, used everywhere. doorDir: 1 south, -1 north, 2 east, 3 west (street side).
+// Cyber-reskin: glass tiers, carbon frames, GLOWING eave edges, antenna sorin.
 function buildPagoda(cx,cz,baseY,tiers,r0,spacing,roof,doorDir){
-  // stone podium: three stacked discs with a 3-step stair on the street side
-  fillDisc(cx,cz,baseY,r0+5,P.wallStone);
-  fillDisc(cx,cz,baseY+1,r0+4,P.wallStone);
-  fillDisc(cx,cz,baseY+2,r0+3,P.lightStone);
+  // concrete podium: three stacked discs with a 3-step stair on the street side
+  fillDisc(cx,cz,baseY,r0+5,P.concrete);
+  fillDisc(cx,cz,baseY+1,r0+4,P.concreteD);
+  fillDisc(cx,cz,baseY+2,r0+3,P.concreteL);
   const st=Math.min(r0+3,6);
   // solid stair wedge: each step spans radii r0+3..r0+7-s so every step is
   // face-connected to the step behind it and to the podium disc
@@ -12,10 +13,10 @@ function buildPagoda(cx,cz,baseY,tiers,r0,spacing,roof,doorDir){
     const rr=r0+7-s, y=baseY+s;
     for(let rad=r0+3;rad<=rr;rad++){
       for(let k=-st;k<=st;k++){
-        if(doorDir===1)setV(cx+k,y,cz+rad,P.lightStone);
-        else if(doorDir===-1)setV(cx+k,y,cz-rad,P.lightStone);
-        else if(doorDir===2)setV(cx+rad,y,cz+k,P.lightStone);
-        else setV(cx-rad,y,cz+k,P.lightStone);
+        if(doorDir===1)setV(cx+k,y,cz+rad,P.concreteL);
+        else if(doorDir===-1)setV(cx+k,y,cz-rad,P.concreteL);
+        else if(doorDir===2)setV(cx+rad,y,cz+k,P.concreteL);
+        else setV(cx-rad,y,cz+k,P.concreteL);
       }
     }
   }
@@ -24,12 +25,12 @@ function buildPagoda(cx,cz,baseY,tiers,r0,spacing,roof,doorDir){
     const r=Math.max(3,r0-Math.round(i*r0*0.6/tiers));
     const wallR=r-1;
     const yTop=yb+spacing-3;
-    // hollow square plaster walls (start at yb so tier 0 sits on the podium,
+    // hollow square walls (start at yb so tier 0 sits on the podium,
     // and higher tiers sit on the roof plate of the tier below)
     for(let y=yb;y<=yTop;y++){
       for(let k=-wallR;k<=wallR;k++){
         for(const [xx,zz] of [[k,-wallR],[k,wallR],[-wallR,k],[wallR,k]]){
-          let p=P.plaster;
+          let p=P.panel;
           if(wallR>=4){
             const yWin=yb+1+Math.floor((yTop-yb)*0.55);
             if(y===yWin&&((k&1)===0))p=P.window;
@@ -38,30 +39,30 @@ function buildPagoda(cx,cz,baseY,tiers,r0,spacing,roof,doorDir){
           if(i===0&&y<=yb+3){
             const dFront=doorDir===1?zz===wallR:doorDir===-1?zz===-wallR:doorDir===2?xx===wallR:xx===-wallR;
             const dSide=doorDir<=1?Math.abs(xx)<=1:Math.abs(zz)<=1;
-            if(dFront&&dSide)p=P.woodDark;
+            if(dFront&&dSide)p=P.carbon;
           }
           setV(cx+xx,y,cz+zz,p);
         }
       }
     }
-    // corner posts of dark wood with red caps
+    // carbon corner posts with neon caps
     for(const sx of [-1,1])for(const sz of [-1,1]){
-      for(let y=yb;y<=yTop;y++)setV(cx+sx*(r+1),y,cz+sz*(r+1),P.woodDark);
-      setV(cx+sx*(r+1),yTop+1,cz+sz*(r+1),P.red1);
+      for(let y=yb;y<=yTop;y++)setV(cx+sx*(r+1),y,cz+sz*(r+1),P.carbon);
+      setV(cx+sx*(r+1),yTop+1,cz+sz*(r+1),roof.edge);
     }
     // balcony: solid ring from the wall out to r+2, railing ring on top (all face-connected)
     if(i>0){
       for(let hw=wallR;hw<=r+2;hw++){
         for(let k=-hw;k<=hw;k++){
-          for(const [xx,zz] of [[k,-hw],[k,hw],[-hw,k],[hw,k]])setV(cx+xx,yb,cz+zz,P.woodDark);
+          for(const [xx,zz] of [[k,-hw],[k,hw],[-hw,k],[hw,k]])setV(cx+xx,yb,cz+zz,P.carbon);
         }
       }
       const rr=r+2;
       for(let k=-rr;k<=rr;k++){
-        for(const [xx,zz] of [[k,-rr],[k,rr],[-rr,k],[rr,k]])setV(cx+xx,yb+1,cz+zz,P.woodDark);
+        for(const [xx,zz] of [[k,-rr],[k,rr],[-rr,k],[rr,k]])setV(cx+xx,yb+1,cz+zz,P.carbon);
       }
     }
-    // roof: three solid plates, darker edge ring on the lowest
+    // roof: three solid plates, glowing neon edge ring on the lowest
     const y0=yb+spacing-2;
     fillBox(cx-r-3,y0,cz-r-3,cx+r+3,y0,cz+r+3,roof.b);
     ringBox(cx-r-3,y0,cz-r-3,cx+r+3,y0,cz+r+3,roof.edge);
@@ -77,33 +78,34 @@ function buildPagoda(cx,cz,baseY,tiers,r0,spacing,roof,doorDir){
       setV(X(E+2),y0+1,Z(E+1),roof.c);setV(X(E+1),y0+1,Z(E+2),roof.c);
       setV(X(E+2),y0+1,Z(E+2),roof.c);
       setV(X(E+1),y0+2,Z(E+1),roof.c);
-      setV(X(E+2),y0+2,Z(E+2),P.goldBright);
+      setV(X(E+2),y0+2,Z(E+2),P.neonWhite);
     }
   }
-  // finial (sorin): gold disc, rings, bright column
+  // antenna sorin: chrome disc, rings, glowing beacon column
   const yTop=baseY+3+(tiers-1)*spacing+spacing;
-  fillDisc(cx,cz,yTop+1,2,P.gold);
-  setV(cx,yTop+2,cz,P.gold); // centre keeps the column anchored to the disc
-  setV(cx-1,yTop+2,cz,P.gold);setV(cx+1,yTop+2,cz,P.gold);setV(cx,yTop+2,cz-1,P.gold);setV(cx,yTop+2,cz+1,P.gold);
-  setV(cx,yTop+3,cz,P.gold);
+  fillDisc(cx,cz,yTop+1,2,P.chrome);
+  setV(cx,yTop+2,cz,P.chrome); // centre keeps the column anchored to the disc
+  setV(cx-1,yTop+2,cz,P.chrome);setV(cx+1,yTop+2,cz,P.chrome);setV(cx,yTop+2,cz-1,P.chrome);setV(cx,yTop+2,cz+1,P.chrome);
+  setV(cx,yTop+3,cz,P.chrome);
   const colH=5+(tiers%5);
-  for(let k=0;k<colH;k++)setV(cx,yTop+4+k,cz,P.goldBright);
+  for(let k=0;k<colH;k++)setV(cx,yTop+4+k,cz,k===colH-1?P.neonWhite:P.neonCyan);
   markBlocked(cx-r0-4,cz-r0-4,cx+r0+4,cz+r0+4);
 }
 
 /* ================= LANDMARKS ================= */
 let summit=[0,-260];
 async function genLandmarks(){
-  genGrandPagoda();await tick();
+  genGrandSpire();await tick();
   genPalace();await tick();
   genTempleHill();await tick();
   genCastle();await tick();
   genHarbour();await tick();
   genToriiMountain();await tick();
+  genMegaSpires();await tick();
 }
 
-function genGrandPagoda(){
-  // paved plaza of radius 40 around the grand pagoda
+function genGrandSpire(){
+  // paved plaza of radius 40 around the grand shrine-spire
   for(let dz=-40;dz<=40;dz++)for(let dx=-40;dx<=40;dx++){
     const d2=dx*dx+dz*dz;
     if(d2>40*40)continue;
@@ -111,17 +113,17 @@ function genGrandPagoda(){
     if(x<-320||x>=320||z<-320||z>=320)continue;
     const hi=hidx(x,z);
     if(waterY[hi]>0)continue;
-    setV(x,heights[hi]-1,z,d2>=38*38?P.darkStone:P.lightStone);
+    setV(x,heights[hi]-1,z,d2>=38*38?P.carbon:P.concreteL);
   }
-  // 13-tier grand pagoda, jade roofs, gold finial to y ~ 105
+  // 13-tier grand shrine-spire, neon eaves, beacon to y ~ 105
   buildPagoda(0,20,CITY_Y,13,16,6,ROOF_STYLES.jade,1);
-  // four stone lanterns, cherry ring, ponds on each side
+  // four light pylons, neon tree ring, reflecting pools on each side
   for(const [lx,lz] of [[25,45],[-25,45],[25,-5],[-25,-5]])stoneLantern(lx,lz);
   for(let i=0;i<16;i++){
     const a=i*TAU/16;
-    if(Math.abs(Math.sin(a))<0.2)continue; // leave room for the ponds
+    if(Math.abs(Math.sin(a))<0.2)continue; // leave room for the pools
     forcePlant=true;
-    cherryTree(Math.round(34*Math.cos(a)),Math.round(20+34*Math.sin(a)));
+    neonTree(Math.round(34*Math.cos(a)),Math.round(20+34*Math.sin(a)));
     forcePlant=false;
   }
   for(const px of [-26,26]){
@@ -130,112 +132,116 @@ function genGrandPagoda(){
       if(waterY[hi]>0)continue;
       heights[hi]=10;waterY[hi]=12;
       for(let y=10;y<WY;y++)clearV(x,y,z);
-      for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.darkStone:P.dirt);
+      for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.carbon:P.soil);
       markBlocked(x,z,x,z);
     }
   }
 }
 
 function stoneLantern(x,z){
+  // street light pylon: steel post, neon tube head, carbon cap
   const g=groundAt(x,z);
-  setV(x,g,z,P.wallStone);setV(x,g+1,z,P.wallStone);setV(x,g+2,z,P.wallStone);
-  setV(x,g+3,z,P.lantern);
-  setV(x,g+4,z,P.wallStone);
+  setV(x,g,z,P.steelD);setV(x,g+1,z,P.steelD);setV(x,g+2,z,P.steelD);
+  setV(x,g+3,z,P.neonTube);
+  setV(x,g+4,z,P.carbon);
 }
 
 function genPalace(){
-  // moat: three sides (the city wall backs the north); stops clear of the city wall
+  // moat: three sides (the wall backs the north); stops clear of the wall
   const moat=[[ -66,-146,-61,-96],[61,-146,66,-96],[-66,-96,66,-91]];
   for(const [x0,z0,x1,z1] of moat){
     for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
       const hi=hidx(x,z);
       heights[hi]=10;waterY[hi]=12;
       for(let y=10;y<WY;y++)clearV(x,y,z);
-      for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.wallStone:P.dirt);
+      for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.concrete:P.soil);
       markBlocked(x,z,x,z);
     }
   }
-  // walled compound 120 x 50
+  // walled compound 120 x 50: concrete + neon trim band
   for(let x=-60;x<=60;x++)for(let z=-147;z<=-97;z++){
     if(x>-60&&x<60&&z>-147&&z<-97)continue;
     const g=CITY_Y;
-    for(let y=g;y<=g+3;y++)setV(x,y,z,P.plaster);
+    for(let y=g;y<=g+3;y++)setV(x,y,z,P.concrete);
+    setV(x,g+3,z,((x+z)&7)===0?P.neonBlue:P.trim);
     setV(x,g+4,z,P.slate3);
-    if((x%6)===0){setV(x,g+1,z,P.woodDark);setV(x,g+2,z,P.woodDark);}
+    if((x%6)===0){setV(x,g+1,z,P.carbon);setV(x,g+2,z,P.carbon);}
     markBlocked(x,z,x,z);
   }
-  // vermilion main gate on the south wall
+  // corporate main gate on the south wall
   for(let x=-6;x<=6;x++)for(let y=CITY_Y;y<=CITY_Y+5;y++)for(let z=-98;z<=-96;z++)clearV(x,y,z);
-  fillBox(-7,CITY_Y,-98,-6,CITY_Y+5,-96,P.torii);
-  fillBox(6,CITY_Y,-98,7,CITY_Y+5,-96,P.torii);
-  fillBox(-7,CITY_Y+6,-98,7,CITY_Y+6,-96,P.woodDark);
+  fillBox(-7,CITY_Y,-98,-6,CITY_Y+5,-96,P.carbon);
+  fillBox(6,CITY_Y,-98,7,CITY_Y+5,-96,P.carbon);
+  fillBox(-7,CITY_Y+6,-98,7,CITY_Y+6,-96,P.carbon);
+  setV(-6,CITY_Y+3,-97,P.neonMagenta);setV(6,CITY_Y+3,-97,P.neonMagenta); // gate glow line
   fillBox(-9,CITY_Y+7,-100,9,CITY_Y+7,-94,P.slate2);
-  ringBox(-9,CITY_Y+7,-100,9,CITY_Y+7,-94,P.slate3);
+  ringBox(-9,CITY_Y+7,-100,9,CITY_Y+7,-94,P.neonMagenta);
   fillBox(-6,CITY_Y+8,-99,6,CITY_Y+8,-95,P.slate1);
-  setV(-8,CITY_Y+7,-97,P.gold);setV(8,CITY_Y+7,-97,P.gold);
-  // Daigokuden: 40 x 18 raised 3 on a stone terrace, double hip roof
-  // terrace extended to carry the side halls at x = +-38
-  fillBox(-48,12,-140,48,14,-116,P.wallStone);
-  fillBox(-22,15,-139,22,15,-117,P.lightStone);
+  setV(-8,CITY_Y+7,-97,P.neonAmber);setV(8,CITY_Y+7,-97,P.neonAmber);
+  // Daigokuden arcology: 40 x 18 raised 3 on a terrace, solar roof
+  fillBox(-48,12,-140,48,14,-116,P.concrete);
+  fillBox(-22,15,-139,22,15,-117,P.concreteL);
   for(let x=-20;x<=20;x++)for(let z=-137;z<=-119;z++){
     if(x>-20&&x<20&&z>-137&&z<-119)continue;
     for(let y=15;y<=19;y++){
-      let p=P.plaster;
+      let p=P.panel;
       if(y===17&&((x+z)&1)===0)p=P.window;
+      if(y===16&&((x+z)&3)===0)p=P.neonCyan;
       setV(x,y,z,p);
     }
   }
-  for(let x=-20;x<=20;x+=5){setV(x,16,-137,P.woodDark);setV(x,16,-119,P.woodDark);}
+  for(let x=-20;x<=20;x+=5){setV(x,16,-137,P.carbon);setV(x,16,-119,P.carbon);}
   for(let x=-4;x<=4;x++)for(let y=15;y<=17;y++)clearV(x,y,-137); // great door
-  fillBox(-4,15,-137,4,17,-137,P.woodDark);
+  fillBox(-4,15,-137,4,17,-137,P.carbon);
   fillBox(-23,20,-140,23,20,-116,P.slate1);
-  ringBox(-23,20,-140,23,20,-116,P.slate3);
-  fillBox(-20,21,-137,20,21,-119,P.slate2);
+  ringBox(-23,20,-140,23,20,-116,P.neonCyan);
+  fillBox(-20,21,-137,20,21,-119,P.solar);
   fillBox(-16,22,-129,16,22,-127,P.slate3);
-  setV(-17,22,-128,P.gold);setV(17,22,-128,P.gold);
-  setV(-17,23,-128,P.goldBright);setV(17,23,-128,P.goldBright);
+  setV(-17,22,-128,P.neonAmber);setV(17,22,-128,P.neonAmber);
+  setV(-17,23,-128,P.neonWhite);setV(17,23,-128,P.neonWhite);
   // side halls
   for(const hx of [-38,38]){
     for(let x=hx-9;x<=hx+9;x++)for(let z=-127;z<=-117;z++){
       if(x>hx-9&&x<hx+9&&z>-127&&z<-117)continue;
       for(let y=15;y<=18;y++){
-        let p=P.plaster;
+        let p=P.panel;
         if(y===17&&((x+z)&1)===0)p=P.window;
         setV(x,y,z,p);
       }
     }
     fillBox(hx-10,19,-128,hx+10,19,-116,P.slate1);
-    ringBox(hx-10,19,-128,hx+10,19,-116,P.slate3);
+    ringBox(hx-10,19,-128,hx+10,19,-116,P.neonBlue);
     fillBox(hx-7,20,-125,hx+7,20,-119,P.slate2);
   }
-  // garden: raked gravel, koi pond, curved bridge, maples
+  // garden: grit court, koi pool, curved bridge, neon maples
   for(let x=20;x<=56;x++)for(let z=-114;z<=-100;z++){
     const hi=hidx(x,z);
     if(waterY[hi]>0)continue;
-    setV(x,heights[hi]-1,z,hash01(x,z)<0.5?P.gravel:P.lightStone);
+    setV(x,heights[hi]-1,z,hash01(x,z)<0.5?P.grit:P.pad);
   }
   for(let x=32;x<=44;x++)for(let z=-110;z<=-103;z++){
     const hi=hidx(x,z);
     heights[hi]=10;waterY[hi]=12;
     for(let y=10;y<WY;y++)clearV(x,y,z);
-    for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.darkStone:P.dirt);
+    for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.carbon:P.soil);
     markBlocked(x,z,x,z);
   }
-  archBridge(31,-107,45,-107,3,3,P.wood,P.torii,'x'); // curved red bridge over the koi pond
-  for(const [mx,mz] of [[24,-112],[52,-104],[30,-101],[48,-112]])mapleTree(mx,mz);
+  archBridge(31,-107,45,-107,3,3,P.concreteL,P.neonCyan); // neon bridge over the koi pool
+  for(const [mx,mz] of [[24,-112],[52,-104],[30,-101],[48,-112]])neonMaple(mx,mz);
   markBlocked(-60,-147,60,-97);
 }
 
 function genTempleHill(){
   const hx=125,hz=10;
-  // main temple hall on the plateau
+  // main shrine hall on the plateau
   const gTop=groundAt(hx,hz);
-  fillBox(hx-11,gTop,hz-8,hx+11,gTop+1,hz+8,P.wallStone);
+  fillBox(hx-11,gTop,hz-8,hx+11,gTop+1,hz+8,P.concrete);
   for(let x=hx-9;x<=hx+9;x++)for(let z=hz-6;z<=hz+6;z++){
     if(x>hx-9&&x<hx+9&&z>hz-6&&z<hz+6)continue;
     for(let y=gTop+2;y<=gTop+6;y++){
-      let p=P.plaster;
+      let p=P.panel;
       if(y===gTop+4&&((x+z)&1)===0)p=P.window;
+      if(y===gTop+3&&((x+z)&5)===0)p=P.neonAmber;
       setV(x,y,z,p);
     }
   }
@@ -243,35 +249,36 @@ function genTempleHill(){
   ringBox(hx-12,gTop+7,hz-9,hx+12,gTop+7,hz+9,ROOF_STYLES.copper.edge);
   fillBox(hx-9,gTop+8,hz-6,hx+9,gTop+8,hz+6,ROOF_STYLES.copper.a);
   fillBox(hx-6,gTop+9,hz-4,hx+6,gTop+9,hz+4,ROOF_STYLES.copper.b);
-  setV(hx-7,gTop+9,hz-5,P.gold);setV(hx+7,gTop+9,hz+5,P.gold);
+  setV(hx-7,gTop+9,hz-5,P.neonAmber);setV(hx+7,gTop+9,hz+5,P.neonAmber);
   for(let x=-2;x<=2;x++)for(let y=gTop+2;y<=gTop+4;y++)clearV(hx+x,y,hz-6);
-  // five pagodas around the hall
+  // five shrine towers around the hall
   const spots=[[0,-26,9,8,'copper'],[24,8,7,7,'jade'],[-24,8,5,6,'copper'],[16,-18,5,6,'jade'],[-16,-18,3,5,'red']];
   for(const [dx,dz,tiers,r0,style] of spots){
     const px=hx+dx,pz=hz+dz;
     const g=groundAt(px,pz);
     buildPagoda(px,pz,g,tiers,r0,5,ROOF_STYLES[style],dx<-8?3:dx>8?2:1);
   }
-  // stone stair from the basin up the east side, with lantern paths
+  // lit stair from the basin up the east side, with pylon paths
   for(let x=hx+38;x>=hx+14;x--){
     const g=groundAt(x,hz);
-    setV(x,g-1,hz,P.lightStone);setV(x,g-1,hz+1,P.lightStone);
-    if(getV(x,g,hz)===0)setV(x,g,hz,P.wallStone);
+    setV(x,g-1,hz,P.concreteL);setV(x,g-1,hz+1,P.concreteL);
+    if(getV(x,g,hz)===0)setV(x,g,hz,P.concrete);
   }
   for(let s=0;s<5;s++){
     stoneLantern(hx+34-s*6,hz-3);stoneLantern(hx+34-s*6,hz+4);
   }
-  // bell tower
+  // bell spire
   const bx=hx,bz=hz+22;const gb=groundAt(bx,bz);
-  for(const [ox,oz] of [[-2,-2],[2,-2],[-2,2],[2,2]])setV(bx+ox,gb,bz+oz,P.woodDark)||setV(bx+ox,gb+1,bz+oz,P.woodDark)||setV(bx+ox,gb+2,bz+oz,P.woodDark);
+  for(const [ox,oz] of [[-2,-2],[2,-2],[-2,2],[2,2]])for(let y=gb;y<=gb+2;y++)setV(bx+ox,y,bz+oz,P.carbon);
+  for(let y=gb;y<=gb+2;y++)setV(bx,y,bz,P.carbon);
   fillBox(bx-3,gb+3,bz-3,bx+3,gb+3,bz+3,ROOF_STYLES.copper.b);
   ringBox(bx-3,gb+3,bz-3,bx+3,gb+3,bz+3,ROOF_STYLES.copper.edge);
-  setV(bx,gb+1,bz,P.gold);setV(bx,gb+2,bz,P.gold);
-  // cemetery of small stone markers
+  setV(bx,gb+1,bz,P.neonAmber);setV(bx,gb+2,bz,P.neonAmber);
+  // memorial steles with rose light strips
   for(let mz=28;mz<=44;mz+=3)for(let mx=95;mx<=112;mx+=3){
     const g=groundAt(mx,mz);
     if(g<groundAt(hx,hz)-14)continue;
-    setV(mx,g,mz,P.lightStone);if(hash01(mx,mz)<0.4)setV(mx,g+1,mz,P.lightStone);
+    setV(mx,g,mz,P.concreteL);if(hash01(mx,mz)<0.4)setV(mx,g+1,mz,hash01(mx+1,mz)<0.5?P.concreteL:P.neonRose);
   }
   markBlocked(hx-40,hz-40,hx+40,hz+40);
 }

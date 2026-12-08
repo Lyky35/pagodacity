@@ -3,38 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voxel Pagoda City</title>
+<title>Neon Pagoda City</title>
 <link rel="icon" href="data:,">
 <style>
-  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0a0f18;font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b0614;font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;}
   canvas{display:block;}
-  #overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(1200px 800px at 50% 40%,#16233a 0%,#0a0f18 70%);color:#dfe8f4;z-index:50;transition:opacity .6s;}
+  #overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(1200px 800px at 50% 40%,#241035 0%,#0b0614 70%);color:#dfe8f4;z-index:50;transition:opacity .6s;}
   #overlay.done{opacity:0;pointer-events:none;}
   #overlay h1{font-size:20px;letter-spacing:.35em;font-weight:600;margin:0 0 18px;text-align:center;}
-  #barWrap{width:280px;height:6px;background:#22304a;border-radius:3px;overflow:hidden;}
-  #bar{height:100%;width:0%;background:linear-gradient(90deg,#e8a33d,#d05a43);transition:width .15s;}
+  #barWrap{width:280px;height:6px;background:#2a1a44;border-radius:3px;overflow:hidden;}
+  #bar{height:100%;width:0%;background:linear-gradient(90deg,#35e0ff,#ff2ad4);transition:width .15s;}
   #ovText{margin-top:12px;font-size:12px;color:#8fa3c0;letter-spacing:.12em;}
   #hud{position:fixed;top:14px;left:16px;z-index:20;pointer-events:none;color:#e8eef8;text-shadow:0 1px 3px rgba(0,0,0,.7);}
   #hud .title{font-size:15px;font-weight:700;letter-spacing:.3em;}
   #hud .hint{font-size:11px;color:#aebcd4;margin-top:4px;line-height:1.5;}
   #hud .clock{font-size:22px;font-weight:600;margin-top:8px;font-variant-numeric:tabular-nums;}
   #hud .seed{font-size:11px;color:#aebcd4;margin-top:2px;}
-  #panel{position:fixed;top:14px;right:14px;z-index:30;width:242px;background:rgba(16,24,40,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.09);border-radius:12px;color:#dfe8f4;font-size:12px;}
+  #panel{position:fixed;top:14px;right:14px;z-index:30;width:242px;background:rgba(22,10,40,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.09);border-radius:12px;color:#dfe8f4;font-size:12px;}
   #panelHead{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;cursor:pointer;user-select:none;font-weight:600;letter-spacing:.08em;}
   #panelBody{padding:0 12px 12px;}
   #panel.collapsed #panelBody{display:none;}
   .row{display:flex;justify-content:space-between;align-items:center;margin:7px 0;gap:8px;}
   .row label{color:#9fb0ca;}
-  .row input[type=range]{flex:1;accent-color:#e8a33d;min-width:60px;}
-  .row select{background:#22304a;color:#dfe8f4;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:2px 4px;accent-color:#e8a33d;}
-  .row input[type=checkbox]{accent-color:#e8a33d;}
+  .row input[type=range]{flex:1;accent-color:#35e0ff;min-width:60px;}
+  .row select{background:#2a1a44;color:#dfe8f4;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:2px 4px;accent-color:#35e0ff;}
+  .row input[type=checkbox]{accent-color:#35e0ff;}
   .row .val{width:40px;text-align:right;color:#e8eef8;font-variant-numeric:tabular-nums;}
   .toggles{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin:6px 0;}
   .toggles label{display:flex;gap:5px;align-items:center;color:#9fb0ca;cursor:pointer;}
   #stats{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);color:#8fa3c0;font-size:11px;line-height:1.6;}
   #fps{color:#7fd08f;}
-  button.mini{background:#22304a;border:1px solid rgba(255,255,255,.12);color:#dfe8f4;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px;}
-  button.mini:hover{background:#2c3d5e;}
+  button.mini{background:#2a1a44;border:1px solid rgba(255,255,255,.12);color:#dfe8f4;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px;}
+  button.mini:hover{background:#3a2a5e;}
   @media (max-width:700px){#panel{width:200px;}}
 </style>
 <script type="importmap">
@@ -48,9 +48,9 @@
 </script>
 </head>
 <body>
-<div id="overlay"><h1>VOXEL PAGODA CITY</h1><div id="barWrap"><div id="bar"></div></div><div id="ovText">Building the city… 0%</div></div>
+<div id="overlay"><h1>NEON PAGODA CITY</h1><div id="barWrap"><div id="bar"></div></div><div id="ovText">Building the city… 0%</div></div>
 <div id="hud">
-  <div class="title">VOXEL PAGODA CITY</div>
+  <div class="title">NEON PAGODA CITY</div>
   <div class="hint">drag to orbit · scroll to zoom · right-drag to pan<br>T fast-forward · 1-8 views · N new city</div>
   <div class="clock" id="clock">--:--</div>
   <div class="seed" id="seedLabel">seed …</div>
@@ -105,7 +105,7 @@ const roadY=new Int16Array(WX*WZ);             // walkable surface level per col
 roadY.fill(-1);
 function vidx(x,y,z){return ((y*WZ)+(z+320))*WX+(x+320);}
 function hidx(x,z){return (z+320)*WX+(x+320);}
-function inB(x,y,z){return x>=-320&&x<320&&z>=-320&&z<320&&y>=0&&y<WY;}
+function inB(x,y,z){return x>=-320&&x<320&&z<-320&&z<320&&y>=0&&y<WY;}
 function setV(x,y,z,p){
   if(x<-320||x>=320||z<-320||z>=320||y<0||y>=WY||p===0)return;
   world[vidx(x,y,z)]=p;
@@ -122,7 +122,7 @@ function isWaterVoxel(x,y,z){
 }
 function markBlocked(x0,z0,x1,z1){
   for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
-    if(x>=-320&&x<320&&z>=-320&&z<320)blocked[hidx(x,z)]=1;
+    if(x>=-320&&x<320&&z<-320&&z<320)blocked[hidx(x,z)]=1;
   }
 }
 function blockedArea(x,z,r){
@@ -136,27 +136,34 @@ function blockedArea(x,z,r){
 
 /* ================= PALETTE ================= */
 // [r,g,b,bucket]  bucket: 0 = solid (Lambert), 1 = glow (Basic, feeds bloom)
+// night city of neon: dark concrete/steel/glass, plus saturated glow tubes
 const PAL=[null,
-[0x71,0xa3,0x54,0],[0x55,0x82,0x3e,0],[0xd9,0xc5,0x8a,0],[0x7d,0x7a,0x72,0],[0xed,0xf1,0xf5,0],[0x8a,0x6a,0x45,0],
-[0x8f,0x8a,0x80,0],[0x5f,0x5b,0x54,0],[0xb0,0xaa,0xa0,0],[0xe9,0xe1,0xd2,0],[0x5a,0x3d,0x28,0],[0x8a,0x62,0x38,0],
-[0x26,0x2a,0x33,0],[0x4a,0x55,0x68,0],[0x5f,0x6b,0x7d,0],[0x33,0x3b,0x47,0],[0x2f,0x8f,0x7e,0],[0x46,0xa8,0x92,0],[0x1f,0x6b,0x5e,0],
-[0x3f,0x8f,0x7a,0],[0xc0,0x88,0x50,0],[0xb7,0x41,0x2f,0],[0xd0,0x5a,0x43,0],[0x7f,0x2d,0x20,0],[0x6b,0x72,0x80,0],[0x4b,0x55,0x63,0],[0x37,0x41,0x51,0],
-[0xc9,0xa8,0x6a,0],[0xa8,0x87,0x4f,0],[0xd2,0xa6,0x3c,0],[0xff,0xd7,0x6a,1],[0xc2,0x3b,0x2e,0],[0x6b,0x4a,0x2f,0],
-[0xff,0xb3,0xd1,0],[0xff,0xd0,0xe2,0],[0xff,0xf0,0xf6,0],[0xff,0x9c,0xc2,0],[0x2f,0x5d,0x3a,0],[0x74,0xa8,0x48,0],[0xe0,0x48,0x2f,0],[0xe8,0x82,0x2f,0],
-[0xff,0xc3,0x6a,1],[0xff,0x6a,0x4a,1],[0x39,0x48,0x67,0],[0xa8,0x3a,0x2a,0],[0xc0,0x8a,0x3a,0],[0x4f,0x8f,0x3f,0],[0x86,0xa8,0x5a,0],
-[0xd8,0x4a,0x4a,0],[0xe8,0xc8,0x4a,0],[0xf0,0xf0,0xe8,0],[0x5a,0x9e,0x3a,0],[0x9a,0x8f,0x82,0],[0xc8,0x7a,0x3a,0]
+ [0x12,0x14,0x1a,0],[0x1c,0x20,0x29,0],[0x2c,0x31,0x3d,0],[0x46,0x4e,0x5e,0],[0x5a,0x64,0x78,0],
+ [0x26,0x2b,0x36,0],[0x39,0x40,0x4d,0],[0x14,0x17,0x1e,0],[0x1a,0x22,0x30,0],[0x16,0x18,0x1e,0],
+ [0x20,0x24,0x2d,0],[0x4a,0x52,0x60,0],[0x22,0x30,0x44,0],[0x24,0x2a,0x35,0],[0x31,0x39,0x46,0],
+ [0x3e,0x47,0x55,0],[0xbe,0xc8,0xd7,0],[0x28,0x78,0x8c,0],[0x22,0x27,0x31,0],[0x2e,0x34,0x40,0],
+ [0x33,0x3a,0x47,0],[0x18,0x24,0x38,0],[0x2a,0x2d,0x33,0],[0x1e,0x21,0x27,0],[0x24,0x33,0x28,0],
+ [0x18,0x24,0x1c,0],[0x6e,0x6a,0x66,0],[0x3a,0x3e,0x46,0],[0x22,0x26,0x2e,0],[0xff,0xc8,0x5a,0],
+ [0xff,0xb3,0x2a,1],[0xff,0x33,0x44,1],[0x26,0x2a,0x32,0],[0x2a,0xf2,0xff,1],[0xff,0x2a,0xd4,1],
+ [0x9d,0xff,0x3a,1],[0xe8,0xf6,0xff,1],[0x3a,0x8a,0xff,1],[0x9a,0x4a,0xff,1],[0xff,0x7a,0x2a,1],
+ [0xff,0x69,0xb4,1],[0xa0,0xff,0xfa,1],[0xff,0x5a,0x78,1],[0x39,0x48,0x8f,0],[0x6a,0x3a,0x8f,0],
+ [0x8f,0x6a,0x2a,0],[0x2c,0x3a,0x30,0],[0x2a,0x44,0x4a,0],[0xff,0x46,0x5a,1],[0xff,0xbe,0x50,1],
+ [0xd2,0xff,0xf0,1],[0x78,0xff,0x8c,1],[0x34,0x38,0x40,0],[0x20,0x26,0x30,0]
 ];
-const P={grass:1,grassD:2,sand:3,rock:4,snow:5,dirt:6,wallStone:7,darkStone:8,lightStone:9,plaster:10,woodDark:11,wood:12,window:13,
-slate1:14,slate2:15,slate3:16,jade1:17,jade2:18,jade3:19,copper:20,copperEdge:21,red1:22,red2:23,red3:24,
-roof1:25,roof2:26,roofEdge:27,thatch1:28,thatch2:29,gold:30,goldBright:31,torii:32,trunk:33,
-cherry1:34,cherry2:35,cherry3:36,cherry4:37,pine:38,bamboo:39,maple1:40,maple2:41,
-lantern:42,lanternRed:43,norenIndigo:44,norenRed:45,norenOchre:46,bush:47,reed:48,flowerR:49,flowerY:50,flowerW:51,rice:52,gravel:53,awning:54};
+const P={asphaltD:1,asphalt:2,concrete:3,concreteL:4,panel:5,steelD:6,steel:7,carbon:8,glassD:9,soil:10,
+ trim:11,steelM:12,window:13,slate1:14,slate2:15,slate3:16,chrome:17,holoGlass:18,vent:19,pipe:20,tank:21,
+ solar:22,rock:23,rockD:24,moss:25,mossD:26,ash:27,grit:28,concreteD:29,goldChrome:30,
+ neonAmber:31,neonRed:32,postDark:33,neonCyan:34,neonMagenta:35,neonLime:36,neonWhite:37,neonBlue:38,
+ neonViolet:39,neonOrange:40,holoPink:41,neonTube:42,neonRose:43,
+ signIndigo:44,signViolet:45,signAmber:46,shrub:47,reed:48,floraRed:49,floraAmber:50,floraWhite:51,crop:52,pad:53,canopy:54};
+// pagoda / shrine roof styles: dark glass + metal plates, GLOWING neon eave edge
 const ROOF_STYLES={
-  jade:{a:P.jade1,b:P.jade2,c:P.jade3,edge:P.jade3},
-  slate:{a:P.slate2,b:P.slate1,c:P.slate3,edge:P.slate3},
-  copper:{a:P.copper,b:P.copper,c:P.copper,edge:P.copperEdge},
-  red:{a:P.red2,b:P.red1,c:P.red3,edge:P.red3}
+  jade:{a:P.holoGlass,b:P.slate1,c:P.steel,edge:P.neonCyan},
+  slate:{a:P.slate1,b:P.slate2,c:P.slate3,edge:P.neonBlue},
+  copper:{a:P.slate3,b:P.steelD,c:P.chrome,edge:P.neonAmber},
+  red:{a:P.slate2,b:P.slate3,c:P.carbon,edge:P.neonRed}
 };
+const NEONS=[P.neonCyan,P.neonMagenta,P.neonAmber,P.neonLime,P.neonViolet,P.neonBlue,P.neonOrange];
 
 /* ================= SHAPE HELPERS ================= */
 const coastR=a=>1+0.12*Math.sin(3*a+0.7)+0.07*Math.sin(5*a+2.0)+0.04*Math.sin(9*a+0.4);
@@ -165,6 +172,7 @@ function hillLift(x,z,cx,cz,r,flatFrac,h){const d=Math.hypot(x-cx,z-cz);if(d>=r)
 const inBay=(x,z)=>{const dx=(x-30)/75,dz=(z-255)/38;return dx*dx+dz*dz<=1;};
 function riverX(z){let x=215+22*Math.sin(z*0.012)+8*Math.sin(z*0.033+1.3);if(z>170)x=lerp(x,40,smoothstep(170,255,z));return x;}
 function riverW(z){return lerp(9,16,clamp01((z+300)/560));}
+const inCityRect=(x,z)=>Math.abs(x)<=184&&z>=-154&&z<=164;
 function fillBox(x0,y0,z0,x1,y1,z1,p){for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)setV(x,y,z,p);}
 function fillDisc(cx,cz,y,r,p){const ri=Math.ceil(r);for(let dz=-ri;dz<=ri;dz++)for(let dx=-ri;dx<=ri;dx++){if(dx*dx+dz*dz<=r*r)setV(cx+dx,y,cz+dz,p);}}
 function ringDisc(cx,cz,y,r,p){const ri=Math.ceil(r)+1;const ri2=(r-1.4)*(r-1.4);for(let dz=-ri;dz<=ri;dz++)for(let dx=-ri;dx<=ri;dx++){const d=dx*dx+dz*dz;if(d<=r*r&&d>=ri2)setV(cx+dx,y,cz+dz,p);}}
@@ -182,14 +190,9 @@ async function genTerrain(){
       // flatten the city basin (wall rect + 24 margin) toward CITY_Y
       const dx=Math.max(Math.abs(x)-180,0), dz=Math.max(Math.max(-150-z,z-160),0);
       base=lerp(base,CITY_Y,1-smoothstep(0,24,Math.hypot(dx,dz)));
-      // castle + temple hill plateaus
+      // corporate hill + shrine hill plateaus
       base+=hillLift(x,z,-130,30,48,0.5,22);
       base+=hillLift(x,z,125,10,36,0.39,14);
-      // rice terrace steps west of the wall
-      if(x>=-260&&x<=-197&&z>=40&&z<=140&&sd<-8){
-        const i=Math.floor((-197-x)/9);
-        base=Math.max(5,Math.min(base,12-Math.min(i,7)));
-      }
       base=lerp(base,SEA_Y-2,smoothstep(-14,4,sd));
       let G=Math.round(base);
       if(sd>4)G=2;
@@ -205,16 +208,17 @@ async function genTerrain(){
       const hi=hidx(x,z);const G=heights[hi];
       if(landSDF(x,z)>-4&&G<=3)continue; // sea & bay: no voxels, the sea plane covers them
       let surf;
-      if(G>=88)surf=P.snow;
+      if(G>=88)surf=P.ash;
       else if(G>=66)surf=P.rock;
-      else if(G<=6)surf=P.sand;
+      else if(G<=6)surf=P.ash;
       else{
         const fh=hash01(x,z);
-        surf=fh<0.008?P.flowerR:(fh<0.014?P.flowerY:(fh<0.018?P.flowerW:(hash01(x+7,z-3)<0.25?P.grassD:P.grass)));
+        if(inCityRect(x,z))surf=fh<0.05?P.grit:P.asphalt;
+        else surf=fh<0.004?P.floraRed:(fh<0.008?P.floraAmber:(fh<0.012?P.floraWhite:(hash01(x+7,z-3)<0.3?P.mossD:P.moss)));
       }
       const m=Math.min(groundAt(x-1,z),groundAt(x+1,z),groundAt(x,z-1),groundAt(x,z+1));
       const ymin=Math.max(m-1,(G-1)-29,1);
-      for(let y=G-1;y>=ymin;y--)setV(x,y,z,y===G-1?surf:P.dirt);
+      for(let y=G-1;y>=ymin;y--)setV(x,y,z,y===G-1?surf:P.soil);
     }
     if((z&63)===63)await tick();
   }
@@ -222,7 +226,7 @@ async function genTerrain(){
 
 /* ================= RIVER & CANALS ================= */
 async function genRiverAndCanals(){
-  // river Kamo: northern mountains to the harbour bay
+  // the Kamo channel: northern ridges to the dock bay
   for(let z=-312;z<=292;z++){
     const xc=riverX(z), hw=riverW(z)/2;
     for(let x=Math.floor(xc-hw-5);x<=Math.ceil(xc+hw+5);x++){
@@ -234,22 +238,22 @@ async function genRiverAndCanals(){
       if(d<=hw){
         heights[hi]=SEA_Y-2; waterY[hi]=SEA_Y;
         for(let y=SEA_Y-2;y<WY;y++)clearV(x,y,z);
-        for(let y=1;y<=SEA_Y-3;y++)setV(x,y,z,y===SEA_Y-3?P.sand:P.dirt);
+        for(let y=1;y<=SEA_Y-3;y++)setV(x,y,z,y===SEA_Y-3?P.ash:P.soil);
       }else{
-        // banks: stone embankment inside the basin, sand + reeds elsewhere
+        // banks: concrete embankment inside the basin, ash + reeds elsewhere
         const inBasin=Math.abs(x)<=204&&z>=-174&&z<=184;
         const g=heights[hi];
         if(inBasin){
-          for(let y=g;y<=g+1;y++)setV(x,y,z,P.wallStone);
+          for(let y=g;y<=g+1;y++)setV(x,y,z,P.concrete);
         }else{
-          setV(x,g-1,z,P.sand);
+          setV(x,g-1,z,P.ash);
           if(hash01(x,z)<0.07){setV(x,g,z,P.reed);setV(x,g+1,z,P.reed);}
         }
       }
     }
     if((z&31)===31)await tick();
   }
-  // two straight canals, west wall to the river, stone-lined
+  // two straight feed canals, west wall to the river, concrete-lined
   for(const zc of [-40,70]){
     const xEnd=Math.ceil(riverX(zc)-riverW(zc)/2)-1;
     for(let x=-176;x<=xEnd;x++){
@@ -257,18 +261,18 @@ async function genRiverAndCanals(){
         const hi=hidx(x,z);
         heights[hi]=9; waterY[hi]=12;
         for(let y=9;y<WY;y++)clearV(x,y,z);
-        for(let y=1;y<=8;y++)setV(x,y,z,y===8?P.wallStone:P.dirt);
+        for(let y=1;y<=8;y++)setV(x,y,z,y===8?P.concrete:P.soil);
       }
       for(const zz of [zc-3,zc+3]){
-        for(let y=8;y<=11;y++)setV(x,y,zz,P.wallStone);
+        for(let y=8;y<=11;y++)setV(x,y,zz,P.concrete);
         markBlocked(x,zz,x,zz);
       }
     }
-    // stone head wall at the west end
-    for(let z=zc-3;z<=zc+3;z++)for(let y=8;y<=12;y++)setV(-177,y,z,P.wallStone);
+    // concrete head wall at the west end
+    for(let z=zc-3;z<=zc+3;z++)for(let y=8;y<=12;y++)setV(-177,y,z,P.concrete);
     await tick();
   }
-}/* ================= CITY WALL ================= */
+}/* ================= PERIMETER FIREWALL ================= */
 const AVENUE_Z=[-96,-48,0,48,96,144];
 const NS_X=[];for(let x=-160;x<=160;x+=32)NS_X.push(x);
 const LANE_Z=[];for(let z=-144;z<=144;z+=16)LANE_Z.push(z);
@@ -284,7 +288,9 @@ async function genWalls(){
     }
     for(let y=g;y<=g+6;y++){
       if(cutTop>=0&&y<=cutTop)continue;
-      setV(x,y,z,y===g+6?P.woodDark:P.wallStone);
+      // dark concrete with a steel cap; every 4th column carries a neon marker
+      const cap=y===g+6;
+      setV(x,y,z,cap?(((x+z)&3)===0?P.neonMagenta:P.trim):P.concreteD);
     }
     markBlocked(x,z,x,z);
   }
@@ -296,44 +302,45 @@ async function genWalls(){
   cutGate(-16,-12,156,161,16);cutGate(12,16,156,161,16); // south gate side openings
   cutGate(-3,3,-151,-146,16); // north gate
   cutGate(-181,-176,2,8,16);cutGate(176,181,2,8,16); // east & west gates
-  // south gate house: two-storey roof
-  fillBox(-20,19,155,20,22,162,P.plaster);
-  fillBox(-20,19,155,-19,22,162,P.woodDark);fillBox(19,19,155,20,22,162,P.woodDark);
+  // south gate house: checkpoint arcology with a neon lintel
+  fillBox(-20,19,155,20,22,162,P.panel);
+  fillBox(-20,19,155,-19,22,162,P.carbon);fillBox(19,19,155,20,22,162,P.carbon);
   for(let x=-18;x<=18;x+=4){setV(x,20,155,P.window);setV(x,20,162,P.window);}
-  fillBox(-23,23,153,23,23,164,P.slate2);ringBox(-23,23,153,23,23,164,P.slate3);
-  fillBox(-14,24,156,14,26,161,P.plaster);
-  fillBox(-17,27,154,17,27,163,P.slate2);ringBox(-17,27,154,17,27,163,P.slate3);
+  fillBox(-23,23,153,23,23,164,P.slate2);ringBox(-23,23,153,23,23,164,P.neonCyan);
+  fillBox(-14,24,156,14,26,161,P.panel);
+  fillBox(-17,27,154,17,27,163,P.slate2);ringBox(-17,27,154,17,27,163,P.neonCyan);
   fillBox(-10,28,158,10,28,159,P.slate3);
-  setV(-11,28,158,P.gold);setV(11,28,159,P.gold);
+  setV(-11,28,158,P.neonAmber);setV(11,28,159,P.neonAmber);
   // north gate roof
-  fillBox(-8,19,-152,8,19,-145,P.slate2);ringBox(-8,19,-152,8,19,-145,P.slate3);
+  fillBox(-8,19,-152,8,19,-145,P.slate2);ringBox(-8,19,-152,8,19,-145,P.neonBlue);
   // east / west gate roofs
   fillBox(175,19,1,182,19,9,P.slate2);fillBox(-182,19,1,-175,19,9,P.slate2);
-  // watchtowers every 40 voxels
+  // sensor pylons every 40 voxels
   function tower(tx,tz){
     const g=CITY_Y+7;
-    fillBox(tx-2,g,tz-2,tx+2,g+2,tz+2,P.woodDark);
+    fillBox(tx-2,g,tz-2,tx+2,g+2,tz+2,P.steelD);
     setV(tx,g+1,tz-2,P.window);setV(tx,g+1,tz+2,P.window);setV(tx-2,g+1,tz,P.window);setV(tx+2,g+1,tz,P.window);
     fillBox(tx-3,g+3,tz-3,tx+3,g+3,tz+3,P.slate3);
     fillBox(tx-2,g+4,tz-2,tx+2,g+4,tz+2,P.slate1);
     fillBox(tx-1,g+5,tz-1,tx,g+5,tz+5,P.slate2);
+    setV(tx,g+6,tz,P.neonBlue); // scanner beacon
   }
   for(let x=-160;x<=160;x+=40){if(Math.abs(x)>8){tower(x,-148);tower(x,158);}}
   for(let z=-130;z<=140;z+=40){if(Math.abs(z-5)>10){tower(-178,z);tower(178,z);}}
-  // corner towers: 3-storey yagura, white plaster, dark tiled roofs
+  // corner arcologies: 3-storey guard towers, concrete + neon crown
   function yagura(cx,cz){
     const g=CITY_Y;
     for(let s=0;s<3;s++){
       const yb=g+s*5;
-      fillBox(cx-4,yb,cz-4,cx+4,yb+3,cz+4,P.plaster);
-      fillBox(cx-4,yb,cz-4,cx-4,yb+3,cz-4,P.woodDark);fillBox(cx+4,yb,cz-4,cx+4,yb+3,cz-4,P.woodDark);
-      fillBox(cx-4,yb,cz+4,cx-4,yb+3,cz+4,P.woodDark);fillBox(cx+4,yb,cz+4,cx+4,yb+3,cz+4,P.woodDark);
+      fillBox(cx-4,yb,cz-4,cx+4,yb+3,cz+4,P.panel);
+      fillBox(cx-4,yb,cz-4,cx-4,yb+3,cz-4,P.carbon);fillBox(cx+4,yb,cz-4,cx+4,yb+3,cz-4,P.carbon);
+      fillBox(cx-4,yb,cz+4,cx-4,yb+3,cz+4,P.carbon);fillBox(cx+4,yb,cz+4,cx+4,yb+3,cz+4,P.carbon);
       for(let k=-3;k<=3;k+=2){setV(cx+k,yb+2,cz-4,P.window);setV(cx+k,yb+2,cz+4,P.window);setV(cx-4,yb+2,cz+k,P.window);setV(cx+4,yb+2,cz+k,P.window);}
       fillBox(cx-5,yb+4,cz-5,cx+5,yb+4,cz+5,P.slate3);
       fillBox(cx-4,yb+4,cz-4,cx+4,yb+4,cz+4,P.slate2);
     }
     fillBox(cx-1,g+15,cz-1,cx,g+16,cz,P.slate2);
-    setV(cx,g+17,cz,P.goldBright);
+    setV(cx,g+17,cz,P.neonWhite);
   }
   yagura(-178,-148);yagura(178,-148);yagura(-178,158);yagura(178,158);
   await tick();
@@ -365,46 +372,59 @@ function paintBorder(x,z){
   if(x<-320||x>=320||z<-320||z>=320)return;
   const hi=hidx(x,z);
   if(waterY[hi]>0)return;
-  setV(x,heights[hi]-1,z,P.darkStone);
+  setV(x,heights[hi]-1,z,P.carbon);
+}
+// dashed neon lane line down the centre of a road column run
+function paintLaneLine(x,z,p){
+  if(x<-320||x>=320||z<-320||z>=320)return;
+  const hi=hidx(x,z);
+  if(waterY[hi]>0)return;
+  const g=heights[hi];
+  if(g>CITY_Y+2||roadY[hi]<0)return;
+  if((((x*7+z*13)%9)+9)%9<2)setV(x,g-1,z,p);
 }
 async function genStreets(){
-  // lanes: packed earth, every 16
-  for(const zc of LANE_Z){for(let x=-176;x<=176;x++)paintStreet(x,zc-1,zc+1,P.dirt);}
+  // service lanes, every 16
+  for(const zc of LANE_Z){for(let x=-176;x<=176;x++)paintStreet(x,zc-1,zc+1,P.asphalt);}
   // north-south streets, every 32, 5 wide
   for(const xc of NS_X){
     for(let z=-149;z<=159;z++){
-      for(let dx=-2;dx<=2;dx++)paintStreet(xc+dx,z,z,P.wallStone);
+      for(let dx=-2;dx<=2;dx++)paintStreet(xc+dx,z,z,P.concrete);
     }
+    for(let z=-149;z<=159;z++)paintLaneLine(xc,z,P.neonCyan);
   }
   // east-west avenues, every 48, 7 wide, with dark border; extended east over the river
   for(const zc of AVENUE_Z){
-    for(let x=-180;x<=180;x++){paintStreet(x,zc-3,zc+3,P.wallStone);paintBorder(x,zc-3);paintBorder(x,zc+3);}
+    for(let x=-180;x<=180;x++){paintStreet(x,zc-3,zc+3,P.concrete);paintBorder(x,zc-3);paintBorder(x,zc+3);}
+    for(let x=-180;x<=180;x++)paintLaneLine(x,zc,P.neonMagenta);
     const xcE=riverX(zc),hwE=riverW(zc)/2;
-    for(let x=181;x<=Math.floor(xcE-hwE)-4;x++)paintStreet(x,zc-3,zc+3,P.dirt);
-    for(let x=Math.ceil(xcE+hwE)+4;x<=Math.floor(xcE+hwE)+12;x++)paintStreet(x,zc-3,zc+3,P.dirt);
+    for(let x=181;x<=Math.floor(xcE-hwE)-4;x++)paintStreet(x,zc-3,zc+3,P.asphalt);
+    for(let x=Math.ceil(xcE+hwE)+4;x<=Math.floor(xcE+hwE)+12;x++)paintStreet(x,zc-3,zc+3,P.asphalt);
   }
-  // Suzaku avenue: south gate to the palace gate, splitting around the grand pagoda plaza
+  // Suzaku avenue: south gate to the palace gate, splitting around the spire plaza
   for(let z=60;z<=160;z++){
-    for(let dx=-4;dx<=4;dx++)paintStreet(dx,z,z,P.lightStone);
+    for(let dx=-4;dx<=4;dx++)paintStreet(dx,z,z,P.concreteL);
     paintBorder(-4,z);paintBorder(4,z);
+    if((((z%7)+7)%7)<2)setV(0,heights[hidx(0,z)]-1,z,P.neonCyan);
   }
   for(let z=-95;z<=-20;z++){
-    for(let dx=-4;dx<=4;dx++)paintStreet(dx,z,z,P.lightStone);
+    for(let dx=-4;dx<=4;dx++)paintStreet(dx,z,z,P.concreteL);
     paintBorder(-4,z);paintBorder(4,z);
+    if((((z%7)+7)%7)<2)setV(0,heights[hidx(0,z)]-1,z,P.neonCyan);
   }
   for(const sx of [-24,24]){
     for(let z=-20;z<=60;z++){
-      for(let dx=-2;dx<=2;dx++)paintStreet(sx+dx,z,z,P.lightStone);
+      for(let dx=-2;dx<=2;dx++)paintStreet(sx+dx,z,z,P.concreteL);
     }
   }
-  // harbour road: Suzaku continued south to the bay
+  // dock road: Suzaku continued south to the bay
   const roadPts=[[0,161],[-6,185],[-16,205],[-24,222]];
   for(let i=0;i<roadPts.length-1;i++){
     const [ax,az]=roadPts[i],[bx,bz]=roadPts[i+1];
     const steps=Math.max(Math.abs(bx-ax),Math.abs(bz-az));
     for(let s=0;s<=steps;s++){
       const t=s/steps;const px=Math.round(lerp(ax,bx,t)),pz=Math.round(lerp(az,bz,t));
-      for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)paintStreet(px+dx,pz+dz,pz+dz,i===0?P.lightStone:P.dirt);
+      for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)paintStreet(px+dx,pz+dz,pz+dz,i===0?P.concreteL:P.asphalt);
     }
   }
   // street graph
@@ -436,17 +456,17 @@ function districtAt(x,z){
 async function genDistricts(){
   // reserve landmark zones
   markBlocked(-70,-160,70,-88);                    // palace compound + moat
-  for(let dz=-46;dz<=46;dz++)for(let dx=-46;dx<=46;dx++){ // grand pagoda plaza
+  for(let dz=-46;dz<=46;dz++)for(let dx=-46;dx<=46;dx++){ // spire plaza
     if(dx*dx+dz*dz<=46*46){const x=dx,z=20+dz;if(x>=-320&&x<320&&z>=-320&&z<320)blocked[hidx(x,z)]=1;}
   }
-  for(let dz=-42;dz<=42;dz++)for(let dx=-42;dx<=42;dx++){ // temple hill
+  for(let dz=-42;dz<=42;dz++)for(let dx=-42;dx<=42;dx++){ // shrine hill
     if(dx*dx+dz*dz<=42*42){const x=125+dx,z=10+dz;if(x>=-320&&x<320&&z>=-320&&z<320)blocked[hidx(x,z)]=1;}
   }
-  for(let dz=-52;dz<=52;dz++)for(let dx=-52;dx<=52;dx++){ // castle hill
+  for(let dz=-52;dz<=52;dz++)for(let dx=-52;dx<=52;dx++){ // corporate hill
     if(dx*dx+dz*dz<=52*52){const x=-130+dx,z=30+dz;if(x>=-320&&x<320&&z>=-320&&z<320)blocked[hidx(x,z)]=1;}
   }
-  markBlocked(-100,164,115,235);                   // harbour district (own village below)
-  // horizontal street bands -> free planting strips
+  markBlocked(-100,164,115,235);                   // dock district (own village below)
+  // horizontal street bands -> free building strips
   const occ=[];
   for(const zc of AVENUE_Z)occ.push([zc-4,zc+4]);
   for(const zc of LANE_Z)occ.push([zc-2,zc+2]);
@@ -467,17 +487,22 @@ async function genDistricts(){
         // skip market-stall spots on the market avenue (z=0) frontage
         let isStall=false;
         if((z0===5||z0===-13)&&Math.abs((x+Math.floor(w/2))%24)<=2)isStall=true;
-        if(!isStall){
+        // never build a plot that overlaps water (canals run through strips)
+        let wet=false;
+        for(let zz=z0;zz<=z0+d-1&&!wet;zz++)for(let xx=x;xx<x+w;xx++){
+          if(waterY[hidx(xx,zz)]>0){wet=true;break;}
+        }
+        if(!isStall&&!wet){
           const cx=x+Math.floor(w/2),cz=z0+Math.floor(d/2);
           if(!blocked[hidx(cx,cz)])plots.push({x0:x,z0,w,d,district:districtAt(cx,cz)});
-        }else{
+        }else if(isStall){
           stallSpots.push({x0:x,z0:z0,w:Math.min(w,5)});
         }
         x+=w+1;
       }
     }
   }
-  // neighbourhood pagodas: >= 10 across the city, spaced >= 60 apart
+  // shrine towers: >= 10 across the city, spaced >= 60 apart
   const pagodaCands=[[ -96,-72],[-56,24],[56,-24],[96,72],[-136,-24],[136,-72],[-88,96],[88,120],[-136,72],[120,-120],[-24,-72],[72,48]];
   const chosen=[];
   for(const c of pagodaCands){
@@ -500,13 +525,14 @@ async function genDistricts(){
   }
   for(const ps of pagodaSpots)buildPagoda(ps.x,ps.z,groundAt(ps.x,ps.z),ps.tiers,ps.r0,5,ROOF_STYLES[ps.style],1);
   await tick();
-}/* ================= PAGODA BUILDER ================= */
+}/* ================= SHRINE TOWER (pagoda) BUILDER ================= */
 // One parametric function, used everywhere. doorDir: 1 south, -1 north, 2 east, 3 west (street side).
+// Cyber-reskin: glass tiers, carbon frames, GLOWING eave edges, antenna sorin.
 function buildPagoda(cx,cz,baseY,tiers,r0,spacing,roof,doorDir){
-  // stone podium: three stacked discs with a 3-step stair on the street side
-  fillDisc(cx,cz,baseY,r0+5,P.wallStone);
-  fillDisc(cx,cz,baseY+1,r0+4,P.wallStone);
-  fillDisc(cx,cz,baseY+2,r0+3,P.lightStone);
+  // concrete podium: three stacked discs with a 3-step stair on the street side
+  fillDisc(cx,cz,baseY,r0+5,P.concrete);
+  fillDisc(cx,cz,baseY+1,r0+4,P.concreteD);
+  fillDisc(cx,cz,baseY+2,r0+3,P.concreteL);
   const st=Math.min(r0+3,6);
   // solid stair wedge: each step spans radii r0+3..r0+7-s so every step is
   // face-connected to the step behind it and to the podium disc
@@ -514,10 +540,10 @@ function buildPagoda(cx,cz,baseY,tiers,r0,spacing,roof,doorDir){
     const rr=r0+7-s, y=baseY+s;
     for(let rad=r0+3;rad<=rr;rad++){
       for(let k=-st;k<=st;k++){
-        if(doorDir===1)setV(cx+k,y,cz+rad,P.lightStone);
-        else if(doorDir===-1)setV(cx+k,y,cz-rad,P.lightStone);
-        else if(doorDir===2)setV(cx+rad,y,cz+k,P.lightStone);
-        else setV(cx-rad,y,cz+k,P.lightStone);
+        if(doorDir===1)setV(cx+k,y,cz+rad,P.concreteL);
+        else if(doorDir===-1)setV(cx+k,y,cz-rad,P.concreteL);
+        else if(doorDir===2)setV(cx+rad,y,cz+k,P.concreteL);
+        else setV(cx-rad,y,cz+k,P.concreteL);
       }
     }
   }
@@ -526,12 +552,12 @@ function buildPagoda(cx,cz,baseY,tiers,r0,spacing,roof,doorDir){
     const r=Math.max(3,r0-Math.round(i*r0*0.6/tiers));
     const wallR=r-1;
     const yTop=yb+spacing-3;
-    // hollow square plaster walls (start at yb so tier 0 sits on the podium,
+    // hollow square walls (start at yb so tier 0 sits on the podium,
     // and higher tiers sit on the roof plate of the tier below)
     for(let y=yb;y<=yTop;y++){
       for(let k=-wallR;k<=wallR;k++){
         for(const [xx,zz] of [[k,-wallR],[k,wallR],[-wallR,k],[wallR,k]]){
-          let p=P.plaster;
+          let p=P.panel;
           if(wallR>=4){
             const yWin=yb+1+Math.floor((yTop-yb)*0.55);
             if(y===yWin&&((k&1)===0))p=P.window;
@@ -540,30 +566,30 @@ function buildPagoda(cx,cz,baseY,tiers,r0,spacing,roof,doorDir){
           if(i===0&&y<=yb+3){
             const dFront=doorDir===1?zz===wallR:doorDir===-1?zz===-wallR:doorDir===2?xx===wallR:xx===-wallR;
             const dSide=doorDir<=1?Math.abs(xx)<=1:Math.abs(zz)<=1;
-            if(dFront&&dSide)p=P.woodDark;
+            if(dFront&&dSide)p=P.carbon;
           }
           setV(cx+xx,y,cz+zz,p);
         }
       }
     }
-    // corner posts of dark wood with red caps
+    // carbon corner posts with neon caps
     for(const sx of [-1,1])for(const sz of [-1,1]){
-      for(let y=yb;y<=yTop;y++)setV(cx+sx*(r+1),y,cz+sz*(r+1),P.woodDark);
-      setV(cx+sx*(r+1),yTop+1,cz+sz*(r+1),P.red1);
+      for(let y=yb;y<=yTop;y++)setV(cx+sx*(r+1),y,cz+sz*(r+1),P.carbon);
+      setV(cx+sx*(r+1),yTop+1,cz+sz*(r+1),roof.edge);
     }
     // balcony: solid ring from the wall out to r+2, railing ring on top (all face-connected)
     if(i>0){
       for(let hw=wallR;hw<=r+2;hw++){
         for(let k=-hw;k<=hw;k++){
-          for(const [xx,zz] of [[k,-hw],[k,hw],[-hw,k],[hw,k]])setV(cx+xx,yb,cz+zz,P.woodDark);
+          for(const [xx,zz] of [[k,-hw],[k,hw],[-hw,k],[hw,k]])setV(cx+xx,yb,cz+zz,P.carbon);
         }
       }
       const rr=r+2;
       for(let k=-rr;k<=rr;k++){
-        for(const [xx,zz] of [[k,-rr],[k,rr],[-rr,k],[rr,k]])setV(cx+xx,yb+1,cz+zz,P.woodDark);
+        for(const [xx,zz] of [[k,-rr],[k,rr],[-rr,k],[rr,k]])setV(cx+xx,yb+1,cz+zz,P.carbon);
       }
     }
-    // roof: three solid plates, darker edge ring on the lowest
+    // roof: three solid plates, glowing neon edge ring on the lowest
     const y0=yb+spacing-2;
     fillBox(cx-r-3,y0,cz-r-3,cx+r+3,y0,cz+r+3,roof.b);
     ringBox(cx-r-3,y0,cz-r-3,cx+r+3,y0,cz+r+3,roof.edge);
@@ -579,33 +605,34 @@ function buildPagoda(cx,cz,baseY,tiers,r0,spacing,roof,doorDir){
       setV(X(E+2),y0+1,Z(E+1),roof.c);setV(X(E+1),y0+1,Z(E+2),roof.c);
       setV(X(E+2),y0+1,Z(E+2),roof.c);
       setV(X(E+1),y0+2,Z(E+1),roof.c);
-      setV(X(E+2),y0+2,Z(E+2),P.goldBright);
+      setV(X(E+2),y0+2,Z(E+2),P.neonWhite);
     }
   }
-  // finial (sorin): gold disc, rings, bright column
+  // antenna sorin: chrome disc, rings, glowing beacon column
   const yTop=baseY+3+(tiers-1)*spacing+spacing;
-  fillDisc(cx,cz,yTop+1,2,P.gold);
-  setV(cx,yTop+2,cz,P.gold); // centre keeps the column anchored to the disc
-  setV(cx-1,yTop+2,cz,P.gold);setV(cx+1,yTop+2,cz,P.gold);setV(cx,yTop+2,cz-1,P.gold);setV(cx,yTop+2,cz+1,P.gold);
-  setV(cx,yTop+3,cz,P.gold);
+  fillDisc(cx,cz,yTop+1,2,P.chrome);
+  setV(cx,yTop+2,cz,P.chrome); // centre keeps the column anchored to the disc
+  setV(cx-1,yTop+2,cz,P.chrome);setV(cx+1,yTop+2,cz,P.chrome);setV(cx,yTop+2,cz-1,P.chrome);setV(cx,yTop+2,cz+1,P.chrome);
+  setV(cx,yTop+3,cz,P.chrome);
   const colH=5+(tiers%5);
-  for(let k=0;k<colH;k++)setV(cx,yTop+4+k,cz,P.goldBright);
+  for(let k=0;k<colH;k++)setV(cx,yTop+4+k,cz,k===colH-1?P.neonWhite:P.neonCyan);
   markBlocked(cx-r0-4,cz-r0-4,cx+r0+4,cz+r0+4);
 }
 
 /* ================= LANDMARKS ================= */
 let summit=[0,-260];
 async function genLandmarks(){
-  genGrandPagoda();await tick();
+  genGrandSpire();await tick();
   genPalace();await tick();
   genTempleHill();await tick();
   genCastle();await tick();
   genHarbour();await tick();
   genToriiMountain();await tick();
+  genMegaSpires();await tick();
 }
 
-function genGrandPagoda(){
-  // paved plaza of radius 40 around the grand pagoda
+function genGrandSpire(){
+  // paved plaza of radius 40 around the grand shrine-spire
   for(let dz=-40;dz<=40;dz++)for(let dx=-40;dx<=40;dx++){
     const d2=dx*dx+dz*dz;
     if(d2>40*40)continue;
@@ -613,17 +640,17 @@ function genGrandPagoda(){
     if(x<-320||x>=320||z<-320||z>=320)continue;
     const hi=hidx(x,z);
     if(waterY[hi]>0)continue;
-    setV(x,heights[hi]-1,z,d2>=38*38?P.darkStone:P.lightStone);
+    setV(x,heights[hi]-1,z,d2>=38*38?P.carbon:P.concreteL);
   }
-  // 13-tier grand pagoda, jade roofs, gold finial to y ~ 105
+  // 13-tier grand shrine-spire, neon eaves, beacon to y ~ 105
   buildPagoda(0,20,CITY_Y,13,16,6,ROOF_STYLES.jade,1);
-  // four stone lanterns, cherry ring, ponds on each side
+  // four light pylons, neon tree ring, reflecting pools on each side
   for(const [lx,lz] of [[25,45],[-25,45],[25,-5],[-25,-5]])stoneLantern(lx,lz);
   for(let i=0;i<16;i++){
     const a=i*TAU/16;
-    if(Math.abs(Math.sin(a))<0.2)continue; // leave room for the ponds
+    if(Math.abs(Math.sin(a))<0.2)continue; // leave room for the pools
     forcePlant=true;
-    cherryTree(Math.round(34*Math.cos(a)),Math.round(20+34*Math.sin(a)));
+    neonTree(Math.round(34*Math.cos(a)),Math.round(20+34*Math.sin(a)));
     forcePlant=false;
   }
   for(const px of [-26,26]){
@@ -632,112 +659,116 @@ function genGrandPagoda(){
       if(waterY[hi]>0)continue;
       heights[hi]=10;waterY[hi]=12;
       for(let y=10;y<WY;y++)clearV(x,y,z);
-      for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.darkStone:P.dirt);
+      for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.carbon:P.soil);
       markBlocked(x,z,x,z);
     }
   }
 }
 
 function stoneLantern(x,z){
+  // street light pylon: steel post, neon tube head, carbon cap
   const g=groundAt(x,z);
-  setV(x,g,z,P.wallStone);setV(x,g+1,z,P.wallStone);setV(x,g+2,z,P.wallStone);
-  setV(x,g+3,z,P.lantern);
-  setV(x,g+4,z,P.wallStone);
+  setV(x,g,z,P.steelD);setV(x,g+1,z,P.steelD);setV(x,g+2,z,P.steelD);
+  setV(x,g+3,z,P.neonTube);
+  setV(x,g+4,z,P.carbon);
 }
 
 function genPalace(){
-  // moat: three sides (the city wall backs the north); stops clear of the city wall
+  // moat: three sides (the wall backs the north); stops clear of the wall
   const moat=[[ -66,-146,-61,-96],[61,-146,66,-96],[-66,-96,66,-91]];
   for(const [x0,z0,x1,z1] of moat){
     for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
       const hi=hidx(x,z);
       heights[hi]=10;waterY[hi]=12;
       for(let y=10;y<WY;y++)clearV(x,y,z);
-      for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.wallStone:P.dirt);
+      for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.concrete:P.soil);
       markBlocked(x,z,x,z);
     }
   }
-  // walled compound 120 x 50
+  // walled compound 120 x 50: concrete + neon trim band
   for(let x=-60;x<=60;x++)for(let z=-147;z<=-97;z++){
     if(x>-60&&x<60&&z>-147&&z<-97)continue;
     const g=CITY_Y;
-    for(let y=g;y<=g+3;y++)setV(x,y,z,P.plaster);
+    for(let y=g;y<=g+3;y++)setV(x,y,z,P.concrete);
+    setV(x,g+3,z,((x+z)&7)===0?P.neonBlue:P.trim);
     setV(x,g+4,z,P.slate3);
-    if((x%6)===0){setV(x,g+1,z,P.woodDark);setV(x,g+2,z,P.woodDark);}
+    if((x%6)===0){setV(x,g+1,z,P.carbon);setV(x,g+2,z,P.carbon);}
     markBlocked(x,z,x,z);
   }
-  // vermilion main gate on the south wall
+  // corporate main gate on the south wall
   for(let x=-6;x<=6;x++)for(let y=CITY_Y;y<=CITY_Y+5;y++)for(let z=-98;z<=-96;z++)clearV(x,y,z);
-  fillBox(-7,CITY_Y,-98,-6,CITY_Y+5,-96,P.torii);
-  fillBox(6,CITY_Y,-98,7,CITY_Y+5,-96,P.torii);
-  fillBox(-7,CITY_Y+6,-98,7,CITY_Y+6,-96,P.woodDark);
+  fillBox(-7,CITY_Y,-98,-6,CITY_Y+5,-96,P.carbon);
+  fillBox(6,CITY_Y,-98,7,CITY_Y+5,-96,P.carbon);
+  fillBox(-7,CITY_Y+6,-98,7,CITY_Y+6,-96,P.carbon);
+  setV(-6,CITY_Y+3,-97,P.neonMagenta);setV(6,CITY_Y+3,-97,P.neonMagenta); // gate glow line
   fillBox(-9,CITY_Y+7,-100,9,CITY_Y+7,-94,P.slate2);
-  ringBox(-9,CITY_Y+7,-100,9,CITY_Y+7,-94,P.slate3);
+  ringBox(-9,CITY_Y+7,-100,9,CITY_Y+7,-94,P.neonMagenta);
   fillBox(-6,CITY_Y+8,-99,6,CITY_Y+8,-95,P.slate1);
-  setV(-8,CITY_Y+7,-97,P.gold);setV(8,CITY_Y+7,-97,P.gold);
-  // Daigokuden: 40 x 18 raised 3 on a stone terrace, double hip roof
-  // terrace extended to carry the side halls at x = +-38
-  fillBox(-48,12,-140,48,14,-116,P.wallStone);
-  fillBox(-22,15,-139,22,15,-117,P.lightStone);
+  setV(-8,CITY_Y+7,-97,P.neonAmber);setV(8,CITY_Y+7,-97,P.neonAmber);
+  // Daigokuden arcology: 40 x 18 raised 3 on a terrace, solar roof
+  fillBox(-48,12,-140,48,14,-116,P.concrete);
+  fillBox(-22,15,-139,22,15,-117,P.concreteL);
   for(let x=-20;x<=20;x++)for(let z=-137;z<=-119;z++){
     if(x>-20&&x<20&&z>-137&&z<-119)continue;
     for(let y=15;y<=19;y++){
-      let p=P.plaster;
+      let p=P.panel;
       if(y===17&&((x+z)&1)===0)p=P.window;
+      if(y===16&&((x+z)&3)===0)p=P.neonCyan;
       setV(x,y,z,p);
     }
   }
-  for(let x=-20;x<=20;x+=5){setV(x,16,-137,P.woodDark);setV(x,16,-119,P.woodDark);}
+  for(let x=-20;x<=20;x+=5){setV(x,16,-137,P.carbon);setV(x,16,-119,P.carbon);}
   for(let x=-4;x<=4;x++)for(let y=15;y<=17;y++)clearV(x,y,-137); // great door
-  fillBox(-4,15,-137,4,17,-137,P.woodDark);
+  fillBox(-4,15,-137,4,17,-137,P.carbon);
   fillBox(-23,20,-140,23,20,-116,P.slate1);
-  ringBox(-23,20,-140,23,20,-116,P.slate3);
-  fillBox(-20,21,-137,20,21,-119,P.slate2);
+  ringBox(-23,20,-140,23,20,-116,P.neonCyan);
+  fillBox(-20,21,-137,20,21,-119,P.solar);
   fillBox(-16,22,-129,16,22,-127,P.slate3);
-  setV(-17,22,-128,P.gold);setV(17,22,-128,P.gold);
-  setV(-17,23,-128,P.goldBright);setV(17,23,-128,P.goldBright);
+  setV(-17,22,-128,P.neonAmber);setV(17,22,-128,P.neonAmber);
+  setV(-17,23,-128,P.neonWhite);setV(17,23,-128,P.neonWhite);
   // side halls
   for(const hx of [-38,38]){
     for(let x=hx-9;x<=hx+9;x++)for(let z=-127;z<=-117;z++){
       if(x>hx-9&&x<hx+9&&z>-127&&z<-117)continue;
       for(let y=15;y<=18;y++){
-        let p=P.plaster;
+        let p=P.panel;
         if(y===17&&((x+z)&1)===0)p=P.window;
         setV(x,y,z,p);
       }
     }
     fillBox(hx-10,19,-128,hx+10,19,-116,P.slate1);
-    ringBox(hx-10,19,-128,hx+10,19,-116,P.slate3);
+    ringBox(hx-10,19,-128,hx+10,19,-116,P.neonBlue);
     fillBox(hx-7,20,-125,hx+7,20,-119,P.slate2);
   }
-  // garden: raked gravel, koi pond, curved bridge, maples
+  // garden: grit court, koi pool, curved bridge, neon maples
   for(let x=20;x<=56;x++)for(let z=-114;z<=-100;z++){
     const hi=hidx(x,z);
     if(waterY[hi]>0)continue;
-    setV(x,heights[hi]-1,z,hash01(x,z)<0.5?P.gravel:P.lightStone);
+    setV(x,heights[hi]-1,z,hash01(x,z)<0.5?P.grit:P.pad);
   }
   for(let x=32;x<=44;x++)for(let z=-110;z<=-103;z++){
     const hi=hidx(x,z);
     heights[hi]=10;waterY[hi]=12;
     for(let y=10;y<WY;y++)clearV(x,y,z);
-    for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.darkStone:P.dirt);
+    for(let y=1;y<=9;y++)setV(x,y,z,y===9?P.carbon:P.soil);
     markBlocked(x,z,x,z);
   }
-  archBridge(31,-107,45,-107,3,3,P.wood,P.torii,'x'); // curved red bridge over the koi pond
-  for(const [mx,mz] of [[24,-112],[52,-104],[30,-101],[48,-112]])mapleTree(mx,mz);
+  archBridge(31,-107,45,-107,3,3,P.concreteL,P.neonCyan); // neon bridge over the koi pool
+  for(const [mx,mz] of [[24,-112],[52,-104],[30,-101],[48,-112]])neonMaple(mx,mz);
   markBlocked(-60,-147,60,-97);
 }
 
 function genTempleHill(){
   const hx=125,hz=10;
-  // main temple hall on the plateau
+  // main shrine hall on the plateau
   const gTop=groundAt(hx,hz);
-  fillBox(hx-11,gTop,hz-8,hx+11,gTop+1,hz+8,P.wallStone);
+  fillBox(hx-11,gTop,hz-8,hx+11,gTop+1,hz+8,P.concrete);
   for(let x=hx-9;x<=hx+9;x++)for(let z=hz-6;z<=hz+6;z++){
     if(x>hx-9&&x<hx+9&&z>hz-6&&z<hz+6)continue;
     for(let y=gTop+2;y<=gTop+6;y++){
-      let p=P.plaster;
+      let p=P.panel;
       if(y===gTop+4&&((x+z)&1)===0)p=P.window;
+      if(y===gTop+3&&((x+z)&5)===0)p=P.neonAmber;
       setV(x,y,z,p);
     }
   }
@@ -745,81 +776,80 @@ function genTempleHill(){
   ringBox(hx-12,gTop+7,hz-9,hx+12,gTop+7,hz+9,ROOF_STYLES.copper.edge);
   fillBox(hx-9,gTop+8,hz-6,hx+9,gTop+8,hz+6,ROOF_STYLES.copper.a);
   fillBox(hx-6,gTop+9,hz-4,hx+6,gTop+9,hz+4,ROOF_STYLES.copper.b);
-  setV(hx-7,gTop+9,hz-5,P.gold);setV(hx+7,gTop+9,hz+5,P.gold);
+  setV(hx-7,gTop+9,hz-5,P.neonAmber);setV(hx+7,gTop+9,hz+5,P.neonAmber);
   for(let x=-2;x<=2;x++)for(let y=gTop+2;y<=gTop+4;y++)clearV(hx+x,y,hz-6);
-  // five pagodas around the hall
+  // five shrine towers around the hall
   const spots=[[0,-26,9,8,'copper'],[24,8,7,7,'jade'],[-24,8,5,6,'copper'],[16,-18,5,6,'jade'],[-16,-18,3,5,'red']];
   for(const [dx,dz,tiers,r0,style] of spots){
     const px=hx+dx,pz=hz+dz;
     const g=groundAt(px,pz);
     buildPagoda(px,pz,g,tiers,r0,5,ROOF_STYLES[style],dx<-8?3:dx>8?2:1);
   }
-  // stone stair from the basin up the east side, with lantern paths
+  // lit stair from the basin up the east side, with pylon paths
   for(let x=hx+38;x>=hx+14;x--){
     const g=groundAt(x,hz);
-    setV(x,g-1,hz,P.lightStone);setV(x,g-1,hz+1,P.lightStone);
-    if(getV(x,g,hz)===0)setV(x,g,hz,P.wallStone);
+    setV(x,g-1,hz,P.concreteL);setV(x,g-1,hz+1,P.concreteL);
+    if(getV(x,g,hz)===0)setV(x,g,hz,P.concrete);
   }
   for(let s=0;s<5;s++){
     stoneLantern(hx+34-s*6,hz-3);stoneLantern(hx+34-s*6,hz+4);
   }
-  // bell tower
+  // bell spire
   const bx=hx,bz=hz+22;const gb=groundAt(bx,bz);
-  for(const [ox,oz] of [[-2,-2],[2,-2],[-2,2],[2,2]])setV(bx+ox,gb,bz+oz,P.woodDark)||setV(bx+ox,gb+1,bz+oz,P.woodDark)||setV(bx+ox,gb+2,bz+oz,P.woodDark);
+  for(const [ox,oz] of [[-2,-2],[2,-2],[-2,2],[2,2]])for(let y=gb;y<=gb+2;y++)setV(bx+ox,y,bz+oz,P.carbon);
+  for(let y=gb;y<=gb+2;y++)setV(bx,y,bz,P.carbon);
   fillBox(bx-3,gb+3,bz-3,bx+3,gb+3,bz+3,ROOF_STYLES.copper.b);
   ringBox(bx-3,gb+3,bz-3,bx+3,gb+3,bz+3,ROOF_STYLES.copper.edge);
-  setV(bx,gb+1,bz,P.gold);setV(bx,gb+2,bz,P.gold);
-  // cemetery of small stone markers
+  setV(bx,gb+1,bz,P.neonAmber);setV(bx,gb+2,bz,P.neonAmber);
+  // memorial steles with rose light strips
   for(let mz=28;mz<=44;mz+=3)for(let mx=95;mx<=112;mx+=3){
     const g=groundAt(mx,mz);
     if(g<groundAt(hx,hz)-14)continue;
-    setV(mx,g,mz,P.lightStone);if(hash01(mx,mz)<0.4)setV(mx,g+1,mz,P.lightStone);
+    setV(mx,g,mz,P.concreteL);if(hash01(mx,mz)<0.4)setV(mx,g+1,mz,hash01(mx+1,mz)<0.5?P.concreteL:P.neonRose);
   }
   markBlocked(hx-40,hz-40,hx+40,hz+40);
 }function genCastle(){
+  // ARASAKA-CLASS CORPORATE TOWER on the west hill
   const cx=-130,cz=30;
   const gTop=groundAt(cx,cz); // ~34
-  // sloped stone base: 10 layers, each 1 voxel smaller
+  // sloped concrete base: 10 layers, each 1 voxel smaller
   for(let i=0;i<10;i++){
     const hw=20-i;
-    fillBox(cx-hw,gTop+i,cz-hw,cx+hw,gTop+i,cz+hw,i===0?P.darkStone:P.wallStone);
-    ringBox(cx-hw,gTop+i,cz-hw,cx+hw,gTop+i,cz+hw,P.darkStone);
+    fillBox(cx-hw,gTop+i,cz-hw,cx+hw,gTop+i,cz+hw,i===0?P.concreteD:P.concrete);
+    ringBox(cx-hw,gTop+i,cz-hw,cx+hw,gTop+i,cz+hw,P.carbon);
   }
   const yBase=gTop+10;
-  // flat cap so the vertical keep walls sit on the stepped base
-  fillBox(cx-12,gTop+9,cz-12,cx+12,gTop+9,cz+12,P.wallStone);
-  // 5-storey keep (tenshu): white plaster, black wood, grey roofs with gables
-  let hw=12;
-  for(let s=0;s<5;s++){
-    const yb=yBase+s*5;
-    for(let x=cx-hw;x<=cx+hw;x++)for(let z=cz-hw;z<=cz+hw;z++){
-      if(x>cx-hw&&x<cx+hw&&z>cz-hw&&z<cz+hw)continue;
-      for(let y=yb;y<=yb+3;y++){
-        let p=P.plaster;
-        if(y===yb+2&&((x+z)&1)===0)p=P.window;
-        setV(x,y,z,p);
+  // flat cap so the tower walls sit on the stepped base
+  fillBox(cx-12,gTop+9,cz-12,cx+12,gTop+9,cz+12,P.concrete);
+  // slab tower: 9 wide, 36 tall, window grid + neon corner ribs + setback crown
+  const th=36;
+  for(let y=yBase;y<=yBase+th;y++){
+    for(let x=cx-4;x<=cx+4;x++)for(let z=cz-4;z<=cz+4;z++){
+      const edge=x===cx-4||x===cx+4||z===cz-4||z===cz+4;
+      if(!edge)continue;
+      let p=P.panel;
+      const onX=x===cx-4||x===cx+4;
+      const hor=onX?z-(cz-4):x-(cx-4);
+      const span=8;
+      if(hor>0&&hor<span-1){
+        const mm=hor&3;
+        if(mm===0||mm===3)p=P.carbon;
+        else if(mm===1||mm===2)p=((y&3)!==0)?P.window:P.carbon;
       }
-      setV(x,yb,z,P.woodDark);
+      // neon corner ribs
+      if((x===cx-4||x===cx+4)&&(z===cz-4||z===cz+4))p=P.neonViolet;
+      // corporate band every 9 floors
+      if((y-yBase)%9===8)p=P.neonMagenta;
+      setV(x,y,z,p);
     }
-    for(const [ox,oz] of [[-hw,-hw],[hw,-hw],[-hw,hw],[hw,hw]])
-      for(let y=yb;y<=yb+3;y++)setV(cx+ox,y,cz+oz,P.woodDark);
-    // hip roof: shrinking layers, then a ridge
-    const rh=Math.min(hw,4);
-    for(let k=0;k<rh;k++){
-      const half=hw-k;
-      fillBox(cx-half,yb+4+k,cz-half,cx+half,yb+4+k,cz+half,k===0?P.roof1:P.roof2);
-      ringBox(cx-half,yb+4+k,cz-half,cx+half,yb+4+k,cz+half,P.roofEdge);
-    }
-    const rl=Math.max(2,hw-rh);
-    fillBox(cx-rl,yb+4+rh,cz-1,cx+rl,yb+4+rh,cz+1,P.roofEdge);
-    hw--;
   }
-  // ridge + gold ridge fish (shachi) at the top
-  const yR=yBase+28;
-  fillBox(cx-4,yR,cz-1,cx+4,yR,cz+1,P.roofEdge);
-  // shachi: vertical gold stacks beside the ridge ends (no diagonal steps)
-  setV(cx-5,yR,cz,P.gold);setV(cx-5,yR+1,cz,P.gold);setV(cx-5,yR+2,cz,P.goldBright);
-  setV(cx+5,yR,cz,P.gold);setV(cx+5,yR+1,cz,P.gold);setV(cx+5,yR+2,cz,P.goldBright);
+  // setback crown + helipad + antenna
+  fillBox(cx-5,yBase+th+1,cz-5,cx+5,yBase+th+1,cz+5,P.slate3);
+  ringBox(cx-5,yBase+th+1,cz-5,cx+5,yBase+th+1,cz+5,P.neonViolet);
+  fillBox(cx-3,yBase+th+2,cz-3,cx+3,yBase+th+2,cz+3,P.concreteL);
+  fillDisc(cx,cz,yBase+th+3,2,P.carbon);
+  ringDisc(cx,cz,yBase+th+3,2,P.neonLime); // helipad ring
+  for(let k=0;k<8;k++)setV(cx,yBase+th+4+k,cz,k>5?P.neonWhite:P.chrome);
   // inner walls following the hill
   for(let a=0;a<64;a++){
     const ang=a*TAU/64;
@@ -827,29 +857,31 @@ function genTempleHill(){
       const x=Math.round(cx+rr*Math.cos(ang)),z=Math.round(cz+rr*Math.sin(ang));
       if(x<-320||x>=320||z<-320||z>=320)continue;
       const g=groundAt(x,z);
-      for(let y=g;y<=g+3;y++)setV(x,y,z,P.wallStone);
+      for(let y=g;y<=g+3;y++)setV(x,y,z,P.concrete);
       setV(x,g+4,z,P.slate3);
+      if((a&3)===0)setV(x,g+3,z,P.neonBlue);
       markBlocked(x,z,x,z);
     }
   }
-  // two smaller turrets
+  // two guard pylons
   for(const [tx,tz] of [[-152,8],[-110,52]]){
     const g=groundAt(tx,tz);
     for(let s=0;s<2;s++){
       const yb=g+s*5;
-      fillBox(tx-3,yb,tz-3,tx+3,yb+3,tz+3,P.plaster);
+      fillBox(tx-3,yb,tz-3,tx+3,yb+3,tz+3,P.concrete);
       for(let x=tx-3;x<=tx+3;x+=2){setV(x,yb+2,tz-3,P.window);setV(x,yb+2,tz+3,P.window);}
-      fillBox(tx-4,yb+4,tz-4,tx+4,yb+4,tz+4,P.roof1);
-      ringBox(tx-4,yb+4,tz-4,tx+4,yb+4,tz+4,P.roofEdge);
+      fillBox(tx-4,yb+4,tz-4,tx+4,yb+4,tz+4,P.slate1);
+      ringBox(tx-4,yb+4,tz-4,tx+4,yb+4,tz+4,P.neonBlue);
     }
-    fillBox(tx-1,g+10,tz-1,tx,g+10,tz,P.roof2);
+    fillBox(tx-1,g+10,tz-1,tx,g+10,tz,P.slate2);
+    setV(tx,g+11,tz,P.neonWhite);
     markBlocked(tx-5,tz-5,tx+5,tz+5);
   }
   markBlocked(cx-48,cz-48,cx+48,cz+48);
 }
 
 function genHarbour(){
-  // flatten the harbour district toward the bay (ground 8, pier decks flush at 7)
+  // flatten the dock district toward the bay (ground 8, pier decks flush at 7)
   for(let z=165;z<=235;z++)for(let x=-90;x<=110;x++){
     const hi=hidx(x,z);
     if(inBay(x,z))continue;
@@ -866,9 +898,9 @@ function genHarbour(){
     if(landSDF(x,z)>-4&&G<=3)continue;
     const m=Math.min(groundAt(x-1,z),groundAt(x+1,z),groundAt(x,z-1),groundAt(x,z+1));
     const ymin=Math.max(m-1,(G-1)-29,1);
-    for(let y=G-1;y>=ymin;y--)setV(x,y,z,y===G-1?P.sand:P.dirt);
+    for(let y=G-1;y>=ymin;y--)setV(x,y,z,y===G-1?P.ash:P.soil);
   }
-  // stone quays along the bay shore
+  // concrete quays along the bay shore
   for(let x=-45;x<=105;x++){
     const t=1-((x-30)/75)*((x-30)/75);
     if(t<=0)continue;
@@ -876,26 +908,26 @@ function genHarbour(){
     for(let z=shoreZ-4;z<=shoreZ+1;z++){
       const hi=hidx(x,z);
       if(waterY[hi]>0||inBay(x,z)){
-        for(let y=4;y<=7;y++)setV(x,y,z,P.wallStone); // quay wall into the water
+        for(let y=4;y<=7;y++)setV(x,y,z,P.concrete); // quay wall into the water
         continue;
       }
       const g=heights[hi];
-      for(let y=Math.min(g,7);y<=7;y++)setV(x,y,z,P.wallStone);
-      setV(x,7,z,P.lightStone);
+      for(let y=Math.min(g,7);y<=7;y++)setV(x,y,z,P.concrete);
+      setV(x,7,z,P.concreteL);
       markBlocked(x,z,x,z);
     }
   }
-  // repaint the harbour road over the re-flattened ground
+  // repaint the dock road over the re-flattened ground
   const roadPts=[[0,161],[-6,185],[-16,205],[-24,222]];
   for(let i=0;i<roadPts.length-1;i++){
     const [ax,az]=roadPts[i],[bx,bz]=roadPts[i+1];
     const steps=Math.max(Math.abs(bx-ax),Math.abs(bz-az));
     for(let s=0;s<=steps;s++){
       const t=s/steps;const px=Math.round(lerp(ax,bx,t)),pz=Math.round(lerp(az,bz,t));
-      for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)paintStreet(px+dx,pz+dz,pz+dz,i===0?P.lightStone:P.dirt);
+      for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)paintStreet(px+dx,pz+dz,pz+dz,i===0?P.concreteL:P.asphalt);
     }
   }
-  // 6 wooden piers with moored sampans (hulls face-connected to the pier decks)
+  // 6 cargo piers with moored barges (hulls face-connected to the pier decks)
   const piers=[-25,-5,15,35,55,75];
   for(const px of piers){
     const t=1-((px-30)/75)*((px-30)/75);
@@ -904,49 +936,51 @@ function genHarbour(){
     for(let z=z0;z<=z0+20;z++){
       const hi=hidx(px,z);
       if(!inBay(px,z)&&waterY[hi]<=0){
-        for(let y=1;y<=7;y++)setV(px,y,z,P.wood); // legs + deck on the land side
+        for(let y=1;y<=7;y++)setV(px,y,z,P.steelD); // legs + deck on the land side
       }else{
-        setV(px,7,z,P.wood); // deck over water
-        if((z-z0)%5===0){setV(px,4,z,P.woodDark);setV(px,5,z,P.woodDark);setV(px,6,z,P.woodDark);}
+        setV(px,7,z,P.steelD); // deck over water
+        if((z-z0)%5===0){setV(px,4,z,P.carbon);setV(px,5,z,P.carbon);setV(px,6,z,P.carbon);}
+        if(((z-z0)/5|0)%2===0)setV(px,7,z,P.neonAmber); // pier edge marker
       }
     }
-    // two sampans moored along the pier, over the water
+    // two cargo barges moored along the pier, over the water
     for(const bz of [z0+12,z0+18]){
       for(const side of [-1,1]){
         const bx=px+side;
         for(let dz=-2;dz<=2;dz++){
-          setV(bx,6,bz+dz,P.woodDark);
-          if(Math.abs(dz)<2)setV(bx,7,bz+dz,P.wood);
+          setV(bx,6,bz+dz,P.carbon);
+          if(Math.abs(dz)<2)setV(bx,7,bz+dz,P.steelD);
         }
-        setV(bx,7,bz,P.trunk);setV(bx,8,bz,P.plaster); // mast + sail
+        setV(bx,7,bz,P.steelM);setV(bx,8,bz,P.holoGlass); // mast + container
       }
     }
     markBlocked(px-2,z0,px+2,z0+20);
   }
-  // lighthouse lantern tower
+  // beacon spire (the searchlight lives here — c09.buildLighthouseBeam)
   const lx=-42,lz=228;
   const gl=groundAt(lx,lz);
   for(let y=gl;y<=gl+14;y++){
     const rr=y<gl+10?3:2;
-    fillDisc(lx,lz,y,rr,y%4===0?P.lightStone:P.wallStone);
+    fillDisc(lx,lz,y,rr,y%4===0?P.concreteL:P.concrete);
   }
-  fillDisc(lx,lz,gl+15,3,P.darkStone);
-  setV(lx,gl+15,lz,P.lantern);setV(lx+1,gl+15,lz,P.lantern);setV(lx-1,gl+15,lz,P.lantern);setV(lx,gl+15,lz+1,P.lantern);setV(lx,gl+15,lz-1,P.lantern);
-  fillDisc(lx,lz,gl+16,2,P.darkStone);
-  setV(lx,gl+17,lz,P.goldBright);
+  fillDisc(lx,lz,gl+15,3,P.carbon);
+  setV(lx,gl+15,lz,P.neonCyan);setV(lx+1,gl+15,lz,P.neonCyan);setV(lx-1,gl+15,lz,P.neonCyan);setV(lx,gl+15,lz+1,P.neonCyan);setV(lx,gl+15,lz-1,P.neonCyan);
+  fillDisc(lx,lz,gl+16,2,P.carbon);
+  setV(lx,gl+17,lz,P.neonWhite);
   markBlocked(lx-4,lz-4,lx+4,lz+4);
-  // fish-market sheds with tarp roofs
-  const tarps=[P.norenIndigo,P.awning,P.norenOchre,P.red1];
+  // freight-market sheds with canopy roofs
+  const tarps=[P.signIndigo,P.canopy,P.signAmber,P.slate2];
   for(let s=0;s<5;s++){
     const sx=-64+s*12,sz=196+((s%2)*8);
     const g=groundAt(sx,sz);
-    for(const [ox,oz] of [[-3,-2],[3,-2],[-3,2],[3,2]])setV(sx+ox,g,sz+oz,P.wood);
+    for(const [ox,oz] of [[-3,-2],[3,-2],[-3,2],[3,2]])setV(sx+ox,g,sz+oz,P.steelD);
     for(let x=sx-3;x<=sx+3;x++)for(let z=sz-2;z<=sz+2;z++)setV(x,g+1,z,tarps[s%4]);
-    setV(sx,g,sz,P.wood);setV(sx,g+1,sz,P.gravel);
+    setV(sx,g,sz,P.steelD);setV(sx,g+1,sz,P.grit);
+    setV(sx,g+2,sz,P.neonLime); // shed marker light
   }
-  // harbour temple: a small 3-tier pagoda for the district
+  // dock shrine: a small 3-tier shrine tower for the district
   buildPagoda(60,188,groundAt(60,188),3,5,5,ROOF_STYLES.copper,1);
-  // fishing village north of the bay
+  // dock village north of the bay
   const vills=[[-30,175],[-10,172],[10,176],[30,171],[-50,180],[80,182],[95,190],[-70,190]];
   for(const [vx,vz] of vills){
     if(inBay(vx,vz))continue;
@@ -958,14 +992,14 @@ function genHarbour(){
 }
 
 function farmHouse(x,z,g){
-  const w=5,d=4;
-  fillBox(x-2,g,z-1,x+2,g+3,z+2,P.plaster);
+  // container shack: steel box, window strip, neon sign, solar roof
+  fillBox(x-2,g,z-1,x+2,g+3,z+2,P.steelD);
   for(let xx=x-2;xx<=x+2;xx++){setV(xx,g+2,z-1,P.window);}
-  setV(x,g,z-1,P.woodDark);setV(x,g+1,z-1,P.woodDark);
-  setV(x,g+2,z-2,P.norenOchre);
-  for(let k=0;k<=3;k++){
-    fillBox(x-3+k,g+4-k,z-2,x+3-k,g+4-k,z+2,k===0?P.thatch2:P.thatch1);
-  }
+  setV(x,g,z-1,P.carbon);setV(x,g+1,z-1,P.carbon);
+  setV(x,g+2,z-2,P.signAmber);
+  for(let k=-2;k<=2;k++)setV(x+k,g+4,z,P.solar);
+  for(let k=-2;k<=2;k++)setV(x+k,g+4,z+1,P.solar);
+  setV(x-2,g+4,z-1,P.neonLime);
   markBlocked(x-3,z-2,x+3,z+2);
 }
 
@@ -989,7 +1023,7 @@ function genToriiMountain(){
     px=Math.min(px,riverX(pz)-riverW(pz)/2-10);
     pts.push([Math.round(px),Math.round(pz)]);
   }
-  // dirt path + 60 torii gates standing 2 apart
+  // gravel path + 60 neon gates standing 2 apart
   let s=0;const gateEvery=2.2;let nextGate=4;let gates=0;
   for(let i=0;i<pts.length-1;i++){
     const [ax,az]=pts[i],[cxx,cz]=pts[i+1];
@@ -1002,7 +1036,7 @@ function genToriiMountain(){
         if(x<-320||x>=320||z<-320||z>=320)continue;
         const hi=hidx(x,z);
         if(waterY[hi]>0)continue;
-        setV(x,heights[hi]-1,z,P.dirt);
+        setV(x,heights[hi]-1,z,P.grit);
       }
       if(steps>0)s++;
       if(s>=nextGate&&gates<60){
@@ -1012,10 +1046,10 @@ function genToriiMountain(){
       }
     }
   }
-  // summit shrine: terrace + small 3-tier pagoda
+  // summit shrine: terrace + small 3-tier shrine tower
   const gS=groundAt(bx,bz);
-  fillDisc(bx,bz,gS-1,6,P.wallStone);
-  fillDisc(bx,bz,gS,5,P.lightStone);
+  fillDisc(bx,bz,gS-1,6,P.concrete);
+  fillDisc(bx,bz,gS,5,P.concreteL);
   buildPagoda(bx,bz,gS+1,3,4,4,ROOF_STYLES.red,1);
   stoneLantern(bx-6,bz);stoneLantern(bx+6,bz);
   markBlocked(bx-8,bz-8,bx+8,bz+8);
@@ -1025,35 +1059,97 @@ function toriiGate(x,z,along){
   const g=groundAt(x,z);
   if(g<6)return;
   // posts stand perpendicular to the path; each reaches its own ground
-  // (y0 never below g+2 so the nuki always finds a post)
+  // (y0 never below g+2 so the nuki always finds a post) — all glowing red
   for(const s of [-2,2]){
     const gx=along?x:x+s, gz=along?z+s:z;
     const y0=Math.min(groundAt(gx,gz)-1,g+2);
-    for(let y=y0;y<=g+5;y++)setV(gx,y,gz,P.torii);
-    setV(gx,g+6,gz,P.torii);
+    for(let y=y0;y<=g+5;y++)setV(gx,y,gz,P.neonRed);
+    setV(gx,g+6,gz,P.neonRed);
   }
   // kasagi (top beam) with upswept ends, nuki (lower beam)
   if(along){
-    for(let k=-4;k<=4;k++)setV(x,g+5,z+k,P.torii);
-    setV(x,g+6,z-4,P.torii);setV(x,g+6,z+4,P.torii);
-    for(let k=-2;k<=2;k++)setV(x,g+3,z+k,P.torii);
+    for(let k=-4;k<=4;k++)setV(x,g+5,z+k,P.neonRed);
+    setV(x,g+6,z-4,P.neonRed);setV(x,g+6,z+4,P.neonRed);
+    for(let k=-2;k<=2;k++)setV(x,g+3,z+k,P.neonRed);
   }else{
-    for(let k=-4;k<=4;k++)setV(x+k,g+5,z,P.torii);
-    setV(x-4,g+6,z,P.torii);setV(x+4,g+6,z,P.torii);
-    for(let k=-2;k<=2;k++)setV(x+k,g+3,z,P.torii);
+    for(let k=-4;k<=4;k++)setV(x+k,g+5,z,P.neonRed);
+    setV(x-4,g+6,z,P.neonRed);setV(x+4,g+6,z,P.neonRed);
+    for(let k=-2;k<=2;k++)setV(x+k,g+3,z,P.neonRed);
   }
-}/* ================= HOUSES ================= */
+}
+
+/* ================= MEGA-SPIRES ================= */
+// Very large terrain-scale towers rising out of the commercial grid:
+// concrete core, glowing vertical ribs, setbacks, crown beacon, antenna.
+function megaSpire(cx,cz,r,h,neonC){
+  const g=groundAt(cx,cz);
+  if(g<5||g+h+14>Y_MAX)return;
+  // plaza skirt
+  fillDisc(cx,cz,g-1,r+4,P.concreteL);
+  fillDisc(cx,cz,g,r+3,P.concrete);
+  let y=g,rad=r;
+  const phases=[[0.45,r],[0.3,r-2],[0.25,r-3]]; // setback sections
+  for(const [frac,rr] of phases){
+    const secH=Math.max(6,Math.round(h*frac));
+    for(let dy=0;dy<secH;dy++){
+      const yy=y+dy;
+      for(let dx=-rr;dx<=rr;dx++)for(let dz=-rr;dz<=rr;dz++){
+        const d2=dx*dx+dz*dz;
+        if(d2>rr*rr)continue;
+        const edge=d2>(rr-1)*(rr-1);
+        if(!edge){if(dy<secH-1)continue;} // hollow core, keep the top plate
+        let p=P.concrete;
+        const rib=((dx+dz+rr*2)%6)===0;
+        if(edge&&rib&&dy%2===0)p=neonC;                       // glowing ribs
+        else if(edge&&(dy%9)===8)p=neonC;                      // band floors
+        else if(edge&&dy===secH-1)p=P.trim;
+        setV(cx+dx,yy,cz+dz,p);
+      }
+    }
+    y+=secH;
+    // setback ledge ring
+    fillDisc(cx,cz,y,rr+1,P.slate3);
+    ringDisc(cx,cz,y,rr+1,neonC);
+    rad=rr-1;
+  }
+  // crown + antenna
+  fillDisc(cx,cz,y,Math.max(2,rad),P.slate2);
+  ringDisc(cx,cz,y,Math.max(2,rad),P.neonWhite);
+  const antH=Math.min(10,Y_MAX-2-y);
+  for(let k=0;k<antH;k++)setV(cx,y+1+k,cz,k>antH-3?P.neonWhite:P.chrome);
+  // the tower eats the block: no citizen routing through it
+  for(let dz=-r-2;dz<=r+2;dz++)for(let dx=-r-2;dx<=r+2;dx++){
+    if(dx*dx+dz*dz>(r+2)*(r+2))continue;
+    const x=cx+dx,z=cz+dz;
+    if(x<-320||x>=320||z<-320||z>=320)continue;
+    roadY[hidx(x,z)]=-1;
+  }
+  markBlocked(cx-r-5,cz-r-5,cx+r+5,cz+r+5);
+}
+function genMegaSpires(){
+  const spires=[[-76,-84,8,72,P.neonCyan],[84,-84,8,64,P.neonMagenta],
+    [-84,116,7,58,P.neonAmber],[108,132,7,56,P.neonLime],[-124,-112,7,52,P.neonViolet]];
+  for(const [cx,cz,r,h,c] of spires){
+    megaSpire(cx,cz,r,h,c);
+    // remove plots the tower now owns
+    for(let i=plots.length-1;i>=0;i--){
+      const pl=plots[i];
+      const px=pl.x0+pl.w/2,pz=pl.z0+pl.d/2;
+      if(Math.hypot(px-cx,pz-cz)<r+6)plots.splice(i,1);
+    }
+  }
+}/* ================= HOUSES: CYBER-TENEMENTS ================= */
 async function genHouses(){
   for(let i=0;i<plots.length;i++){
     const pl=plots[i];
     const h=hash01(pl.x0*3+11,pl.z0*7+5);
-    // 20% of deep plots become small courtyard gardens
+    // 20% of deep plots become pocket plazas
     if(h<0.2&&pl.d>=11){
       const gx=pl.x0+Math.floor(pl.w/2),gz=pl.z0+Math.floor(pl.d/2);
       const g=groundAt(gx,gz);
-      if(hash01(gx,gz)<0.6)cherryTree(gx,gz);else pineTree(gx,gz);
+      if(hash01(gx,gz)<0.6)neonTree(gx,gz);else ashPine(gx,gz);
       stoneLantern(pl.x0+1,pl.z0+1);
-      for(let k=0;k<3;k++)setV(gx+((k*5)%3)-1,g,gz+((k*7)%3)-1,P.rock);
+      for(let k=0;k<3;k++)setV(gx+((k*5)%3)-1,g,gz+((k*7)%3)-1,P.rockD);
       markBlocked(pl.x0,pl.z0,pl.x0+pl.w-1,pl.z0+pl.d-1);
       continue;
     }
@@ -1061,7 +1157,7 @@ async function genHouses(){
     if(i%64===63)await tick();
   }
 }
-// one rectangular mass: walls, facade grammar, roof, plinth.
+// one rectangular mass: walls, facade grammar, roof, plinth, rooftop clutter.
 // m.base lifts a mass (stacked top storey); m.pairs are its window band rows.
 function hMass(m){
   const {x0,z0,x1,z1,g,stories}=m;
@@ -1080,26 +1176,83 @@ function hMass(m){
       if(hor>0&&hor<span-1){
         const mm=hor&3;
         if(m.facade==='grid'){
-          if(mm===0||mm===3){for(const pr of m.pairs)if(y>=pr[0]-1&&y<=pr[1]+1)p=P.woodDark;}
+          if(mm===0||mm===3){for(const pr of m.pairs)if(y>=pr[0]-1&&y<=pr[1]+1)p=P.carbon;}
           else if(mm===1||mm===2){for(const pr of m.pairs)if(y===pr[0]||y===pr[1])p=P.window;}
-        }else if(m.facade==='plank'){
-          if(mm===1&&y>=m.pairs[0][0]&&y<=m.pairs[0][1])p=P.window;
-        }else if(m.facade==='lattice'){
+        }else if(m.facade==='bands'){
+          const row=(y-b)&3;
+          if(row===1){for(const pr of m.pairs)if(y>=pr[0]&&y<=pr[1])p=P.window;}
+          else if(row===2&&(((x*3+z*5)&7)<2))p=m.neon; // broken neon strip runs
+          else if(row===3)p=P.carbon;
+        }else if(m.facade==='panel'){
+          const hsh=hash3(x*3+y,z*7,1);
+          if(hsh<0.12)p=P.glassD;
+          else if(hsh<0.2)p=P.steelD;
+          else if(hsh<0.26)p=P.concreteL;
+          for(const pr of m.pairs)if((y===pr[0]||y===pr[1])&&(((x*5+z*3)&7)<3))p=P.window;
+        }else{ // neon: dense signage walls
+          if(mm===1){for(const pr of m.pairs)if(y>=pr[0]&&y<=pr[1])p=P.window;}
+          if(mm===0&&(((y*7+x*3+z)&15)<4))p=m.neon; // vertical tube dashes
           const sf=z===m.streetZ;
           if(sf&&((x&1)===0)&&(y===b+1||y===b+2||(stories===2&&y===b+5)))p=P.window;
-          else if(mm===1&&y>=m.pairs[0][0]&&y<=m.pairs[0][1])p=P.window;
-        }else{ // earth: farmhouse beams + small windows
-          if(mm===2&&y>=m.pairs[0][0]&&y<=m.pairs[0][1])p=P.window;
-          if(mm===0&&(y===b+3||y===yTop))p=P.woodDark;
         }
       }
-      if(m.trim&&z===m.streetZ&&(x===x0||x===x1))p=P.woodDark;
+      if(m.trim&&z===m.streetZ&&(x===x0||x===x1))p=P.carbon;
       setV(x,y,z,p);
     }
   }
+  // corner posts
   for(const [px,pz] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])
-    for(let y=Math.max(b,Math.min(g,groundAt(px,pz)));y<=yTop;y++)setV(px,y,pz,P.woodDark);
-  // roof
+    for(let y=Math.max(b,Math.min(g,groundAt(px,pz)));y<=yTop;y++)setV(px,y,pz,P.carbon);
+  // AC units hanging under the window pairs on the long faces
+  if(m.facade==='grid'||m.facade==='bands'){
+    for(const pr of m.pairs){
+      for(let x=x0+1;x<x1;x+=4){
+        if(x===Math.floor((x0+x1)/2))continue;
+        if(yTop>=pr[0]) {setV(x,pr[0]-1,z0-1,P.steelD);setV(x,pr[0]-1,z1+1,P.steelD);}
+      }
+    }
+  }
+  // fire escape: embedded ladder column + platforms on one side face
+  if(stories>=2&&(x1-x0)>=4&&(z1-z0)>=4&&m.escape){
+    const zc2=Math.floor((z0+z1)/2);
+    for(let y=b;y<=yTop+1;y++)setV(x0,y,zc2,P.steelD);
+    for(let k=0;k<stories;k++){
+      const fy=b+1+4*k;
+      if(fy>yTop)break;
+      setV(x0-1,fy,zc2-1,P.steelD);setV(x0-1,fy,zc2,P.steelD);
+      setV(x0-1,fy+1,zc2-1,P.steelD);
+    }
+  }
+  // --- roof
+  if(m.form==='flat'){
+    // deck plate on the wall ring, parapet, neon street-edge trim
+    fillBox(x0,yTop+1,z0,x1,yTop+1,z1,m.roofA);
+    for(let x=x0;x<=x1;x++){setV(x,yTop+2,z0,m.edgeC);setV(x,yTop+2,z1,m.edgeC);}
+    for(let z=z0;z<=z1;z++){setV(x0,yTop+2,z,m.edgeC);setV(x1,yTop+2,z,m.edgeC);}
+    // neon parapet trim on the street-facing edge only (never floats)
+    if(m.streetZ===z0||m.streetZ===z1)
+      for(let x=x0;x<=x1;x+=2)setV(x,yTop+2,m.streetZ,m.neon);
+    // rooftop clutter: vents, tanks, solar arrays, antennas
+    const cw=x1-x0+1,cd=z1-z0+1;
+    const nClut=Math.min(6,1+(cw*cd>>3));
+    for(let i=0;i<nClut;i++){
+      const hsh=hash3(x0+i*7,z0+i*13,3);
+      const cx2=x0+1+Math.floor(hsh*Math.max(1,cw-2)),cz2=z0+1+Math.floor(hash3(z0+i*5,x0+i*11,4)*Math.max(1,cd-2));
+      const kind=Math.floor(hash3(cx2,cz2,i)*4);
+      if(kind===0){setV(cx2,yTop+2,cz2,P.vent);setV(cx2,yTop+3,cz2,P.vent);}
+      else if(kind===1){setV(cx2,yTop+2,cz2,P.tank);setV(cx2+1,yTop+2,cz2,P.tank);setV(cx2,yTop+3,cz2,P.tank);setV(cx2+1,yTop+3,cz2,P.tank);}
+      else if(kind===2){setV(cx2,yTop+2,cz2,P.solar);if(cx2+1<=x1)setV(cx2+1,yTop+2,cz2,P.solar);}
+      else{const ah=2+Math.floor(hash3(cx2,cz2,9)*6);for(let k2=0;k2<ah;k2++)setV(cx2,yTop+2+k2,cz2,k2===ah-1?m.neon:P.steelD);}
+    }
+    // rooftop holo-billboard facing the street
+    if(cw>=5&&cd>=4&&hash3(x0,z0,7)<0.5){
+      const bz=m.streetZ===z0?z0:z1;
+      const bw=Math.min(3,cw-2);
+      for(let k2=0;k2<bw;k2++){setV(x0+1+k2,yTop+2,bz,m.neon);setV(x0+1+k2,yTop+3,bz,m.neon);}
+    }
+    return {ridgeY:yTop+3,ridgeX:Math.floor((x0+x1)/2),zc:Math.floor((z0+z1)/2)};
+  }
+  // pitched corrugated roofs (slums, some shop rows)
   const hw=Math.floor((x1-x0+1)/2)+m.over;
   const ridgeX=Math.floor((x0+x1)/2);
   const zc=Math.floor((z0+z1)/2);
@@ -1113,19 +1266,6 @@ function hMass(m){
       fillBox(xa,y,za,xb,y,zf,k>=hw?m.roofB:(k===0?m.edgeC:m.roofA));
     }
     setV(ridgeX,ridgeY+1,zc,m.finial);
-  }else if(m.form==='iroya'){
-    for(let k=0;k<=hw;k++){
-      const y=yTop+1+Math.round(k*m.pitch);
-      const xa=ridgeX-hw+k,xb=ridgeX+hw-k;
-      if(k*2<hw){
-        const za=Math.min(zA+k,zc),zf=Math.max(zB-k,zc);
-        fillBox(xa,y,za,xb,y,zf,k===0?m.edgeC:m.roofA);
-      }else{
-        fillBox(xa,y,zA,xb,y,zB,k===hw?m.roofB:(k*2===hw?m.edgeC:m.roofA));
-      }
-    }
-    setV(ridgeX,ridgeY+1,zA,m.finial);
-    setV(ridgeX,ridgeY+1,zB,m.finial);
   }else{
     for(let k=0;k<=hw;k++){
       const y=yTop+1+Math.round(k*m.pitch);
@@ -1136,7 +1276,7 @@ function hMass(m){
       const y=yTop+1+Math.round(k*m.pitch);
       fillBox(ridgeX-hw+k,y,zA,ridgeX+hw-k,y,zB,k<hw-1?m.roofA:m.roofB);
     }
-    fillBox(ridgeX,ridgeY,zA,ridgeX,ridgeY+(m.thatch?1:0),zB,m.thatch?m.roofB:m.edgeC);
+    fillBox(ridgeX,ridgeY,zA,ridgeX,ridgeY,zB,m.edgeC);
     for(let k=0;k<hw;k++){
       const y=yTop+1+Math.round(k*m.pitch);
       const half=hw-k;
@@ -1147,17 +1287,17 @@ function hMass(m){
     setV(ridgeX,ridgeY+1,zA,m.finial);
     setV(ridgeX,ridgeY+1,zB,m.finial);
   }
-  // plinth + timber framing
+  // plinth + framing
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
     const edge=x===x0||x===x1||z===z0||z===z1;
     if(!edge)continue;
     const yb=Math.max(b,Math.min(g,groundAt(x,z)));
     for(let y=yb;y<=yTop;y++){
       const v=getV(x,y,z);
-      if(v!==wallC&&v!==P.woodDark)continue; // never touch windows / noren
-      if(b<=g&&(y===yb||(m.plinth&&y===yb+1)))setV(x,y,z,P.wallStone);
-      else if(y===b+3||y===yTop)setV(x,y,z,P.woodDark);
-      else if(((x*7+z*3)%m.postStep)===0)setV(x,y,z,P.woodDark);
+      if(v!==wallC&&v!==P.carbon)continue; // never touch windows / neon / signs
+      if(b<=g&&y===yb)setV(x,y,z,P.concrete);           // plinth course
+      else if(y===b+3||y===yTop)setV(x,y,z,P.carbon);  // ring beams
+      else if(((x*7+z*3)%m.postStep)===0)setV(x,y,z,P.carbon);
     }
   }
   return {ridgeY,ridgeX,zc};
@@ -1166,113 +1306,127 @@ function house(pl){
   const {x0,z0,w,d}=pl;
   const g=groundAt(x0+Math.floor(w/2),z0+Math.floor(d/2));
   if(g<5||g>Y_MAX-14)return;
-  // --- per-plot parameter hashes: style, form, roof, facade
-  const s=hash01(x0*13+7,z0*11+3);
+  // --- per-plot parameter hashes: class, massing, facade, palette
+  const s1=hash01(x0*13+7,z0*11+3);
   const s2=hash01(x0*29+3,z0*31+11);
   const s3=hash01(x0*41+9,z0*43+5);
   const s4=hash01(x0*53+13,z0*59+7);
-  let style=s<0.12?'kura':s<0.32?'shop':s<0.5?'minka':s<0.74?'machiya':s<0.9?'inn':'mansion';
-  if(pl.district===districtOf.merchant&&style!=='minka'&&s3<0.55)style='mansion';
-  if(pl.district===districtOf.craft&&style==='minka')style='shop';
-  if(pl.district===districtOf.harbour&&style==='inn')style='shop';
-  const thatch=style==='minka';
+  const s5=hash01(x0*67+17,z0*71+13);
+  const D=pl.district;
+  let cls;
+  if(D===districtOf.palace)cls=s1<0.7?'arcology':'tenement';
+  else if(D===districtOf.merchant)cls=s1<0.45?'arcology':s1<0.8?'tenement':'shoprow';
+  else if(D===districtOf.craft)cls=s1<0.35?'tenement':s1<0.7?'shoprow':'slum';
+  else if(D===districtOf.temple)cls=s1<0.45?'shoprow':'tenement';
+  else if(D===districtOf.castle)cls=s1<0.5?'tenement':'arcology';
+  else if(D===districtOf.plaza)cls='shoprow';
+  else if(D===districtOf.harbour)cls=s1<0.45?'shoprow':'slum';
+  else cls='tenement';
+  let stories=cls==='slum'?1:cls==='shoprow'?(s2<0.5?1:2):cls==='tenement'?2+Math.floor(s3*3):4+Math.floor(s4*4);
+  // keep the roofline under the sky limit
+  const maxSt=Math.max(1,Math.floor((Y_MAX-8-g)/4));
+  if(stories>maxSt)stories=maxSt;
   let form=s2<0.3?'rect':s2<0.55?'L':s2<0.75?'step':s2<0.88?'tower':'rect';
-  if(thatch||style==='shop')form='rect';
-  if((form==='L'||form==='step')&&(w<9||d<9))form='rect';
-  if(form==='tower'&&g>Y_MAX-22)form='rect';
-  const over=(style==='mansion'||style==='inn')?2:1;
-  const pitch=thatch?0.9:(s3<0.3?0.55:s3<0.65?0.7:0.9);
-  const rs=thatch?{a:P.thatch1,b:P.thatch2,e:P.thatch2}
-    :(style==='kura'||style==='mansion'||s4<0.22)?{a:P.slate2,b:P.slate1,e:P.slate3}
-    :(style==='inn'&&s4<0.45)?{a:P.copper,b:P.copperEdge,e:P.copperEdge}
-    :{a:P.roof1,b:P.roof2,e:P.roofEdge};
-  const wallC=thatch?P.dirt:(style==='mansion'||style==='kura')?P.plaster:(s4<0.28?P.woodDark:P.plaster);
-  const facade=thatch?'earth':style==='machiya'?'lattice':style==='shop'?'plank':(s3<0.5?'grid':'plank');
-  const mainForm=thatch?'gable':(style==='kura'||style==='mansion'||style==='inn')?'hip':(s3<0.3?'gable':s3<0.65?'iroya':'hip');
+  if(cls==='slum'||cls==='shoprow')form='rect';
+  if((form==='L'||form==='step')&&(w<6||d<8))form='rect';
+  if(form==='tower'&&(w<5||d<8||g>Y_MAX-26))form='rect';
+  const facade=cls==='slum'?'panel':cls==='shoprow'?'neon':cls==='tenement'?(s4<0.4?'grid':'bands'):(s4<0.5?'grid':'bands');
+  const wallC=cls==='slum'?P.steelD:cls==='shoprow'?(s5<0.5?P.panel:P.concrete):cls==='tenement'?(s5<0.35?P.carbon:P.concrete):(s5<0.6?P.panel:P.concreteL);
+  const neon=NEONS[Math.floor(s3*NEONS.length)];
+  const flatRoof=cls==='slum'?false:cls==='shoprow'?s4<0.7:true;
+  const roofA=cls==='slum'?P.slate1:P.concreteD;
+  const roofB=cls==='slum'?P.slate2:P.slate1;
+  const edgeC=cls==='slum'?P.slate3:P.slate2;
+  const pitch=s4<0.5?0.6:0.8;
+  const finial=cls==='arcology'?P.neonWhite:P.chrome;
   const faceNorth=hash01(x0+1,z0+1)<0.5;
   const streetZ=faceNorth?z0:z0+d-1;
   const x1=x0+w-1,z1=z0+d-1;
-  const finial=(style==='mansion'||style==='inn')?P.gold:P.darkStone;
   const masses=[];
   const mk=(a,b2,c,dd,st,fo,bs,fover)=>{
     masses.push({x0:a,z0:b2,x1:c,z1:dd,g,stories:st,base:bs||g,form:fo,
-      wallC,roofA:rs.a,roofB:rs.b,edgeC:rs.e,pitch,over:fover||over,
-      facade,thatch,trim:style==='machiya'||style==='mansion',streetZ,
+      wallC,roofA,roofB,edgeC,pitch,over:fover||1,
+      facade,neon,trim:cls==='tenement'||cls==='arcology',streetZ,
+      escape:cls!=='slum'&&hash3(a,b2,11)<0.4,
       pairs:st===2?[[(bs||g)+2,(bs||g)+3],[(bs||g)+5,(bs||g)+6]]:[[(bs||g)+1,(bs||g)+2]],
-      finial,plinth:style==='kura'||style==='mansion',postStep:style==='mansion'?4:5});
+      finial,postStep:cls==='arcology'?4:5});
   };
-  const st0=(style==='shop'||style==='minka')?1:2;
   if(form==='L'){
     const hd=Math.max(4,Math.floor(d*0.6)),ww=Math.max(3,Math.floor(w*0.55));
-    mk(x0,z0,x1,z0+hd-1,st0,mainForm);
-    mk(x1-ww+1,z0+hd,x1,z1,1,s3<0.5?'gable':'hip',undefined,1);
+    mk(x0,z0,x1,z0+hd-1,stories,flatRoof?'flat':(s3<0.5?'gable':'hip'));
+    mk(x1-ww+1,z0+hd,x1,z1,1,'flat');
   }else if(form==='step'){
     const mw=Math.max(4,Math.floor(w*0.65));
-    mk(x0,z0,x0+mw-1,z1,st0,mainForm);
-    mk(x0+mw,z0,x1,z1,1,'gable',undefined,1);
+    mk(x0,z0,x0+mw-1,z1,stories,flatRoof?'flat':'gable');
+    mk(x0+mw,z0,x1,z1,1,'flat');
   }else if(form==='tower'){
-    mk(x0,z0,x1,z1,2,mainForm);
-    mk(x0+1,z0+1,x1-1,z1-1,1,'hip',g+8,1);
+    mk(x0,z0,x1,z1,stories,flatRoof?'flat':'hip');
+    mk(x0+1,z0+1,x1-1,z1-1,1,'flat',g+stories*4);
   }else{
-    mk(x0,z0,x1,z1,st0,mainForm);
+    mk(x0,z0,x1,z1,stories,flatRoof?'flat':(s3<0.5?'gable':'hip'));
   }
   const infos=masses.map(hMass);
   // --- entrance on the mass that meets the street
   const dm=masses.find(m=>streetZ>=m.z0&&streetZ<=m.z1)||masses[0];
+  const dmTop=(dm.base===undefined?g:dm.base)+dm.stories*4-1;
   const dx=Math.floor((dm.x0+dm.x1)/2);
   const dz=streetZ;
-  for(let y=Math.min(g,groundAt(dx,dz));y<=g+2;y++)setV(dx,y,dz,P.woodDark);
-  const noren=[P.norenIndigo,P.norenRed,P.norenOchre][Math.floor(hash01(dx,dz)*3)];
+  for(let y=Math.min(g,groundAt(dx,dz));y<=g+2;y++)setV(dx,y,dz,P.carbon);
   const oz=faceNorth?dz-1:dz+1;
-  setV(dx,g+3,oz,noren);
-  setV(dx+1,g+3,oz,P.lantern);
-  if(style==='inn')setV(dx-1,g+3,oz,P.lanternRed);
-  if(s3>0.7){ // store jars by the door
-    setV(dx+2,Math.min(g,groundAt(dx+2,oz)),oz,P.woodDark);
-    setV(dx-2,Math.min(g,groundAt(dx-2,oz)),oz,P.woodDark);
+  // canopy over the door + glowing marquee
+  setV(dx,g+3,oz,P.canopy);
+  const marqH=Math.min(g+4,dmTop);
+  for(let k2=-1;k2<=1;k2++)setV(dx+k2,marqH,oz,k2===0?P.neonWhite:neon);
+  // vertical sign blade on the street face
+  const sx2=dx+((s4<0.5)?-2:2);
+  if(sx2>=dm.x0&&sx2<=dm.x1){
+    const top=Math.min(g+4,dmTop);
+    for(let y=g+1;y<=top;y++)setV(sx2,y,oz,((y&1)===0)?neon:P.carbon);
   }
-  setV(dx,g,oz,P.lightStone);
+  // vending machine + doorstep
+  setV(dx+1,Math.min(g,groundAt(dx+1,oz)),oz,P.neonAmber);
+  setV(dx,g,oz,P.pad);
+  if(cls==='shoprow'){ // extra signage for shop rows
+    for(let x=dm.x0+1;x<=dm.x1-1;x++)if(Math.abs(x-dx)>1)setV(x,g+3,oz,((x&1)===0)?P.signIndigo:P.signViolet);
+  }
   if(dm.stories===2){ // skirt eave + veranda around the street mass
-    for(let x=dm.x0-1;x<=dm.x1+1;x++){setV(x,g+4,dm.z0-1,rs.e);setV(x,g+4,dm.z1+1,rs.e);}
-    for(let z=dm.z0-1;z<=dm.z1+1;z++){setV(dm.x0-1,g+4,z,rs.e);setV(dm.x1+1,g+4,z,rs.e);}
+    for(let x=dm.x0-1;x<=dm.x1+1;x++){setV(x,g+4,dm.z0-1,edgeC);setV(x,g+4,dm.z1+1,edgeC);}
+    for(let z=dm.z0-1;z<=dm.z1+1;z++){setV(dm.x0-1,g+4,z,edgeC);setV(dm.x1+1,g+4,z,edgeC);}
     for(let x=dm.x0-1;x<=dm.x1+1;x++)for(const bz of [dm.z0-1,dm.z1+1]){
-      setV(x,g+5,bz,P.woodDark);
-      if(((x-x0)&1)===0)setV(x,g+4,bz,P.woodDark);
+      setV(x,g+5,bz,P.carbon);
+      if(((x-x0)&1)===0)setV(x,g+4,bz,P.carbon);
     }
     for(let z=dm.z0-1;z<=dm.z1+1;z++)for(const bx of [dm.x0-1,dm.x1+1]){
-      setV(bx,g+5,z,P.woodDark);
-      if(((z-z0)&1)===0)setV(bx,g+4,z,P.woodDark);
+      setV(bx,g+5,z,P.carbon);
+      if(((z-z0)&1)===0)setV(bx,g+4,z,P.carbon);
     }
     if(s2>0.86){ // projecting bay window on the upper street face
       for(const yy of [g+5,g+6]){
-        setV(dx-1,yy,oz,P.woodDark);setV(dx+1,yy,oz,P.woodDark);
+        setV(dx-1,yy,oz,P.carbon);setV(dx+1,yy,oz,P.carbon);
         setV(dx,yy,oz,P.window);
       }
     }
   }
-  if(style==='shop'){ // awning + sign board
-    for(let x=dm.x0+1;x<=dm.x1-1;x++)if(x!==dx)setV(x,g+3,oz,P.awning);
-    setV(dx-2,g+2,oz,P.wood);
-  }
-  // low fence along the street edge on courtyard plots
-  if(form==='L'||form==='step'||s4>0.75){
+  // barrier fence along the street edge on courtyard plots
+  if(form==='L'||form==='step'||s5>0.75){
     const fz=faceNorth?z0-1:z1+1;
     for(let x=x0;x<=x1;x+=2){
       if(Math.abs(x-dx)<2)continue;
       const yb=Math.min(g,groundAt(x,fz));
-      for(let y=yb;y<=g+1;y++)setV(x,y,fz,P.wood);
+      for(let y=yb;y<=g+1;y++)setV(x,y,fz,P.steelD);
+      setV(x,g+1,fz,((x&3)===0)?neon:P.steelD);
     }
   }
-  // mansion front yard on a free corner
-  if(style==='mansion'&&d>=9){
+  // arcology forecourt on a free corner
+  if(cls==='arcology'&&d>=9){
     const inside=(x,z)=>masses.some(m=>x>=m.x0&&x<=m.x1&&z>=m.z0&&z<=m.z1);
     const corners=[[x0+1,z1-1],[x1-1,z0+1],[x0+1,z0+1],[x1-1,z1-1]];
-    const cy=corners.find(([cx,cz])=>!inside(cx,cz));
+    const cy=corners.find(([cx2,cz2])=>!inside(cx2,cz2));
     if(cy){
       stoneLantern(cy[0],cy[1]);
-      for(let k=0;k<3;k++){
-        const bx=cy[0]+1+k,bz=cy[1]+((k*3)%2);
-        if(!inside(bx,bz))setV(bx,Math.min(g,groundAt(bx,bz)),bz,P.bush);
+      for(let k2=0;k2<3;k2++){
+        const bx=cy[0]+1+k2,bz=cy[1]+((k2*3)%2);
+        if(!inside(bx,bz))setV(bx,Math.min(g,groundAt(bx,bz)),bz,hash3(bx,bz,5)<0.5?P.shrub:P.floraWhite);
       }
     }
   }
@@ -1281,8 +1435,8 @@ function house(pl){
   markBlocked(x0-3,z0-3,x1+3,z1+3);
 }
 
-/* ================= BRIDGES ================= */
-// arch: deck y = round(lerp(gL,gR,t) - 1 + archH*sin(pi*t)); railings on both sides
+/* ================= SKYWAY BRIDGES ================= */
+// arch: deck y = round(lerp(gL,gR,t) - 1 + archH*sin(pi*t)); neon rails on both sides
 function archBridge(x0,z0,x1,z1,archH,width,deckC,railC){
   const alongX=Math.abs(x1-x0)>=Math.abs(z1-z0);
   const span=alongX?Math.abs(x1-x0):Math.abs(z1-z0);
@@ -1320,11 +1474,11 @@ function archBridge(x0,z0,x1,z1,archH,width,deckC,railC){
   }
 }
 async function genBridges(){
-  // north-south streets over the two canals (red lacquer; Suzaku gets stone)
+  // north-south streets over the two canals (steel decks, neon rails; Suzaku gets concrete)
   for(const zc of [-40,70]){
     for(const xc of NS_X){
       const stone=xc===0;
-      archBridge(xc,zc-5,xc,zc+5,stone?4:3,5,stone?P.lightStone:P.wood,stone?P.darkStone:P.torii);
+      archBridge(xc,zc-5,xc,zc+5,stone?4:3,5,stone?P.concreteL:P.steelD,stone?P.carbon:P.neonCyan);
     }
   }
   // avenues over the river (only where both banks are solid ground)
@@ -1340,16 +1494,16 @@ async function genBridges(){
   for(const zc of AVENUE_Z){
     const xw=findBank(zc,-1),xe=findBank(zc,1);
     if(xw===null||xe===null)continue;
-    archBridge(xw,zc,xe,zc,4,7,P.lightStone,P.darkStone);
+    archBridge(xw,zc,xe,zc,4,7,P.concreteL,P.neonMagenta);
   }
   // Suzaku over the palace moat
-  archBridge(0,-98,0,-90,3,9,P.lightStone,P.darkStone);
+  archBridge(0,-98,0,-90,3,9,P.concreteL,P.neonCyan);
   await tick();
 }
 
-/* ================= STREET LANTERNS & MARKET ================= */
+/* ================= STREET NEON & NIGHT MARKET ================= */
 async function genLanterns(){
-  // stone lanterns every 12 voxels on both sides of Suzaku and the avenues
+  // light pylons every 12 voxels on both sides of Suzaku and the avenues
   for(const zc of AVENUE_Z){
     for(let x=-168;x<=168;x+=12){
       let nearCross=false;
@@ -1360,7 +1514,7 @@ async function genLanterns(){
   }
   for(let z=64;z<=156;z+=12){stoneLantern(-4,z);stoneLantern(4,z);}
   for(let z=-92;z<=-24;z+=12){stoneLantern(-4,z);stoneLantern(4,z);}
-  // market street (avenue z=0): paper lanterns strung between houses on a dark line
+  // night market: neon tubes strung between buildings on a dark line
   for(const lz of [-4,4]){
     let prevY=null;
     for(let x=-170;x<=170;x++){
@@ -1368,18 +1522,18 @@ async function genLanterns(){
       if(g>CITY_Y+2){prevY=null;continue;}
       const y=g+2;
       // step filler keeps the string face-connected across ground changes
-      if(prevY!==null&&y!==prevY)setV(x,prevY,lz,P.woodDark);
-      setV(x,y,lz,P.woodDark); // the string line, 2 above the street
+      if(prevY!==null&&y!==prevY)setV(x,prevY,lz,P.carbon);
+      setV(x,y,lz,P.carbon); // the string line, 2 above the street
       prevY=y;
       if(((x%8)+8)%8===0){
-        const c=(((x/8)|0)%2===0)?P.lantern:P.lanternRed;
+        const c=(((x/8)|0)%2===0)?P.neonRose:P.neonCyan;
         setV(x,g+1,lz,c);
       }
-      if(((x%16)+16)%16===4){setV(x,g,lz,P.woodDark);setV(x,g+1,lz,P.woodDark);} // posts keep it connected
+      if(((x%16)+16)%16===4){setV(x,g,lz,P.carbon);setV(x,g+1,lz,P.carbon);} // posts keep it connected
     }
   }
-  // market stalls with cloth awnings in alternating colours
-  const awnings=[P.norenIndigo,P.awning,P.norenOchre,P.red1];
+  // market stalls with lit canopies
+  const awnings=[P.signIndigo,P.canopy,P.signAmber,P.slate2];
   for(let i=0;i<stallSpots.length;i++){
     const st=stallSpots[i];
     const g=groundAt(st.x0,st.z0);
@@ -1387,17 +1541,17 @@ async function genLanterns(){
     const c=awnings[i%4];
     for(let x=st.x0;x<=st.x0+st.w-1;x++){
       for(let z=st.z0;z<=st.z0+1;z++){
-        setV(x,g,z,P.wood);
+        setV(x,g,z,P.steelD);
         setV(x,g+1,z,c);
       }
     }
-    setV(st.x0,g+2,st.z0,P.woodDark);setV(st.x0+st.w-1,g+2,st.z0+1,P.woodDark);
+    setV(st.x0,g+2,st.z0,P.neonLime);setV(st.x0+st.w-1,g+2,st.z0+1,P.neonLime);
   }
   await tick();
 }
 
-/* ================= TREES, GARDENS ================= */
-function cherryTree(x,z){
+/* ================= URBAN FLORA & DEBRIS ================= */
+function neonTree(x,z){
   if(x<-318||x>=318||z<-318||z>=318)return;
   const hi=hidx(x,z);
   if(waterY[hi]>0)return;
@@ -1405,11 +1559,12 @@ function cherryTree(x,z){
   if(g<6||g>=88)return;
   if(topSolid[hi]>g)return;
   if(!forcePlant&&blockedArea(x,z,4))return;
-  const h=randInt(4,8);
-  for(let i=0;i<h;i++)setV(x,g+i,z,P.trunk);
+  const h=randInt(4,7);
+  for(let i=0;i<h;i++)setV(x,g+i,z,P.carbon);
   const rx=randRange(3,4.5),rz=randRange(3,4.5),ry=randRange(2.5,3.2);
   const cy=g+h;
   const ri=Math.ceil(Math.max(rx,rz,ry));
+  const bloom=NEONS[Math.floor(hash01(x,z)*NEONS.length)];
   for(let dy=-Math.ceil(ry);dy<=Math.ceil(ry);dy++)
     for(let dz=-ri;dz<=ri;dz++)
       for(let dx=-ri;dx<=ri;dx++){
@@ -1417,13 +1572,11 @@ function cherryTree(x,z){
         if(v>1)continue;
         // canopy stays solid: nibbled edges can sever pieces from the trunk
         const fh=hash3(x+dx,cy+dy+7,z+dz);
-        const c=fh<0.4?P.cherry2:(fh<0.7?P.cherry3:(fh<0.9?P.cherry1:P.cherry4));
+        const c=fh<0.45?bloom:(fh<0.75?P.postDark:P.carbon);
         setV(x+dx,cy+dy,z+dz,c);
       }
-  // petal carpet
-  if(getV(x,g-1,z)===P.grass||getV(x,g-1,z)===P.grassD)setV(x,g-1,z,P.cherry3);
 }
-function pineTree(x,z){
+function ashPine(x,z){
   if(x<-318||x>=318||z<-318||z>=318)return;
   const hi=hidx(x,z);
   if(waterY[hi]>0)return;
@@ -1432,7 +1585,7 @@ function pineTree(x,z){
   if(topSolid[hi]>g)return;
   if(!forcePlant&&blockedArea(x,z,3))return;
   const h=randInt(5,9);
-  for(let i=0;i<h;i++)setV(x,g+i,z,P.trunk);
+  for(let i=0;i<h;i++)setV(x,g+i,z,P.carbon);
   // diamond rings, radii non-increasing: the inner diamond is never nibbled,
   // so every layer stays connected to the trunk through the centre column
   for(let i=0;i<h-1;i++){
@@ -1441,24 +1594,26 @@ function pineTree(x,z){
       const md=Math.abs(dx)+Math.abs(dz);
       if(md>r)continue;
       if(md===r&&hash3(x+dx,g+h+i,z+dz)<=0.15)continue; // nibble the outer ring only
-      setV(x+dx,g+h-2+i,z+dz,P.pine);
+      const c=hash3(x+dx,g+h+i+3,z+dz)<0.08?P.neonLime:P.mossD;
+      setV(x+dx,g+h-2+i,z+dz,c);
     }
   }
 }
-function mapleTree(x,z){
+function neonMaple(x,z){
   const hi=hidx(x,z);
   if(waterY[hi]>0)return;
   const g=groundAt(x,z);
   if(g<6||topSolid[hi]>g)return;
   const h=randInt(4,6);
-  for(let i=0;i<h;i++)setV(x,g+i,z,P.trunk);
+  for(let i=0;i<h;i++)setV(x,g+i,z,P.carbon);
   const cy=g+h;
   for(let dy=-2;dy<=2;dy++)for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){
     if(dx*dx+dz*dz+dy*dy*1.6>9)continue;
-    setV(x+dx,cy+dy,z+dz,hash3(x+dx,cy,z+dz)<0.5?P.maple1:P.maple2);
+    const fh=hash3(x+dx,cy,z+dz);
+    setV(x+dx,cy+dy,z+dz,fh<0.35?P.neonAmber:(fh<0.55?P.holoPink:P.postDark));
   }
 }
-function bambooGrove(x0,z0,x1,z1){
+function glowCane(x0,z0,x1,z1){
   for(let z=z0;z<=z1;z+=2)for(let x=x0;x<=x1;x+=2){
     if(hash01(x*3,z*5)<0.55)continue;
     const hi=hidx(x,z);
@@ -1466,18 +1621,18 @@ function bambooGrove(x0,z0,x1,z1){
     const g=groundAt(x,z);
     if(g<6||topSolid[hi]>g)continue;
     const h=randInt(5,8);
-    for(let i=0;i<h;i++)setV(x,g+i,z,P.bamboo);
-    setV(x+1,g+h-1,z,P.bamboo);setV(x,g+h,z,P.bamboo);setV(x-1,g+h-2,z,P.bamboo);
+    for(let i=0;i<h;i++)setV(x,g+i,z,P.neonCyan);
+    setV(x+1,g+h-1,z,P.neonCyan);setV(x,g+h,z,P.neonCyan);setV(x-1,g+h-2,z,P.neonCyan);
   }
 }
 async function genTrees(){
-  // cherry along both canals and the river inside the city
+  // neon trees along both canals and the river inside the city
   for(const zc of [-40,70]){
-    for(let x=-172;x<=172;x+=randInt(7,10)){cherryTree(x,zc-6);cherryTree(x,zc+6);}
+    for(let x=-172;x<=172;x+=randInt(7,10)){neonTree(x,zc-6);neonTree(x,zc+6);}
   }
   for(let z=-146;z<=156;z+=8){
     const xc=riverX(z),hw=riverW(z)/2;
-    cherryTree(Math.round(xc-hw-4),z);cherryTree(Math.round(xc+hw+4),z);
+    neonTree(Math.round(xc-hw-4),z);neonTree(Math.round(xc+hw+4),z);
   }
   // general scatter with clearance rules
   let n=0;
@@ -1495,17 +1650,17 @@ async function genTrees(){
     const gg=heights[hj];
     if(topSolid[hj]>gg)continue;
     const r=hash01(x*13+1,z*7+3);
-    if(g>=40&&z<-140){ if(r<0.3)pineTree(jx,jz); else if(r<0.34)rockCluster(jx,jz); }
-    else if(Math.hypot(jx-125,jz-10)<40){ forcePlant=true; if(r<0.22)cherryTree(jx,jz); else if(r<0.3)pineTree(jx,jz); else if(r<0.36)rockCluster(jx,jz); forcePlant=false; }
-    else if(Math.hypot(jx+130,jz-30)<48){ forcePlant=true; if(r<0.18)pineTree(jx,jz); else if(r<0.24)rockCluster(jx,jz); forcePlant=false; }
-    else if(jx>=-195&&jx<=-160&&jz>=0&&jz<=60){ if(r<0.5)bambooGrove(jx,jz,jx,jz); }
+    if(g>=40&&z<-140){ if(r<0.3)ashPine(jx,jz); else if(r<0.34)rockCluster(jx,jz); }
+    else if(Math.hypot(jx-125,jz-10)<40){ forcePlant=true; if(r<0.22)ashPine(jx,jz); else if(r<0.3)rockCluster(jx,jz); forcePlant=false; }
+    else if(Math.hypot(jx+130,jz-30)<48){ forcePlant=true; if(r<0.18)ashPine(jx,jz); else if(r<0.24)rockCluster(jx,jz); forcePlant=false; }
+    else if(jx>=-195&&jx<=-160&&jz>=0&&jz<=60){ if(r<0.5)glowCane(jx,jz,jx,jz); }
     else if(!inCity){
-      if(jx>=-262&&jx<=-196&&jz>=38&&jz<=142)continue; // rice terraces stay open
-      if(r<0.07){ if(hash01(jx,jz)<0.5)cherryTree(jx,jz); else pineTree(jx,jz); }
+      if(jx>=-262&&jx<=-196&&jz>=38&&jz<=142)continue; // hydro farms stay open
+      if(r<0.07){ if(hash01(jx,jz)<0.5)neonTree(jx,jz); else ashPine(jx,jz); }
       else if(r<0.1)rockCluster(jx,jz);
       else if(r<0.16)bushCluster(jx,jz);
     }
-    else{ if(r<0.012)cherryTree(jx,jz); else if(r<0.03)bushCluster(jx,jz); }
+    else{ if(r<0.012)neonTree(jx,jz); else if(r<0.03)bushCluster(jx,jz); }
   }
   await tick();
 }
@@ -1521,7 +1676,7 @@ function rockCluster(x,z){
     // the shoreline into empty sea columns, so guard per column
     const gx=x+ox,gz=z+oz,gh=hidx(gx,gz);
     if(waterY[gh]>0||topSolid[gh]<0)continue;
-    setV(gx,groundAt(gx,gz),gz,P.rock);
+    setV(gx,groundAt(gx,gz),gz,P.rockD);
   }
 }
 function bushCluster(x,z){
@@ -1535,18 +1690,20 @@ function bushCluster(x,z){
     // own-column ground level; offset columns can cross the shoreline
     const gx=x+ox,gz=z+oz,gh=hidx(gx,gz);
     if(waterY[gh]>0||topSolid[gh]<0)continue;
-    setV(gx,groundAt(gx,gz),gz,P.bush);
+    const fh=hash3(gx,gz,i);
+    setV(gx,groundAt(gx,gz),gz,fh<0.2?P.floraRed:(fh<0.4?P.floraAmber:(fh<0.55?P.floraWhite:P.shrub)));
   }
 }
 
-/* ================= RICE TERRACES ================= */
+/* ================= HYDROPONIC FARMS ================= */
 async function genRice(){
+  // terraced hydro farms west of the city: shallow flood + glowing crop rows
   for(let z=40;z<=140;z++)for(let x=-260;x<=-197;x++){
     const hi=hidx(x,z);
     if(landSDF(x,z)>-8)continue;
     const G=heights[hi];
     waterY[hi]=G+1; // shallow water at the step height
-    if((((x%3)+3)%3)===0&&(((z%2)+2)%2)===0)setV(x,G,z,P.rice); // rice tufts in rows
+    if((((x%3)+3)%3)===0&&(((z%2)+2)%2)===0)setV(x,G,z,P.crop); // crop tufts in rows
     if((z&31)===31)await tick();
   }
 }/* ================= MESHER ================= */
@@ -1699,11 +1856,11 @@ function makeChunkGeometry(d,withWin){
 
 /* ================= WATER ================= */
 // One shared shader for sea and inland water:
-//  - four travelling sine octaves displaced in the vertex stage, with the
-//    analytic gradient reused as the wave normal (so reflections ripple)
+//  - travelling sine octaves displaced in the vertex stage, analytic gradient
+//    reused as the wave normal (so reflections ripple)
 //  - fresnel-weighted reflection sampled from a cube camera render of the
-//    scene (pagodas, castle and sky actually mirror in the water)
-//  - depth tint from a per-vertex attribute, sun glint as a tight specular
+//    scene (neon towers and sky actually mirror in the water)
+//  - depth tint from a per-vertex attribute, glint as a tight specular
 let seaMesh=null, inlandWater=null, cubeRT=null, cubeCam=null;
 let refrEvery=6; // refresh the reflection cube every N frames
 const waterUni={
@@ -1711,10 +1868,10 @@ const waterUni={
   uEnv:{value:null},
   uSunDir:{value:new THREE.Vector3(0,1,0)},
   uSunCol:{value:new THREE.Color(1,1,1)},
-  // lighthouse beam projection (shared by sea + inland water shaders)
+  // searchlight beam projection (shared by sea + inland water shaders)
   uBeamPos:{value:new THREE.Vector3(0,-999,0)},
   uBeamDir:{value:new THREE.Vector3(0,0,1)},
-  uBeamCol:{value:new THREE.Color(0xffd9a0)},
+  uBeamCol:{value:new THREE.Color(0x9adfff)},
   uBeamI:{value:0},
   uBeamAng:{value:0.115}
 };
@@ -1774,7 +1931,7 @@ void main(){
   vec3 col=mix(base,refl,clamp(fres*1.2,0.0,1.0));
   vec3 hv=normalize(uSunDir+v);
   col+=uSunCol*pow(max(dot(n,hv),0.0),180.0)*1.2;
-  // lighthouse beam: soft-edged cone projected onto the water surface
+  // searchlight beam: soft-edged cone projected onto the water surface
   vec3 bv=vW-uBeamPos;
   float bd=length(bv);
   bv/=max(bd,0.001);
@@ -1814,21 +1971,22 @@ function buildSea(){
   }
   geo.setAttribute('aTint',new THREE.Float32BufferAttribute(tint,1));
   geo.setAttribute('aDrop',new THREE.Float32BufferAttribute(drop,1));
-  seaMesh=new THREE.Mesh(geo,waterMaterial(new THREE.Color(0x1d3f5e),new THREE.Color(0x3d8fa6),{amp:1.0,freq:1.0,nrm:2.2},0.94,true));
+  // chem-lit harbour water: near-black violet depths, toxic teal shallows
+  seaMesh=new THREE.Mesh(geo,waterMaterial(new THREE.Color(0x070312),new THREE.Color(0x0e4a52),{amp:1.0,freq:1.0,nrm:2.2},0.94,true));
   seaMesh.position.y=SEA_Y-0.25;
   seaMesh.frustumCulled=false; // waves displace past the flat bounds
   seaMesh.renderOrder=1;
   return seaMesh;
 }
 function buildInlandWater(){
-  // merged quads over every water column (river, canals, moat, ponds, rice terraces)
+  // merged quads over every water column (river, canals, moat, pools, hydro farms)
   const pos=[],nor=[],col=[];
-  const c=[0.24,0.56,0.65];
+  const c=[0.16,0.42,0.48];
   for(let z=-320;z<320;z++)for(let x=-320;x<320;x++){
     const hi=hidx(x,z);
     const L=waterY[hi];
     if(L<=0)continue;
-    if(getV(x,L-1,z)!==0)continue; // covered (rice tufts, bridges)
+    if(getV(x,L-1,z)!==0)continue; // covered (crop tufts, bridges)
     const y=L-0.22;
     pos.push(x,y,z, x,y,z+1, x+1,y,z+1, x+1,y,z);
     for(let k=0;k<4;k++){nor.push(0,1,0);col.push(c[0],c[1],c[2]);}
@@ -1846,11 +2004,11 @@ function buildInlandWater(){
   for(let i=0;i<nq;i++){const b=i*4;idx.push(b,b+1,b+2,b,b+2,b+3);}
   g.setIndex(idx);
   g.computeBoundingSphere();
-  inlandWater=new THREE.Mesh(g,waterMaterial(new THREE.Color(0x16455c),new THREE.Color(0x3d8fa6),{amp:0.10,freq:5.0,nrm:1.6},0.8,false));
+  inlandWater=new THREE.Mesh(g,waterMaterial(new THREE.Color(0x050a14),new THREE.Color(0x0e4a52),{amp:0.10,freq:5.0,nrm:1.6},0.8,false));
   inlandWater.frustumCulled=false;
   inlandWater.renderOrder=2;
   return inlandWater;
-}/* ================= CREATURES ================= */
+}/* ================= CREATURES & TRAFFIC ================= */
 function lcg(s){s=s|0;return function(){s=(Math.imul(s,1664525)+1013904223)|0;return (s>>>8)/16777216;};}
 function boxGeometry(boxes){
   const pos=[],nor=[],col=[],idx=[];
@@ -1875,13 +2033,26 @@ function boxGeometry(boxes){
   return g;
 }
 const dummy=new THREE.Object3D(),dummy2=new THREE.Object3D(),tmpC=new THREE.Color(),tmpV=new THREE.Vector3();
-let citizens=null,boats=null,ships=null,koi=null,birds=null,petals=null,fireflies=null,skyL=null,riverL=null,catsBody=null,catsHead=null,catsTail=null;
+let citizens=null,boats=null,ships=null,koi=null,cars=null,drones=null,rain=null,motes=null,skyL=null,riverL=null,catsBody=null,catsHead=null,catsTail=null;
 let catSpots=[];
 const MAXCIT=400;
 let citState=[];
 let edgeOK=[],edgeLen=[],nodeAdj=[];
-let boatState=[],mooredBoats=[],shipState=[],koiState=[],birdState=[];
-let petalState=[],fireflyState=[],skyState=[],riverLState=[];
+let boatState=[],mooredBoats=[],shipState=[],koiState=[],carState=[],droneState=[],rainState=[],moteState=[],skyState=[],riverLState=[];
+const MAXCARS=140,MAXDRONES=30,MAXRAIN=900;
+
+/* flying-car lane network: straight lanes over the grid + two ring expressways */
+const CAR_LANES=[];
+for(let i=0;i<AVENUE_Z.length;i++)CAR_LANES.push({t:'x',z:AVENUE_Z[i]+(i%2?2:-2),y:30+(i%3)*10});
+for(let i=0;i<NS_X.length;i+=2)CAR_LANES.push({t:'z',x:NS_X[i]+3,y:36+(i%3)*8});
+CAR_LANES.push({t:'r',cx:0,cz:20,r:70,y:48});
+CAR_LANES.push({t:'r',cx:0,cz:20,r:145,y:78});
+function laneLen(l){return l.t==='x'?620:l.t==='z'?320:TAU*l.r*2;}
+function lanePos(l,t,out){
+  if(l.t==='x'){out.x=lerp(-310,310,t);out.z=l.z;out.y=l.y;out.dx=1;out.dz=0;}
+  else if(l.t==='z'){out.x=l.x;out.z=lerp(-160,160,t);out.y=l.y;out.dx=0;out.dz=1;}
+  else{const a=t*TAU*2;out.x=l.cx+Math.cos(a)*l.r;out.z=l.cz+Math.sin(a)*l.r;out.y=l.y;out.dx=-Math.sin(a);out.dz=Math.cos(a);}
+}
 
 function buildCreatureGraph(){
   nodeAdj=graphNodes.map(()=>[]);
@@ -1905,15 +2076,16 @@ function buildCreatureGraph(){
 function buildCreatures(){
   const lam=new THREE.MeshLambertMaterial({vertexColors:true});
   const bas=new THREE.MeshBasicMaterial({vertexColors:true});
-  // --- citizens: body / head / hat ---
+  // --- citizens: neon-jacketed walkers, glowing visors
   const bodyG=boxGeometry([{x:0,y:0.95,z:0,sx:0.66,sy:0.9,sz:0.42,r:1,g:1,b:1}]);
-  const headG=boxGeometry([{x:0,y:1.62,z:0,sx:0.44,sy:0.44,sz:0.44,r:0.93,g:0.79,b:0.66}]);
-  const hatG=boxGeometry([{x:0,y:1.92,z:0,sx:0.62,sy:0.16,sz:0.62,r:0.22,g:0.2,b:0.24}]);
+  const headG=boxGeometry([{x:0,y:1.62,z:0,sx:0.44,sy:0.44,sz:0.44,r:0.55,g:0.45,b:0.4}]);
+  const visorG=boxGeometry([{x:0,y:1.66,z:0.12,sx:0.46,sy:0.14,sz:0.32,r:1,g:1,b:1}]);
   citizens=new THREE.InstancedMesh(bodyG,lam,MAXCIT);
   const heads=new THREE.InstancedMesh(headG,lam,MAXCIT);
-  const hats=new THREE.InstancedMesh(hatG,lam,MAXCIT);
-  for(const m of [citizens,heads,hats]){m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=false;}
-  const kimono=[[0.24,0.28,0.45],[0.62,0.22,0.18],[0.72,0.55,0.25],[0.45,0.45,0.48],[0.35,0.3,0.28],[0.8,0.62,0.2]];
+  const visors=new THREE.InstancedMesh(visorG,bas,MAXCIT);
+  for(const m of [citizens,heads,visors]){m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=false;}
+  const jackets=[[0.08,0.85,1],[1,0.14,0.8],[1,0.68,0.14],[0.55,0.28,1],[0.2,1,0.42],[0.85,0.88,0.95],[0.1,0.35,0.9]];
+  const visorCols=[[0.3,1,1],[1,0.3,0.9],[1,0.8,0.3],[0.6,0.5,1]];
   const cr=lcg(SEED^0xC172);
   buildCreatureGraph();
   citState=[];
@@ -1922,38 +2094,40 @@ function buildCreatures(){
     const e=usable.length?usable[Math.floor(cr()*usable.length)]:0;
     const [a,b]=graphEdges[e]||[0,0];
     citState.push({e,from:a,to:b,t:cr(),speed:2.2+cr()*1.6,phase:cr()*TAU,pick:0});
-    // kimono colour by district of the citizen's current node
+    // jacket colour by district of the citizen's current node
     const [nx,nz]=graphNodes[a]||[0,0];
     const d=districtAt(nx,nz);
     let c;
-    if(d===districtOf.temple&&cr()<0.5)c=[0.85,0.6,0.15]; // monks
-    else c=kimono[Math.floor(cr()*kimono.length)];
+    if(d===districtOf.temple&&cr()<0.5)c=[0.9,0.55,0.12]; // shrine acolytes
+    else c=jackets[Math.floor(cr()*jackets.length)];
     citizens.setColorAt(i,tmpC.setRGB(c[0],c[1],c[2]));
     heads.setColorAt(i,tmpC.setRGB(1,1,1));
-    hats.setColorAt(i,tmpC.setRGB(0.9+cr()*0.2,0.9+cr()*0.2,0.9+cr()*0.2));
+    const vc=visorCols[Math.floor(cr()*visorCols.length)];
+    visors.setColorAt(i,tmpC.setRGB(vc[0],vc[1],vc[2]));
   }
   if(citizens.instanceColor)citizens.instanceColor.needsUpdate=true;
   if(heads.instanceColor)heads.instanceColor.needsUpdate=true;
-  if(hats.instanceColor)hats.instanceColor.needsUpdate=true;
-  citizens.userData.parts=[heads,hats];
-  // --- boats ---
-  const sampanG=boxGeometry([
-    {x:0,y:0.25,z:0,sx:1.2,sy:0.5,sz:2.6,r:0.42,g:0.31,b:0.19},
-    {x:0,y:0.55,z:0,sx:1.0,sy:0.14,sz:2.2,r:0.55,g:0.42,b:0.26},
-    {x:0,y:1.5,z:-0.3,sx:0.12,sy:1.9,sz:0.12,r:0.3,g:0.24,b:0.15},
-    {x:0,y:1.65,z:0.25,sx:0.08,sy:1.35,sz:1.05,r:0.92,g:0.89,b:0.8}
+  if(visors.instanceColor)visors.instanceColor.needsUpdate=true;
+  citizens.userData.parts=[heads,visors];
+  // --- cargo barges on the river & canals
+  const bargeG=boxGeometry([
+    {x:0,y:0.25,z:0,sx:1.3,sy:0.5,sz:2.8,r:0.09,g:0.1,b:0.13},
+    {x:0,y:0.55,z:0,sx:1.1,sy:0.14,sz:2.4,r:0.16,g:0.18,b:0.22},
+    {x:0,y:0.62,z:1.2,sx:1.14,sy:0.06,sz:0.2,r:0.1,g:0.95,b:1},
+    {x:0,y:0.62,z:-1.2,sx:1.14,sy:0.06,sz:0.2,r:1,g:0.2,b:0.26},
+    {x:0,y:1.1,z:-0.4,sx:0.8,sy:0.9,sz:1.1,r:0.13,g:0.16,b:0.2}
   ]);
-  const shipG=boxGeometry([
-    {x:0,y:0.4,z:0,sx:2.0,sy:0.8,sz:5.2,r:0.35,g:0.26,b:0.16},
-    {x:0,y:0.9,z:0,sx:1.7,sy:0.2,sz:4.6,r:0.5,g:0.38,b:0.24},
-    {x:0,y:2.2,z:-1.2,sx:0.16,sy:2.8,sz:0.16,r:0.3,g:0.24,b:0.15},
-    {x:0,y:2.4,z:1.2,sx:0.16,sy:2.4,sz:0.16,r:0.3,g:0.24,b:0.15},
-    {x:0,y:2.6,z:-0.5,sx:0.1,sy:1.9,sz:1.5,r:0.9,g:0.86,b:0.75},
-    {x:0,y:2.5,z:1.9,sx:0.1,sy:1.6,sz:1.3,r:0.85,g:0.8,b:0.7}
+  const freighterG=boxGeometry([
+    {x:0,y:0.4,z:0,sx:2.2,sy:0.8,sz:5.6,r:0.08,g:0.09,b:0.12},
+    {x:0,y:0.9,z:0,sx:1.9,sy:0.2,sz:5,r:0.14,g:0.16,b:0.2},
+    {x:0,y:1.8,z:-1.4,sx:1.6,sy:1.4,sz:1.6,r:0.12,g:0.14,b:0.18},
+    {x:0,y:2.6,z:-1.4,sx:0.14,sy:0.6,sz:0.14,r:0.2,g:0.95,b:1},
+    {x:0,y:0.95,z:2.2,sx:1.7,sy:0.1,sz:0.2,r:1,g:0.25,b:0.3},
+    {x:0,y:0.95,z:0,sx:1.94,sy:0.08,sz:4.4,r:0.1,g:0.5,b:0.6}
   ]);
-  boats=new THREE.InstancedMesh(sampanG,lam,28);
+  boats=new THREE.InstancedMesh(bargeG,lam,28);
   boats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);boats.frustumCulled=false;
-  ships=new THREE.InstancedMesh(shipG,lam,2);
+  ships=new THREE.InstancedMesh(freighterG,lam,2);
   ships.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ships.frustumCulled=false;
   const br=lcg(SEED^0xB0A7);
   boatState=[];
@@ -1961,7 +2135,7 @@ function buildCreatures(){
     const kind=i<12?0:(i<18?1:2); // 0 river, 1 canal z=-40, 2 canal z=70
     boatState.push({kind,t:br(),dir:br()<0.5?1:-1,speed:3+br()*3,lane:(br()-0.5)*5,phase:br()*TAU});
   }
-  // 4 moored sampans near the piers (static)
+  // 4 moored barges near the piers (static)
   mooredBoats=[];
   for(let i=0;i<4;i++){
     const px=[-25,-5,35,75][i];
@@ -1970,7 +2144,7 @@ function buildCreatures(){
   shipState=[];
   const shipPos=[[8,242,0.4],[52,247,-0.9]];
   for(const [sx,sz,sy] of shipPos)shipState.push({x:sx,z:sz,yaw:sy,phase:br()*TAU});
-  // --- koi ---
+  // --- bio-koi in the palace & plaza pools
   const koiG=boxGeometry([{x:0,y:0,z:0,sx:0.55,sy:0.16,sz:0.2,r:1,g:1,b:1}]);
   koi=new THREE.InstancedMesh(koiG,new THREE.MeshBasicMaterial({vertexColors:true}),40);
   koi.instanceMatrix.setUsage(THREE.DynamicDrawUsage);koi.frustumCulled=false;
@@ -1978,7 +2152,7 @@ function buildCreatures(){
   koiState=[];
   const ponds=[[38,-106.5,5,2.4,20],[26,20,2.6,4,10],[-26,20,2.6,4,10]];
   let ki=0;
-  const koiCols=[[0.9,0.45,0.15],[0.95,0.9,0.85],[0.85,0.3,0.2],[0.95,0.75,0.3]];
+  const koiCols=[[0.2,1,1],[1,0.3,0.9],[1,0.75,0.25],[0.85,0.95,1]];
   for(const [px,pz,rx,rz,n] of ponds){
     for(let i=0;i<n;i++){
       koiState.push({px,pz,rx:rx*(0.4+kr()*0.6),rz:rz*(0.4+kr()*0.6),a:kr()*TAU,w:(0.4+kr()*0.8)*(kr()<0.5?1:-1),phase:kr()*TAU});
@@ -1987,68 +2161,91 @@ function buildCreatures(){
     }
   }
   if(koi.instanceColor)koi.instanceColor.needsUpdate=true;
-  // --- birds ---
-  const birdG=boxGeometry([
-    {x:0,y:0,z:0,sx:0.24,sy:0.14,sz:0.6,r:0.2,g:0.22,b:0.26},
-    {x:0,y:0.02,z:0,sx:0.95,sy:0.06,sz:0.3,r:0.28,g:0.3,b:0.34}
+  // --- flying cars: one baked-geometry instanced mesh, lights included
+  const carG=boxGeometry([
+    {x:0,y:0,z:0,sx:1.3,sy:0.42,sz:2.6,r:0.07,g:0.08,b:0.11},
+    {x:0,y:0.32,z:-0.2,sx:0.9,sy:0.3,sz:1.2,r:0.1,g:0.13,b:0.18},
+    {x:0,y:0.02,z:1.32,sx:0.9,sy:0.12,sz:0.1,r:0.92,g:0.97,b:1},
+    {x:0,y:0.02,z:-1.32,sx:0.95,sy:0.12,sz:0.1,r:1,g:0.18,b:0.24},
+    {x:0,y:-0.26,z:0,sx:1.1,sy:0.06,sz:2.2,r:0.1,g:0.9,b:1}
   ]);
-  birds=new THREE.InstancedMesh(birdG,new THREE.MeshLambertMaterial({vertexColors:true}),24);
-  birds.instanceMatrix.setUsage(THREE.DynamicDrawUsage);birds.frustumCulled=false;
-  birdState=[];
-  const br2=lcg(SEED^0xB10D2);
-  for(let i=0;i<24;i++){
-    const castle=i>=12;
-    birdState.push({cx:castle?-130:0,cz:castle?30:20,r:castle?25+br2()*30:35+br2()*45,y:(castle?42:55)+br2()*30,a:br2()*TAU,w:(0.15+br2()*0.25)*(br2()<0.5?1:-1),phase:br2()*TAU});
+  cars=new THREE.InstancedMesh(carG,new THREE.MeshBasicMaterial({vertexColors:true}),MAXCARS);
+  cars.instanceMatrix.setUsage(THREE.DynamicDrawUsage);cars.frustumCulled=false;
+  const carR=lcg(SEED^0xCA45);
+  carState=[];
+  for(let i=0;i<MAXCARS;i++){
+    const li=Math.floor(carR()*CAR_LANES.length);
+    carState.push({li,t:carR(),dir:carR()<0.5?1:-1,speed:18+carR()*24,phase:carR()*TAU});
   }
-  // --- petals ---
-  const petalG=boxGeometry([{x:0,y:0,z:0,sx:0.16,sy:0.04,sz:0.12,r:1,g:1,b:1}]);
-  petals=new THREE.InstancedMesh(petalG,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.9}),600);
-  petals.instanceMatrix.setUsage(THREE.DynamicDrawUsage);petals.frustumCulled=false;
-  const pr=lcg(SEED^0x9E7A);
-  petalState=[];
-  for(let i=0;i<600;i++){
-    petalState.push({ang:pr()*TAU,rad:6+pr()*54,h:4+pr()*38,fall:1.1+pr()*1.6,swayA:0.5+pr()*1.4,swayF:0.6+pr()*1.2,phase:pr()*TAU,spin:pr()*TAU});
-    petals.setColorAt(i,tmpC.setHSL(0.94+pr()*0.04,0.75,0.8+pr()*0.12));
+  // --- patrol drones orbiting the landmarks
+  const droneG=boxGeometry([
+    {x:0,y:0,z:0,sx:0.34,sy:0.12,sz:0.34,r:1,g:1,b:1},
+    {x:0,y:0.1,z:0,sx:0.5,sy:0.04,sz:0.08,r:0.3,g:0.35,b:0.4},
+    {x:0,y:0.1,z:0,sx:0.08,sy:0.04,sz:0.5,r:0.3,g:0.35,b:0.4}
+  ]);
+  drones=new THREE.InstancedMesh(droneG,new THREE.MeshBasicMaterial({vertexColors:true}),MAXDRONES);
+  drones.instanceMatrix.setUsage(THREE.DynamicDrawUsage);drones.frustumCulled=false;
+  droneState=[];
+  // spot = [x,y,z,minOrbitRadius]; orbits stay clear of the landmark they circle
+  const dSpots=[[0,58,20,16],[-130,52,30,10],[125,44,10,6],[0,30,-120,6],
+    [20,14,200,6],[-42,26,228,6],[84,42,-84,12],[-76,46,-84,12],
+    [108,34,132,11],[-84,36,116,11]];
+  const droneR=lcg(SEED^0xD401);
+  for(let i=0;i<MAXDRONES;i++){
+    const sp=dSpots[i%dSpots.length];
+    droneState.push({x:sp[0],y:sp[1],z:sp[2],r:sp[3]+droneR()*14,a:droneR()*TAU,w:(0.3+droneR()*0.5)*(droneR()<0.5?1:-1),phase:droneR()*TAU,vy:0.6+droneR()});
+    drones.setColorAt(i,tmpC.setRGB(...(i%2?[0.3,1,1]:[1,0.72,0.2])));
   }
-  if(petals.instanceColor)petals.instanceColor.needsUpdate=true;
-  // --- fireflies ---
-  const flyG=boxGeometry([{x:0,y:0,z:0,sx:0.12,sy:0.12,sz:0.12,r:0.85,g:1,b:0.5}]);
-  fireflies=new THREE.InstancedMesh(flyG,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0}),120);
-  fireflies.instanceMatrix.setUsage(THREE.DynamicDrawUsage);fireflies.frustumCulled=false;
+  if(drones.instanceColor)drones.instanceColor.needsUpdate=true;
+  // --- rain: thin glowing streaks falling around the viewer
+  const rainG=boxGeometry([{x:0,y:0,z:0,sx:0.06,sy:1.2,sz:0.06,r:0.5,g:0.72,b:0.92}]);
+  rain=new THREE.InstancedMesh(rainG,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.42,depthWrite:false}),MAXRAIN);
+  rain.instanceMatrix.setUsage(THREE.DynamicDrawUsage);rain.frustumCulled=false;
+  const rr=lcg(SEED^0x9E7A);
+  rainState=[];
+  for(let i=0;i<MAXRAIN;i++){
+    rainState.push({ox:(rr()-0.5)*150,oz:(rr()-0.5)*150,y:2+rr()*74,fall:26+rr()*20});
+  }
+  // --- data motes drifting over the canals at night
+  const moteG=boxGeometry([{x:0,y:0,z:0,sx:0.12,sy:0.12,sz:0.12,r:0.5,g:1,b:1}]);
+  motes=new THREE.InstancedMesh(moteG,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0}),120);
+  motes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);motes.frustumCulled=false;
   const fr=lcg(SEED^0xF17E);
-  fireflyState=[];
+  moteState=[];
   for(let i=0;i<120;i++){
     const canal=i<80;
-    fireflyState.push({canal,z:canal?(i<40?-40:70):(br()<0?0:0),x:canal?-170+fr()*340:0,phase:fr()*TAU,spd:0.3+fr()*0.6,rad:1+fr()*3});
+    moteState.push({canal,z:canal?(i<40?-40:70):0,x:canal?-170+fr()*340:0,phase:fr()*TAU,spd:0.3+fr()*0.6,rad:1+fr()*3});
   }
-  for(let i=0;i<40;i++){fireflyState[i].z=(i<20?-40:70)+(fr()-0.5)*4;fireflyState[i].x=-170+fr()*360;}
-  for(let i=80;i<120;i++){const z=-200+fr()*460;fireflyState[i].x=riverX(z)+(fr()-0.5)*10;fireflyState[i].z=z;}
-  // --- sky lanterns ---
+  for(let i=80;i<120;i++){const z=-200+fr()*460;moteState[i].x=riverX(z)+(fr()-0.5)*10;moteState[i].z=z;}
+  for(let i=0;i<120;i++)motes.setColorAt(i,tmpC.setRGB(...(i%3===0?[0.3,1,1]:(i%3===1?[1,0.3,0.85]:[1,0.75,0.3]))));
+  if(motes.instanceColor)motes.instanceColor.needsUpdate=true;
+  // --- holo lanterns rising over the river & plaza
   const skyG=boxGeometry([{x:0,y:0,z:0,sx:0.45,sy:0.62,sz:0.45,r:1,g:0.71,b:0.35}]);
   skyL=new THREE.InstancedMesh(skyG,new THREE.MeshBasicMaterial({vertexColors:true}),400);
   skyL.instanceMatrix.setUsage(THREE.DynamicDrawUsage);skyL.frustumCulled=false;
   const sr=lcg(SEED^0x5E70);
   skyState=[];
+  const skyCols=[[0.3,1,1],[1,0.3,0.85],[1,0.72,0.25],[0.6,0.45,1]];
   for(let i=0;i<400;i++){
     const river=i<240;
     let x,z,y0;
     if(river){z=-200+sr()*470;x=riverX(z)+(sr()-0.5)*10;y0=6;}
     else{x=125+(sr()-0.5)*44;z=10+(sr()-0.5)*44;y0=groundAt(Math.round(x),Math.round(z))+1;}
-    skyState.push({x,y:y0+sr()*120,z,vy:1.1+sr()*1.7,drift:sr()*TAU,phase:sr()*TAU});
-    skyL.setColorAt(i,tmpC.setRGB(1,0.71,0.35));
+    skyState.push({x,y:y0+sr()*120,z,vy:1.1+sr()*1.7,drift:sr()*TAU,phase:sr()*TAU,col:skyCols[Math.floor(sr()*skyCols.length)]});
+    skyL.setColorAt(i,tmpC.setRGB(...skyState[i].col));
   }
   if(skyL.instanceColor)skyL.instanceColor.needsUpdate=true;
-  // --- river lanterns ---
-  const rlG=boxGeometry([{x:0,y:0,z:0,sx:0.22,sy:0.16,sz:0.22,r:1,g:0.76,b:0.4}]);
+  // --- river lanterns drifting downstream
+  const rlG=boxGeometry([{x:0,y:0,z:0,sx:0.22,sy:0.16,sz:0.22,r:0.3,g:0.95,b:1}]);
   riverL=new THREE.InstancedMesh(rlG,new THREE.MeshBasicMaterial({vertexColors:true}),150);
   riverL.instanceMatrix.setUsage(THREE.DynamicDrawUsage);riverL.frustumCulled=false;
   riverLState=[];
-  const rr=lcg(SEED^0x1234);
+  const rr2=lcg(SEED^0x1234);
   for(let i=0;i<150;i++){
-    const z=-280+rr()*550;
-    riverLState.push({z,off:(rr()-0.5)*8,spd:0.7+rr()*1.1,phase:rr()*TAU});
+    const z=-280+rr2()*550;
+    riverLState.push({z,off:(rr2()-0.5)*8,spd:0.7+rr2()*1.1,phase:rr2()*TAU});
   }
-  // --- cats: one per district on a roof ridge ---
+  // --- cats: one per district on a rooftop
   const catBodyG=boxGeometry([{x:0,y:0.2,z:0,sx:0.6,sy:0.3,sz:0.26,r:1,g:1,b:1}]);
   const catHeadG=boxGeometry([{x:0.34,y:0.42,z:0,sx:0.28,sy:0.28,sz:0.26,r:1,g:1,b:1}]);
   const catTailG=boxGeometry([{x:-0.16,y:0.16,z:0,sx:0.1,sy:0.42,sz:0.08,r:1,g:1,b:1}]);
@@ -2069,7 +2266,7 @@ function buildCreatures(){
     if(!spot&&ridgeSpots.length)spot=ridgeSpots[Math.floor(catR()*ridgeSpots.length)];
     if(!spot){spot={x:0,y:20,z:0};}
     catSpots.push({x:spot.x,y:spot.y,z:spot.z,yaw:catR()*TAU,phase:catR()*TAU});
-    const col=catR()<0.4?[0.2,0.2,0.22]:(catR()<0.5?[0.75,0.55,0.3]:[0.55,0.55,0.58]);
+    const col=catR()<0.4?[0.12,0.12,0.14]:(catR()<0.5?[0.7,0.5,0.28]:[0.5,0.5,0.54]);
     catsBody.setColorAt(i,tmpC.setRGB(...col));
     catsHead.setColorAt(i,tmpC.setRGB(...col));
     catsTail.setColorAt(i,tmpC.setRGB(col[0]*0.8,col[1]*0.8,col[2]*0.8));
@@ -2077,7 +2274,7 @@ function buildCreatures(){
   for(const m of [catsBody,catsHead,catsTail])if(m.instanceColor)m.instanceColor.needsUpdate=true;
   // put every creature mesh into the scene (updateCreatures only writes matrices)
   scene.add(citizens,citizens.userData.parts[0],citizens.userData.parts[1]);
-  scene.add(boats,ships,koi,birds,petals,fireflies,skyL,riverL);
+  scene.add(boats,ships,koi,cars,drones,rain,motes,skyL,riverL);
   scene.add(catsBody,catsHead,catsTail);
 }
 function updateCreatures(dt,time,night,camPos){
@@ -2125,7 +2322,57 @@ function updateCreatures(dt,time,night,camPos){
     citizens.userData.parts[0].instanceMatrix.needsUpdate=true;
     citizens.userData.parts[1].instanceMatrix.needsUpdate=true;
   }
-  // boats on the water
+  // flying cars on their lanes
+  if(cars&&cars.visible){
+    const lp={x:0,z:0,y:0,dx:0,dz:0};
+    for(let i=0;i<MAXCARS;i++){
+      const st=carState[i];
+      const l=CAR_LANES[st.li];
+      const len=laneLen(l);
+      st.t+=st.dir*st.speed*dt/len;
+      if(st.t>1)st.t-=1;if(st.t<0)st.t+=1;
+      lanePos(l,st.t,lp);
+      dummy.position.set(lp.x,lp.y+Math.sin(time*1.7+st.phase)*0.35,lp.z);
+      dummy.rotation.set(0,Math.atan2(lp.dx*st.dir,lp.dz*st.dir),Math.sin(time+st.phase)*0.05);
+      dummy.scale.setScalar(1);dummy.updateMatrix();
+      const dx=lp.x-camPos.x,dz=lp.z-camPos.z,dy=lp.y-camPos.y;
+      if(dx*dx+dz*dz>340*340||dy*dy>340*340)dummy.scale.setScalar(0);
+      dummy.updateMatrix();
+      cars.setMatrixAt(i,dummy.matrix);
+    }
+    cars.instanceMatrix.needsUpdate=true;
+  }
+  // patrol drones
+  if(drones&&drones.visible){
+    for(let i=0;i<MAXDRONES;i++){
+      const d=droneState[i];
+      d.a+=d.w*dt;
+      dummy.position.set(d.x+Math.cos(d.a)*d.r,d.y+Math.sin(time*d.vy+d.phase)*2.2,d.z+Math.sin(d.a)*d.r);
+      dummy.rotation.set(0,-d.a,0);
+      const blink=0.6+0.55*Math.max(0,Math.sin(time*5+d.phase*3));
+      dummy.scale.setScalar(blink);dummy.updateMatrix();
+      const dx=d.x-camPos.x,dz=d.z-camPos.z;
+      if(dx*dx+dz*dz>300*300)dummy.scale.setScalar(0);
+      dummy.updateMatrix();
+      drones.setMatrixAt(i,dummy.matrix);
+    }
+    drones.instanceMatrix.needsUpdate=true;
+  }
+  // rain around the viewer
+  if(rain&&rain.visible){
+    const tx=controls?controls.target.x:0,tz=controls?controls.target.z:0;
+    for(let i=0;i<MAXRAIN;i++){
+      const r=rainState[i];
+      r.y-=r.fall*dt;
+      if(r.y<1){r.y=72+((i*37)%9);}
+      dummy.position.set(tx+r.ox,r.y,tz+r.oz);
+      dummy.rotation.set(0,0,0);
+      dummy.scale.setScalar(1);dummy.updateMatrix();
+      rain.setMatrixAt(i,dummy.matrix);
+    }
+    rain.instanceMatrix.needsUpdate=true;
+  }
+  // cargo barges on the water
   if(boats&&boats.visible){
     for(let i=0;i<24;i++){
       const b=boatState[i];
@@ -2166,7 +2413,7 @@ function updateCreatures(dt,time,night,camPos){
     }
     ships.instanceMatrix.needsUpdate=true;
   }
-  // koi
+  // bio-koi
   if(koi&&koi.visible){
     for(let i=0;i<koiState.length;i++){
       const k=koiState[i];
@@ -2179,41 +2426,13 @@ function updateCreatures(dt,time,night,camPos){
     }
     koi.instanceMatrix.needsUpdate=true;
   }
-  // birds
-  if(birds&&birds.visible){
-    for(let i=0;i<24;i++){
-      const b=birdState[i];
-      b.a+=b.w*dt;
-      const x=b.cx+Math.cos(b.a)*b.r,z=b.cz+Math.sin(b.a)*b.r;
-      dummy.position.set(x,b.y+Math.sin(time*0.8+b.phase)*2,z);
-      dummy.rotation.set(0,-b.a-(b.w>0?Math.PI/2:-Math.PI/2),0.35*(b.w>0?1:-1));
-      dummy.scale.setScalar(1);dummy.updateMatrix();
-      birds.setMatrixAt(i,dummy.matrix);
-    }
-    birds.instanceMatrix.needsUpdate=true;
-  }
-  // petals fall around the camera target
-  if(petals&&petals.visible){
-    const tx=controls?controls.target.x:0,tz=controls?controls.target.z:0,ty=controls?controls.target.y:20;
-    for(let i=0;i<600;i++){
-      const p=petalState[i];
-      p.h-=p.fall*dt;
-      if(p.h<=0){p.h=38+((i*37)%9);p.ang=((i*97+((time*13)|0))%628)/10;}
-      const sway=Math.sin(time*p.swayF+p.phase)*p.swayA;
-      dummy.position.set(tx+Math.cos(p.ang)*p.rad+sway,ty+p.h-2,tz+Math.sin(p.ang)*p.rad+Math.cos(time*p.swayF*0.7+p.phase)*p.swayA);
-      dummy.rotation.set(p.spin+time*2,p.spin*1.3+time*1.4,0);
-      dummy.scale.setScalar(1);dummy.updateMatrix();
-      petals.setMatrixAt(i,dummy.matrix);
-    }
-    petals.instanceMatrix.needsUpdate=true;
-  }
-  // fireflies along the canals at night
-  if(fireflies){
-    fireflies.material.opacity=night*0.95;
-    fireflies.visible=night>0.08;
-    if(fireflies.visible){
+  // data motes over the canals at night
+  if(motes){
+    motes.material.opacity=night*0.95;
+    motes.visible=night>0.08;
+    if(motes.visible){
       for(let i=0;i<120;i++){
-        const f=fireflyState[i];
+        const f=moteState[i];
         const x=f.x+Math.sin(time*f.spd+f.phase)*f.rad;
         const z=f.z+Math.cos(time*f.spd*0.8+f.phase)*f.rad;
         const y=(f.canal?12:SEA_Y)+1.2+Math.sin(time*1.3+f.phase*2)*0.7;
@@ -2221,14 +2440,14 @@ function updateCreatures(dt,time,night,camPos){
         dummy.rotation.set(0,0,0);
         dummy.scale.setScalar(0.7+0.5*Math.sin(time*3+f.phase));
         dummy.updateMatrix();
-        fireflies.setMatrixAt(i,dummy.matrix);
+        motes.setMatrixAt(i,dummy.matrix);
       }
-      fireflies.instanceMatrix.needsUpdate=true;
+      motes.instanceMatrix.needsUpdate=true;
     }
   }
-  // sky lantern festival
+  // holo lantern festival
   if(skyL){
-    skyL.visible=night>0.25;
+    skyL.visible=settings.sky&&night>0.25;
     if(skyL.visible){
       for(let i=0;i<400;i++){
         const s=skyState[i];
@@ -2240,7 +2459,7 @@ function updateCreatures(dt,time,night,camPos){
         dummy.rotation.set(0,s.drift+time*0.2,0);
         dummy.scale.setScalar(1);dummy.updateMatrix();
         skyL.setMatrixAt(i,dummy.matrix);
-        skyL.setColorAt(i,tmpC.setRGB(1*fade+0.15,0.71*fade,0.35*fade));
+        skyL.setColorAt(i,tmpC.setRGB(s.col[0]*fade+0.1,s.col[1]*fade,s.col[2]*fade));
       }
       skyL.instanceMatrix.needsUpdate=true;
       if(skyL.instanceColor)skyL.instanceColor.needsUpdate=true;
@@ -2248,7 +2467,7 @@ function updateCreatures(dt,time,night,camPos){
   }
   // river lanterns drifting downstream
   if(riverL){
-    riverL.visible=night>0.15;
+    riverL.visible=settings.sky&&night>0.15;
     if(riverL.visible){
       for(let i=0;i<150;i++){
         const r=riverLState[i];
@@ -2262,7 +2481,7 @@ function updateCreatures(dt,time,night,camPos){
       riverL.instanceMatrix.needsUpdate=true;
     }
   }
-  // cats on the ridges
+  // cats on the rooftops
   if(catsBody&&catsBody.visible){
     for(let i=0;i<8;i++){
       const c=catSpots[i];
@@ -2284,16 +2503,16 @@ function updateCreatures(dt,time,night,camPos){
 }/* ================= APP STATE ================= */
 let renderer,scene,camera,controls,composer,bloomPass,solidMat,glowMat;
 let sun,moonLight,hemi,skyMesh,sunDisc,moonDisc,starField,cloudMesh;
-const CLOUD_DAY=new THREE.Color(0xf4f8ff),CLOUD_NIGHT=new THREE.Color(0x39445e);
+const CLOUD_DAY=new THREE.Color(0x4a3a5e),CLOUD_NIGHT=new THREE.Color(0x16101f);
 let pointLights=[];
 let cloudState=[];
 const windowGlow={value:0};
-let timeOfDay=0.30,timeSpeed=1,lastActive=0,tween=null;
+let timeOfDay=0.82,timeSpeed=1,lastActive=0,tween=null; // the city boots at night
 const DAY_LEN=180;
 let fpsFrames=0,fpsTime=0,fpsVal=0,frameNo=0;
 let scrubbing=false;
 const settings={bloom:0.9,exposure:1.0,fog:1.0,pixel:1.0,shadows:true,autoRot:true,quality:'medium',
-  citizens:true,boats:true,petals:true,birds:true,sky:true,clouds:true,stars:true};
+  citizens:true,traffic:true,rain:true,sky:true,smog:true,stars:true};
 const $=id=>document.getElementById(id);
 const overlayEl={bar:null,txt:null};
 function setOverlay(p,text){
@@ -2302,9 +2521,10 @@ function setOverlay(p,text){
 }
 
 /* ================= SKY & LIGHTS ================= */
-const C={topNight:new THREE.Color(0x04070f),topDay:new THREE.Color(0x2a63c8),topDusk:new THREE.Color(0x2a4a86),
-  horNight:new THREE.Color(0x0b1530),horDay:new THREE.Color(0xa9cdea),horDusk:new THREE.Color(0xffab6a),
-  sunLow:new THREE.Color(0xffa04d),sunHigh:new THREE.Color(0xfff3e0)};
+// chem-smog sky: violet zenith, magenta horizon glow, toxic sunset
+const C={topNight:new THREE.Color(0x07030f),topDay:new THREE.Color(0x4a3a7e),topDusk:new THREE.Color(0x3d1a5e),
+  horNight:new THREE.Color(0x2a0f3d),horDay:new THREE.Color(0x9a7ab8),horDusk:new THREE.Color(0xff4fa8),
+  sunLow:new THREE.Color(0xff6a2a),sunHigh:new THREE.Color(0xffd9a0)};
 const curTop=new THREE.Color(),curHor=new THREE.Color(),curSun=new THREE.Color();
 const sunDirV=new THREE.Vector3(),tmpCol=new THREE.Color();
 let dayF=1,nightF=0,duskF=0;
@@ -2333,7 +2553,7 @@ function buildSkyAndLights(){
   skyMesh=new THREE.Mesh(skyGeo,skyMat);
   skyMesh.renderOrder=-1000;skyMesh.frustumCulled=false;
   scene.add(skyMesh);
-  // sun & moon discs
+  // sun & moon discs (the sun reads as a dim chem-star through the smog)
   sunDisc=new THREE.Mesh(new THREE.CircleGeometry(70,28),new THREE.MeshBasicMaterial({color:0xffedb8,fog:false}));
   moonDisc=new THREE.Mesh(new THREE.CircleGeometry(44,28),new THREE.MeshBasicMaterial({color:0xe8eeff,fog:false}));
   sunDisc.frustumCulled=false;moonDisc.frustumCulled=false;
@@ -2351,18 +2571,18 @@ function buildSkyAndLights(){
     starField.setMatrixAt(i,dummy.matrix);
   }
   scene.add(starField);
-  // clouds
+  // smog layer: low violet decks drifting over the city
   const cloudG=boxGeometry([{x:0,y:0,z:0,sx:1,sy:1,sz:1,r:1,g:1,b:1}]);
-  cloudMesh=new THREE.InstancedMesh(cloudG,new THREE.MeshBasicMaterial({color:0xf4f8ff,transparent:true,opacity:0.8}),40);
+  cloudMesh=new THREE.InstancedMesh(cloudG,new THREE.MeshBasicMaterial({color:0x4a3a5e,transparent:true,opacity:0.62}),40);
   cloudMesh.frustumCulled=false;
   const cr2=lcg(SEED^0xC10D);
   cloudState=[];
   for(let i=0;i<40;i++){
-    cloudState.push({x:(cr2()-0.5)*1800,y:150+cr2()*90,z:(cr2()-0.5)*1800,
+    cloudState.push({x:(cr2()-0.5)*1800,y:120+cr2()*70,z:(cr2()-0.5)*1800,
       sx:26+cr2()*46,sy:6+cr2()*7,sz:14+cr2()*22,spd:2.5+cr2()*3});
   }
   scene.add(cloudMesh);
-  // sun, moon, hemisphere
+  // sun, moon, hemisphere (ambient is violet concrete, not grass)
   sun=new THREE.DirectionalLight(0xfff3e0,2.6);
   sun.castShadow=true;
   sun.shadow.mapSize.set(4096,4096);
@@ -2373,19 +2593,20 @@ function buildSkyAndLights(){
   scene.add(sun,sun.target);
   moonLight=new THREE.DirectionalLight(0x9db4ff,0);
   scene.add(moonLight);
-  hemi=new THREE.HemisphereLight(0xa9cdea,0x3a4636,0.9);
+  hemi=new THREE.HemisphereLight(0x6a5a8e,0x1a1626,0.9);
   scene.add(hemi);
-  // 24 landmark point lights for night
+  // 24 landmark point lights for night: alternating cyan / magenta
   const spots=[
-    [20,16,40],[-20,16,40],[20,16,0],[-20,16,0],           // grand pagoda plaza
+    [20,16,40],[-20,16,40],[20,16,0],[-20,16,0],           // grand spire plaza
     [0,18,-94],[9,16,-97],[-9,16,-97],                      // palace gate
-    [125,32,10],[112,28,2],[138,28,2],[112,28,20],[138,28,20], // temple hill
-    [-130,44,30],[-116,38,16],[-144,38,16],[-130,38,46],    // castle
-    [-25,12,224],[-5,12,224],[15,12,224],[55,12,224],[75,12,224],[-42,26,228], // harbour
+    [125,32,10],[112,28,2],[138,28,2],[112,28,20],[138,28,20], // shrine hill
+    [-130,44,30],[-116,38,16],[-144,38,16],[-130,38,46],    // corpo tower
+    [-25,12,224],[-5,12,224],[15,12,224],[55,12,224],[75,12,224],[-42,26,228], // dockyard
     [0,16,120],[0,16,60]                                    // Suzaku avenue
   ];
-  for(const [x,y,z] of spots){
-    const pl=new THREE.PointLight(0xffb066,0,85,2);
+  for(let i=0;i<spots.length;i++){
+    const [x,y,z]=spots[i];
+    const pl=new THREE.PointLight(i%2?0xff5ad0:0x66e0ff,0,85,2);
     pl.position.set(x,y,z);
     scene.add(pl);
     pointLights.push(pl);
@@ -2424,25 +2645,25 @@ function updateDayNight(time){
   sun.visible=dayF>0.01;
   moonLight.intensity=nightF*0.5;
   moonLight.position.copy(sunDirV).multiplyScalar(-500).add(controls.target);
-  hemi.intensity=0.2+dayF*0.75;
+  hemi.intensity=0.25+dayF*0.75;
   hemi.color.copy(curHor);
   // shadows follow the camera target, snapped to 8-voxel steps
   const tx=Math.round(controls.target.x/8)*8,ty=Math.round(controls.target.y/8)*8,tz=Math.round(controls.target.z/8)*8;
   sun.target.position.set(tx,ty,tz);
   sun.position.set(tx,ty,tz).addScaledVector(sunDirV,500);
-  // fog
+  // fog: the smog is thick and never fully clears
   scene.fog.color.copy(curHor);
-  scene.fog.density=(0.0011+nightF*0.0006)*settings.fog;
+  scene.fog.density=(0.0013+nightF*0.0011)*settings.fog;
   // night window glow + lantern point lights
   windowGlow.value=nightF;
   const flick=0.86+0.14*Math.sin(time*11.3)*Math.sin(time*7.1+1.7);
   for(let i=0;i<pointLights.length;i++){
     pointLights[i].intensity=nightF*95*flick*(0.9+0.1*Math.sin(time*13+i*2.3));
   }
-  // stars & clouds
+  // stars & smog
   starField.material.opacity=nightF*0.9;
-  starField.visible=nightF>0.05;
-  // clouds fade to a dark slate at night instead of staying bright white
+  starField.visible=settings.stars&&nightF>0.05;
+  // smog decks fade to near-black at night instead of staying bright
   cloudMesh.material.color.copy(CLOUD_DAY).lerp(CLOUD_NIGHT,nightF);
   starField.rotation.y=time*0.005;
   starField.position.copy(camera.position);
@@ -2467,25 +2688,24 @@ function buildPost(){
   composer=new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene,camera));
   bloomPass=new UnrealBloomPass(new THREE.Vector2(window.innerWidth,window.innerHeight),settings.bloom,0.6,0.72);
-  composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
 }
 
 /* ================= CAMERA PRESETS ================= */
 const PRESETS=[
-  {n:'Overview',p:[260,190,330],t:[0,30,0]},
-  {n:'Grand Pagoda',p:[72,72,112],t:[0,55,20]},
-  {n:'Palace',p:[85,60,-48],t:[0,20,-122]},
-  {n:'Temple Hill',p:[205,78,85],t:[125,28,10]},
-  {n:'Castle',p:[-52,78,98],t:[-130,42,30]},
-  {n:'Harbour',p:[30,58,335],t:[15,10,235]},
-  {n:'Torii Mountain',p:null,t:null},
-  {n:'Night Festival',p:[240,150,300],t:[0,30,0],time:21.5/24}
+  {n:'Skyline',p:[260,190,330],t:[0,30,0]},
+  {n:'Grand Spire',p:[72,72,112],t:[0,55,20]},
+  {n:'Corpo Palace',p:[85,60,-48],t:[0,20,-122]},
+  {n:'Shrine Hill',p:[205,78,85],t:[125,28,10]},
+  {n:'Arasaka Tower',p:[-52,78,98],t:[-130,42,30]},
+  {n:'Dockyard',p:[30,58,335],t:[15,10,235]},
+  {n:'Neon Gate Trail',p:null,t:null},
+  {n:'Night Market',p:[240,150,300],t:[0,30,0],time:21.5/24}
 ];
 function flyTo(i){
   const P=PRESETS[i];
   let p=P.p,t=P.t;
-  if(i===6){ // torii mountain, computed from the summit
+  if(i===6){ // neon gate trail, computed from the summit
     const [sx,sz]=summit;const g=groundAt(sx,sz);
     p=[sx+75,g+55,sz+85];t=[sx,g+10,sz];
   }
@@ -2514,7 +2734,7 @@ function buildPanel(){
   <div class="row"><label>Speed</label><input id="uiSpeed" type="range" min="0" max="60" step="1" value="1"><span class="val" id="uiSpeedV">1×</span></div>
   <div class="row"><label>Bloom</label><input id="uiBloom" type="range" min="0" max="2" step="0.05" value="${settings.bloom}"><span class="val" id="uiBloomV"></span></div>
   <div class="row"><label>Exposure</label><input id="uiExp" type="range" min="0.4" max="1.8" step="0.05" value="${settings.exposure}"><span class="val" id="uiExpV"></span></div>
-  <div class="row"><label>Fog</label><input id="uiFog" type="range" min="0" max="2" step="0.05" value="${settings.fog}"><span class="val" id="uiFogV"></span></div>
+  <div class="row"><label>Smog / fog</label><input id="uiFog" type="range" min="0" max="2" step="0.05" value="${settings.fog}"><span class="val" id="uiFogV"></span></div>
   <div class="row"><label>Pixel ratio</label><select id="uiPixel">
     <option value="0.75">0.75</option><option value="1" selected>1</option><option value="1.25">1.25</option><option value="1.5">1.5</option>
   </select></div>
@@ -2525,11 +2745,10 @@ function buildPanel(){
     <label><input id="uiShadows" type="checkbox" checked> Shadows</label>
     <label><input id="uiAutoRot" type="checkbox" checked> Auto-rotate</label>
     <label><input id="uiCitizens" type="checkbox" checked> Citizens</label>
-    <label><input id="uiBoats" type="checkbox" checked> Boats</label>
-    <label><input id="uiPetals" type="checkbox" checked> Petals</label>
-    <label><input id="uiBirds" type="checkbox" checked> Birds</label>
-    <label><input id="uiSky" type="checkbox" checked> Sky lanterns</label>
-    <label><input id="uiClouds" type="checkbox" checked> Clouds</label>
+    <label><input id="uiTraffic" type="checkbox" checked> Traffic</label>
+    <label><input id="uiRain" type="checkbox" checked> Rain</label>
+    <label><input id="uiSky" type="checkbox" checked> Lanterns</label>
+    <label><input id="uiSmog" type="checkbox" checked> Smog</label>
     <label><input id="uiStars" type="checkbox" checked> Stars</label>
   </div>
   <div class="row"><button class="mini" id="uiNew">New city (N)</button><button class="mini" id="uiViews">Views 1-8</button></div>
@@ -2548,11 +2767,10 @@ function buildPanel(){
   bind('uiShadows',el=>{settings.shadows=el.checked;renderer.shadowMap.enabled=el.checked;sun.castShadow=el.checked;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});});
   bind('uiAutoRot',el=>{settings.autoRot=el.checked;});
   bind('uiCitizens',el=>{settings.citizens=el.checked;citizens.visible=el.checked;for(const m of citizens.userData.parts)m.visible=el.checked;});
-  bind('uiBoats',el=>{settings.boats=el.checked;boats.visible=el.checked;ships.visible=el.checked;});
-  bind('uiPetals',el=>{settings.petals=el.checked;petals.visible=el.checked;});
-  bind('uiBirds',el=>{settings.birds=el.checked;birds.visible=el.checked;});
+  bind('uiTraffic',el=>{settings.traffic=el.checked;cars.visible=el.checked;drones.visible=el.checked;});
+  bind('uiRain',el=>{settings.rain=el.checked;rain.visible=el.checked;});
   bind('uiSky',el=>{settings.sky=el.checked;});
-  bind('uiClouds',el=>{settings.clouds=el.checked;cloudMesh.visible=el.checked;});
+  bind('uiSmog',el=>{settings.smog=el.checked;cloudMesh.visible=el.checked;});
   bind('uiStars',el=>{settings.stars=el.checked;});
   $('uiNew').addEventListener('click',newCity);
   $('uiViews').addEventListener('click',()=>flyTo(0));
@@ -2579,6 +2797,7 @@ function applyQuality(q){
   if(q==='low')settings.sky=false;
   else settings.sky=true;
   $('uiSky').checked=settings.sky;
+  if(q==='low'&&rain){settings.rain=false;rain.visible=false;$('uiRain').checked=false;}
   refrEvery=q==='low'?12:6;
 }
 function newCity(){
@@ -2607,16 +2826,16 @@ function onResize(){
   if(composer)composer.setSize(window.innerWidth,window.innerHeight);
 }
 
-/* ================= LIGHTHOUSE BEAM ================= */
-// Rotating beam at the harbour lantern tower (lx=-42, lz=228 from genLandmarks):
-//  - additive volumetric cone = the visible light path through the air
+/* ================= BEACON BEAM ================= */
+// Rotating cyan beam at the dockyard beacon spire (lx=-42, lz=228 from genHarbour):
+//  - additive volumetric cone = the visible light path through the smog
 //  - THREE.SpotLight    = real projection light on terrain, piers and boats
 //  - water shader term  = the cone projected onto the sea surface (uBeam*)
 let beamGroup=null,beamPitch=null,beamCone=null,beamSpot=null,beamHalo=null;
 const beamDirV=new THREE.Vector3(0,0,1);
 function buildLighthouseBeam(){
   const lx=-42,lz=228;
-  const gl=groundAt(lx,lz);           // lantern voxels sit at gl+15 (c05.landmarks)
+  const gl=groundAt(lx,lz);           // beacon voxels sit at gl+15 (c05.landmarks)
   beamGroup=new THREE.Group();
   beamGroup.position.set(lx,gl+15.5,lz);
   scene.add(beamGroup);
@@ -2629,7 +2848,7 @@ function buildLighthouseBeam(){
   geo.rotateX(-Math.PI/2);            // ... and axis along +Z
   const mat=new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
-    uniforms:{uCol:{value:new THREE.Color(0xffd9a0)},uI:{value:0}},
+    uniforms:{uCol:{value:new THREE.Color(0x7ae8ff)},uI:{value:0}},
     vertexShader:`
       varying vec3 vN; varying vec3 vW; varying float vL;
       void main(){
@@ -2654,7 +2873,7 @@ function buildLighthouseBeam(){
   beamCone.frustumCulled=false;
   beamPitch.add(beamCone);
   // real projection light (no shadows: the directional map already covers the city)
-  beamSpot=new THREE.SpotLight(0xffdca8,0,520,0.16,0.5,1.5);
+  beamSpot=new THREE.SpotLight(0x8ae8ff,0,520,0.16,0.5,1.5);
   beamSpot.position.set(0,0,1);
   beamSpot.target.position.set(0,0,200);
   beamPitch.add(beamSpot);
@@ -2662,7 +2881,7 @@ function buildLighthouseBeam(){
   // lamp halo
   beamHalo=new THREE.Mesh(
     new THREE.SphereGeometry(2.6,16,12),
-    new THREE.MeshBasicMaterial({color:0xfff3d0,transparent:true,opacity:0,
+    new THREE.MeshBasicMaterial({color:0xd0f4ff,transparent:true,opacity:0,
       blending:THREE.AdditiveBlending,depthWrite:false}));
   beamHalo.renderOrder=3;
   beamGroup.add(beamHalo);
@@ -2741,17 +2960,17 @@ function loop(now){
 /* ================= BOOT ================= */
 async function genAll(){
   rng=mulberry32(SEED);
-  setOverlay(0.02,'Building the city… terrain');await genTerrain();setOverlay(0.10);
-  setOverlay(0.12,'…carving the river');await genRiverAndCanals();setOverlay(0.18);
-  setOverlay(0.20,'…raising the wall');await genWalls();setOverlay(0.26);
+  setOverlay(0.02,'Bootstrapping the grid… terrain');await genTerrain();setOverlay(0.10);
+  setOverlay(0.12,'…carving the channel');await genRiverAndCanals();setOverlay(0.18);
+  setOverlay(0.20,'…raising the firewall');await genWalls();setOverlay(0.26);
   setOverlay(0.28,'…laying out streets');await genStreets();setOverlay(0.34);
   setOverlay(0.36,'…cutting plots');await genDistricts();setOverlay(0.44);
-  setOverlay(0.46,'…erecting landmarks');await genLandmarks();setOverlay(0.60);
-  setOverlay(0.62,'…building houses');await genHouses();setOverlay(0.70);
-  setOverlay(0.72,'…arching bridges');await genBridges();setOverlay(0.76);
-  setOverlay(0.78,'…hanging lanterns');await genLanterns();setOverlay(0.82);
-  setOverlay(0.84,'…planting trees');await genTrees();setOverlay(0.90);
-  setOverlay(0.92,'…flooding the rice');await genRice();setOverlay(0.94);
+  setOverlay(0.46,'…erecting spires');await genLandmarks();setOverlay(0.60);
+  setOverlay(0.62,'…building arcologies');await genHouses();setOverlay(0.70);
+  setOverlay(0.72,'…arching skyways');await genBridges();setOverlay(0.76);
+  setOverlay(0.78,'…wiring the neon');await genLanterns();setOverlay(0.82);
+  setOverlay(0.84,'…planting bioluminescence');await genTrees();setOverlay(0.90);
+  setOverlay(0.92,'…filling hydro farms');await genRice();setOverlay(0.94);
 }
 async function boot(){
   overlayEl.bar=$('bar');overlayEl.txt=$('ovText');
@@ -2765,7 +2984,7 @@ async function boot(){
   renderer.toneMappingExposure=1.0;
   document.body.appendChild(renderer.domElement);
   scene=new THREE.Scene();
-  scene.fog=new THREE.FogExp2(0x0b1530,0.0011);
+  scene.fog=new THREE.FogExp2(0x1a0f2e,0.0013);
   camera=new THREE.PerspectiveCamera(50,window.innerWidth/window.innerHeight,0.5,6000);
   camera.position.set(260,190,330);
   controls=new OrbitControls(camera,renderer.domElement);
@@ -2790,7 +3009,7 @@ async function boot(){
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvWinLit=aWinLit;');
     sh.fragmentShader=sh.fragmentShader
       .replace('#include <common>','#include <common>\nuniform float uNightLit;\nvarying float vWinLit;')
-      .replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive + vec3(1.0,0.76,0.42)*1.9*vWinLit*uNightLit;');
+      .replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive + vec3(0.55,0.8,1.0)*2.0*vWinLit*uNightLit;');
   };
   glowMat=new THREE.MeshBasicMaterial({vertexColors:true});
   addToScene=(bucket,ci,cj,d)=>{

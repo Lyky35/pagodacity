@@ -1,47 +1,45 @@
 function genCastle(){
+  // ARASAKA-CLASS CORPORATE TOWER on the west hill
   const cx=-130,cz=30;
   const gTop=groundAt(cx,cz); // ~34
-  // sloped stone base: 10 layers, each 1 voxel smaller
+  // sloped concrete base: 10 layers, each 1 voxel smaller
   for(let i=0;i<10;i++){
     const hw=20-i;
-    fillBox(cx-hw,gTop+i,cz-hw,cx+hw,gTop+i,cz+hw,i===0?P.darkStone:P.wallStone);
-    ringBox(cx-hw,gTop+i,cz-hw,cx+hw,gTop+i,cz+hw,P.darkStone);
+    fillBox(cx-hw,gTop+i,cz-hw,cx+hw,gTop+i,cz+hw,i===0?P.concreteD:P.concrete);
+    ringBox(cx-hw,gTop+i,cz-hw,cx+hw,gTop+i,cz+hw,P.carbon);
   }
   const yBase=gTop+10;
-  // flat cap so the vertical keep walls sit on the stepped base
-  fillBox(cx-12,gTop+9,cz-12,cx+12,gTop+9,cz+12,P.wallStone);
-  // 5-storey keep (tenshu): white plaster, black wood, grey roofs with gables
-  let hw=12;
-  for(let s=0;s<5;s++){
-    const yb=yBase+s*5;
-    for(let x=cx-hw;x<=cx+hw;x++)for(let z=cz-hw;z<=cz+hw;z++){
-      if(x>cx-hw&&x<cx+hw&&z>cz-hw&&z<cz+hw)continue;
-      for(let y=yb;y<=yb+3;y++){
-        let p=P.plaster;
-        if(y===yb+2&&((x+z)&1)===0)p=P.window;
-        setV(x,y,z,p);
+  // flat cap so the tower walls sit on the stepped base
+  fillBox(cx-12,gTop+9,cz-12,cx+12,gTop+9,cz+12,P.concrete);
+  // slab tower: 9 wide, 36 tall, window grid + neon corner ribs + setback crown
+  const th=36;
+  for(let y=yBase;y<=yBase+th;y++){
+    for(let x=cx-4;x<=cx+4;x++)for(let z=cz-4;z<=cz+4;z++){
+      const edge=x===cx-4||x===cx+4||z===cz-4||z===cz+4;
+      if(!edge)continue;
+      let p=P.panel;
+      const onX=x===cx-4||x===cx+4;
+      const hor=onX?z-(cz-4):x-(cx-4);
+      const span=8;
+      if(hor>0&&hor<span-1){
+        const mm=hor&3;
+        if(mm===0||mm===3)p=P.carbon;
+        else if(mm===1||mm===2)p=((y&3)!==0)?P.window:P.carbon;
       }
-      setV(x,yb,z,P.woodDark);
+      // neon corner ribs
+      if((x===cx-4||x===cx+4)&&(z===cz-4||z===cz+4))p=P.neonViolet;
+      // corporate band every 9 floors
+      if((y-yBase)%9===8)p=P.neonMagenta;
+      setV(x,y,z,p);
     }
-    for(const [ox,oz] of [[-hw,-hw],[hw,-hw],[-hw,hw],[hw,hw]])
-      for(let y=yb;y<=yb+3;y++)setV(cx+ox,y,cz+oz,P.woodDark);
-    // hip roof: shrinking layers, then a ridge
-    const rh=Math.min(hw,4);
-    for(let k=0;k<rh;k++){
-      const half=hw-k;
-      fillBox(cx-half,yb+4+k,cz-half,cx+half,yb+4+k,cz+half,k===0?P.roof1:P.roof2);
-      ringBox(cx-half,yb+4+k,cz-half,cx+half,yb+4+k,cz+half,P.roofEdge);
-    }
-    const rl=Math.max(2,hw-rh);
-    fillBox(cx-rl,yb+4+rh,cz-1,cx+rl,yb+4+rh,cz+1,P.roofEdge);
-    hw--;
   }
-  // ridge + gold ridge fish (shachi) at the top
-  const yR=yBase+28;
-  fillBox(cx-4,yR,cz-1,cx+4,yR,cz+1,P.roofEdge);
-  // shachi: vertical gold stacks beside the ridge ends (no diagonal steps)
-  setV(cx-5,yR,cz,P.gold);setV(cx-5,yR+1,cz,P.gold);setV(cx-5,yR+2,cz,P.goldBright);
-  setV(cx+5,yR,cz,P.gold);setV(cx+5,yR+1,cz,P.gold);setV(cx+5,yR+2,cz,P.goldBright);
+  // setback crown + helipad + antenna
+  fillBox(cx-5,yBase+th+1,cz-5,cx+5,yBase+th+1,cz+5,P.slate3);
+  ringBox(cx-5,yBase+th+1,cz-5,cx+5,yBase+th+1,cz+5,P.neonViolet);
+  fillBox(cx-3,yBase+th+2,cz-3,cx+3,yBase+th+2,cz+3,P.concreteL);
+  fillDisc(cx,cz,yBase+th+3,2,P.carbon);
+  ringDisc(cx,cz,yBase+th+3,2,P.neonLime); // helipad ring
+  for(let k=0;k<8;k++)setV(cx,yBase+th+4+k,cz,k>5?P.neonWhite:P.chrome);
   // inner walls following the hill
   for(let a=0;a<64;a++){
     const ang=a*TAU/64;
@@ -49,29 +47,31 @@ function genCastle(){
       const x=Math.round(cx+rr*Math.cos(ang)),z=Math.round(cz+rr*Math.sin(ang));
       if(x<-320||x>=320||z<-320||z>=320)continue;
       const g=groundAt(x,z);
-      for(let y=g;y<=g+3;y++)setV(x,y,z,P.wallStone);
+      for(let y=g;y<=g+3;y++)setV(x,y,z,P.concrete);
       setV(x,g+4,z,P.slate3);
+      if((a&3)===0)setV(x,g+3,z,P.neonBlue);
       markBlocked(x,z,x,z);
     }
   }
-  // two smaller turrets
+  // two guard pylons
   for(const [tx,tz] of [[-152,8],[-110,52]]){
     const g=groundAt(tx,tz);
     for(let s=0;s<2;s++){
       const yb=g+s*5;
-      fillBox(tx-3,yb,tz-3,tx+3,yb+3,tz+3,P.plaster);
+      fillBox(tx-3,yb,tz-3,tx+3,yb+3,tz+3,P.concrete);
       for(let x=tx-3;x<=tx+3;x+=2){setV(x,yb+2,tz-3,P.window);setV(x,yb+2,tz+3,P.window);}
-      fillBox(tx-4,yb+4,tz-4,tx+4,yb+4,tz+4,P.roof1);
-      ringBox(tx-4,yb+4,tz-4,tx+4,yb+4,tz+4,P.roofEdge);
+      fillBox(tx-4,yb+4,tz-4,tx+4,yb+4,tz+4,P.slate1);
+      ringBox(tx-4,yb+4,tz-4,tx+4,yb+4,tz+4,P.neonBlue);
     }
-    fillBox(tx-1,g+10,tz-1,tx,g+10,tz,P.roof2);
+    fillBox(tx-1,g+10,tz-1,tx,g+10,tz,P.slate2);
+    setV(tx,g+11,tz,P.neonWhite);
     markBlocked(tx-5,tz-5,tx+5,tz+5);
   }
   markBlocked(cx-48,cz-48,cx+48,cz+48);
 }
 
 function genHarbour(){
-  // flatten the harbour district toward the bay (ground 8, pier decks flush at 7)
+  // flatten the dock district toward the bay (ground 8, pier decks flush at 7)
   for(let z=165;z<=235;z++)for(let x=-90;x<=110;x++){
     const hi=hidx(x,z);
     if(inBay(x,z))continue;
@@ -88,9 +88,9 @@ function genHarbour(){
     if(landSDF(x,z)>-4&&G<=3)continue;
     const m=Math.min(groundAt(x-1,z),groundAt(x+1,z),groundAt(x,z-1),groundAt(x,z+1));
     const ymin=Math.max(m-1,(G-1)-29,1);
-    for(let y=G-1;y>=ymin;y--)setV(x,y,z,y===G-1?P.sand:P.dirt);
+    for(let y=G-1;y>=ymin;y--)setV(x,y,z,y===G-1?P.ash:P.soil);
   }
-  // stone quays along the bay shore
+  // concrete quays along the bay shore
   for(let x=-45;x<=105;x++){
     const t=1-((x-30)/75)*((x-30)/75);
     if(t<=0)continue;
@@ -98,26 +98,26 @@ function genHarbour(){
     for(let z=shoreZ-4;z<=shoreZ+1;z++){
       const hi=hidx(x,z);
       if(waterY[hi]>0||inBay(x,z)){
-        for(let y=4;y<=7;y++)setV(x,y,z,P.wallStone); // quay wall into the water
+        for(let y=4;y<=7;y++)setV(x,y,z,P.concrete); // quay wall into the water
         continue;
       }
       const g=heights[hi];
-      for(let y=Math.min(g,7);y<=7;y++)setV(x,y,z,P.wallStone);
-      setV(x,7,z,P.lightStone);
+      for(let y=Math.min(g,7);y<=7;y++)setV(x,y,z,P.concrete);
+      setV(x,7,z,P.concreteL);
       markBlocked(x,z,x,z);
     }
   }
-  // repaint the harbour road over the re-flattened ground
+  // repaint the dock road over the re-flattened ground
   const roadPts=[[0,161],[-6,185],[-16,205],[-24,222]];
   for(let i=0;i<roadPts.length-1;i++){
     const [ax,az]=roadPts[i],[bx,bz]=roadPts[i+1];
     const steps=Math.max(Math.abs(bx-ax),Math.abs(bz-az));
     for(let s=0;s<=steps;s++){
       const t=s/steps;const px=Math.round(lerp(ax,bx,t)),pz=Math.round(lerp(az,bz,t));
-      for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)paintStreet(px+dx,pz+dz,pz+dz,i===0?P.lightStone:P.dirt);
+      for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)paintStreet(px+dx,pz+dz,pz+dz,i===0?P.concreteL:P.asphalt);
     }
   }
-  // 6 wooden piers with moored sampans (hulls face-connected to the pier decks)
+  // 6 cargo piers with moored barges (hulls face-connected to the pier decks)
   const piers=[-25,-5,15,35,55,75];
   for(const px of piers){
     const t=1-((px-30)/75)*((px-30)/75);
@@ -126,49 +126,51 @@ function genHarbour(){
     for(let z=z0;z<=z0+20;z++){
       const hi=hidx(px,z);
       if(!inBay(px,z)&&waterY[hi]<=0){
-        for(let y=1;y<=7;y++)setV(px,y,z,P.wood); // legs + deck on the land side
+        for(let y=1;y<=7;y++)setV(px,y,z,P.steelD); // legs + deck on the land side
       }else{
-        setV(px,7,z,P.wood); // deck over water
-        if((z-z0)%5===0){setV(px,4,z,P.woodDark);setV(px,5,z,P.woodDark);setV(px,6,z,P.woodDark);}
+        setV(px,7,z,P.steelD); // deck over water
+        if((z-z0)%5===0){setV(px,4,z,P.carbon);setV(px,5,z,P.carbon);setV(px,6,z,P.carbon);}
+        if(((z-z0)/5|0)%2===0)setV(px,7,z,P.neonAmber); // pier edge marker
       }
     }
-    // two sampans moored along the pier, over the water
+    // two cargo barges moored along the pier, over the water
     for(const bz of [z0+12,z0+18]){
       for(const side of [-1,1]){
         const bx=px+side;
         for(let dz=-2;dz<=2;dz++){
-          setV(bx,6,bz+dz,P.woodDark);
-          if(Math.abs(dz)<2)setV(bx,7,bz+dz,P.wood);
+          setV(bx,6,bz+dz,P.carbon);
+          if(Math.abs(dz)<2)setV(bx,7,bz+dz,P.steelD);
         }
-        setV(bx,7,bz,P.trunk);setV(bx,8,bz,P.plaster); // mast + sail
+        setV(bx,7,bz,P.steelM);setV(bx,8,bz,P.holoGlass); // mast + container
       }
     }
     markBlocked(px-2,z0,px+2,z0+20);
   }
-  // lighthouse lantern tower
+  // beacon spire (the searchlight lives here — c09.buildLighthouseBeam)
   const lx=-42,lz=228;
   const gl=groundAt(lx,lz);
   for(let y=gl;y<=gl+14;y++){
     const rr=y<gl+10?3:2;
-    fillDisc(lx,lz,y,rr,y%4===0?P.lightStone:P.wallStone);
+    fillDisc(lx,lz,y,rr,y%4===0?P.concreteL:P.concrete);
   }
-  fillDisc(lx,lz,gl+15,3,P.darkStone);
-  setV(lx,gl+15,lz,P.lantern);setV(lx+1,gl+15,lz,P.lantern);setV(lx-1,gl+15,lz,P.lantern);setV(lx,gl+15,lz+1,P.lantern);setV(lx,gl+15,lz-1,P.lantern);
-  fillDisc(lx,lz,gl+16,2,P.darkStone);
-  setV(lx,gl+17,lz,P.goldBright);
+  fillDisc(lx,lz,gl+15,3,P.carbon);
+  setV(lx,gl+15,lz,P.neonCyan);setV(lx+1,gl+15,lz,P.neonCyan);setV(lx-1,gl+15,lz,P.neonCyan);setV(lx,gl+15,lz+1,P.neonCyan);setV(lx,gl+15,lz-1,P.neonCyan);
+  fillDisc(lx,lz,gl+16,2,P.carbon);
+  setV(lx,gl+17,lz,P.neonWhite);
   markBlocked(lx-4,lz-4,lx+4,lz+4);
-  // fish-market sheds with tarp roofs
-  const tarps=[P.norenIndigo,P.awning,P.norenOchre,P.red1];
+  // freight-market sheds with canopy roofs
+  const tarps=[P.signIndigo,P.canopy,P.signAmber,P.slate2];
   for(let s=0;s<5;s++){
     const sx=-64+s*12,sz=196+((s%2)*8);
     const g=groundAt(sx,sz);
-    for(const [ox,oz] of [[-3,-2],[3,-2],[-3,2],[3,2]])setV(sx+ox,g,sz+oz,P.wood);
+    for(const [ox,oz] of [[-3,-2],[3,-2],[-3,2],[3,2]])setV(sx+ox,g,sz+oz,P.steelD);
     for(let x=sx-3;x<=sx+3;x++)for(let z=sz-2;z<=sz+2;z++)setV(x,g+1,z,tarps[s%4]);
-    setV(sx,g,sz,P.wood);setV(sx,g+1,sz,P.gravel);
+    setV(sx,g,sz,P.steelD);setV(sx,g+1,sz,P.grit);
+    setV(sx,g+2,sz,P.neonLime); // shed marker light
   }
-  // harbour temple: a small 3-tier pagoda for the district
+  // dock shrine: a small 3-tier shrine tower for the district
   buildPagoda(60,188,groundAt(60,188),3,5,5,ROOF_STYLES.copper,1);
-  // fishing village north of the bay
+  // dock village north of the bay
   const vills=[[-30,175],[-10,172],[10,176],[30,171],[-50,180],[80,182],[95,190],[-70,190]];
   for(const [vx,vz] of vills){
     if(inBay(vx,vz))continue;
@@ -180,14 +182,14 @@ function genHarbour(){
 }
 
 function farmHouse(x,z,g){
-  const w=5,d=4;
-  fillBox(x-2,g,z-1,x+2,g+3,z+2,P.plaster);
+  // container shack: steel box, window strip, neon sign, solar roof
+  fillBox(x-2,g,z-1,x+2,g+3,z+2,P.steelD);
   for(let xx=x-2;xx<=x+2;xx++){setV(xx,g+2,z-1,P.window);}
-  setV(x,g,z-1,P.woodDark);setV(x,g+1,z-1,P.woodDark);
-  setV(x,g+2,z-2,P.norenOchre);
-  for(let k=0;k<=3;k++){
-    fillBox(x-3+k,g+4-k,z-2,x+3-k,g+4-k,z+2,k===0?P.thatch2:P.thatch1);
-  }
+  setV(x,g,z-1,P.carbon);setV(x,g+1,z-1,P.carbon);
+  setV(x,g+2,z-2,P.signAmber);
+  for(let k=-2;k<=2;k++)setV(x+k,g+4,z,P.solar);
+  for(let k=-2;k<=2;k++)setV(x+k,g+4,z+1,P.solar);
+  setV(x-2,g+4,z-1,P.neonLime);
   markBlocked(x-3,z-2,x+3,z+2);
 }
 
@@ -211,7 +213,7 @@ function genToriiMountain(){
     px=Math.min(px,riverX(pz)-riverW(pz)/2-10);
     pts.push([Math.round(px),Math.round(pz)]);
   }
-  // dirt path + 60 torii gates standing 2 apart
+  // gravel path + 60 neon gates standing 2 apart
   let s=0;const gateEvery=2.2;let nextGate=4;let gates=0;
   for(let i=0;i<pts.length-1;i++){
     const [ax,az]=pts[i],[cxx,cz]=pts[i+1];
@@ -224,7 +226,7 @@ function genToriiMountain(){
         if(x<-320||x>=320||z<-320||z>=320)continue;
         const hi=hidx(x,z);
         if(waterY[hi]>0)continue;
-        setV(x,heights[hi]-1,z,P.dirt);
+        setV(x,heights[hi]-1,z,P.grit);
       }
       if(steps>0)s++;
       if(s>=nextGate&&gates<60){
@@ -234,10 +236,10 @@ function genToriiMountain(){
       }
     }
   }
-  // summit shrine: terrace + small 3-tier pagoda
+  // summit shrine: terrace + small 3-tier shrine tower
   const gS=groundAt(bx,bz);
-  fillDisc(bx,bz,gS-1,6,P.wallStone);
-  fillDisc(bx,bz,gS,5,P.lightStone);
+  fillDisc(bx,bz,gS-1,6,P.concrete);
+  fillDisc(bx,bz,gS,5,P.concreteL);
   buildPagoda(bx,bz,gS+1,3,4,4,ROOF_STYLES.red,1);
   stoneLantern(bx-6,bz);stoneLantern(bx+6,bz);
   markBlocked(bx-8,bz-8,bx+8,bz+8);
@@ -247,21 +249,83 @@ function toriiGate(x,z,along){
   const g=groundAt(x,z);
   if(g<6)return;
   // posts stand perpendicular to the path; each reaches its own ground
-  // (y0 never below g+2 so the nuki always finds a post)
+  // (y0 never below g+2 so the nuki always finds a post) — all glowing red
   for(const s of [-2,2]){
     const gx=along?x:x+s, gz=along?z+s:z;
     const y0=Math.min(groundAt(gx,gz)-1,g+2);
-    for(let y=y0;y<=g+5;y++)setV(gx,y,gz,P.torii);
-    setV(gx,g+6,gz,P.torii);
+    for(let y=y0;y<=g+5;y++)setV(gx,y,gz,P.neonRed);
+    setV(gx,g+6,gz,P.neonRed);
   }
   // kasagi (top beam) with upswept ends, nuki (lower beam)
   if(along){
-    for(let k=-4;k<=4;k++)setV(x,g+5,z+k,P.torii);
-    setV(x,g+6,z-4,P.torii);setV(x,g+6,z+4,P.torii);
-    for(let k=-2;k<=2;k++)setV(x,g+3,z+k,P.torii);
+    for(let k=-4;k<=4;k++)setV(x,g+5,z+k,P.neonRed);
+    setV(x,g+6,z-4,P.neonRed);setV(x,g+6,z+4,P.neonRed);
+    for(let k=-2;k<=2;k++)setV(x,g+3,z+k,P.neonRed);
   }else{
-    for(let k=-4;k<=4;k++)setV(x+k,g+5,z,P.torii);
-    setV(x-4,g+6,z,P.torii);setV(x+4,g+6,z,P.torii);
-    for(let k=-2;k<=2;k++)setV(x+k,g+3,z,P.torii);
+    for(let k=-4;k<=4;k++)setV(x+k,g+5,z,P.neonRed);
+    setV(x-4,g+6,z,P.neonRed);setV(x+4,g+6,z,P.neonRed);
+    for(let k=-2;k<=2;k++)setV(x+k,g+3,z,P.neonRed);
+  }
+}
+
+/* ================= MEGA-SPIRES ================= */
+// Very large terrain-scale towers rising out of the commercial grid:
+// concrete core, glowing vertical ribs, setbacks, crown beacon, antenna.
+function megaSpire(cx,cz,r,h,neonC){
+  const g=groundAt(cx,cz);
+  if(g<5||g+h+14>Y_MAX)return;
+  // plaza skirt
+  fillDisc(cx,cz,g-1,r+4,P.concreteL);
+  fillDisc(cx,cz,g,r+3,P.concrete);
+  let y=g,rad=r;
+  const phases=[[0.45,r],[0.3,r-2],[0.25,r-3]]; // setback sections
+  for(const [frac,rr] of phases){
+    const secH=Math.max(6,Math.round(h*frac));
+    for(let dy=0;dy<secH;dy++){
+      const yy=y+dy;
+      for(let dx=-rr;dx<=rr;dx++)for(let dz=-rr;dz<=rr;dz++){
+        const d2=dx*dx+dz*dz;
+        if(d2>rr*rr)continue;
+        const edge=d2>(rr-1)*(rr-1);
+        if(!edge){if(dy<secH-1)continue;} // hollow core, keep the top plate
+        let p=P.concrete;
+        const rib=((dx+dz+rr*2)%6)===0;
+        if(edge&&rib&&dy%2===0)p=neonC;                       // glowing ribs
+        else if(edge&&(dy%9)===8)p=neonC;                      // band floors
+        else if(edge&&dy===secH-1)p=P.trim;
+        setV(cx+dx,yy,cz+dz,p);
+      }
+    }
+    y+=secH;
+    // setback ledge ring
+    fillDisc(cx,cz,y,rr+1,P.slate3);
+    ringDisc(cx,cz,y,rr+1,neonC);
+    rad=rr-1;
+  }
+  // crown + antenna
+  fillDisc(cx,cz,y,Math.max(2,rad),P.slate2);
+  ringDisc(cx,cz,y,Math.max(2,rad),P.neonWhite);
+  const antH=Math.min(10,Y_MAX-2-y);
+  for(let k=0;k<antH;k++)setV(cx,y+1+k,cz,k>antH-3?P.neonWhite:P.chrome);
+  // the tower eats the block: no citizen routing through it
+  for(let dz=-r-2;dz<=r+2;dz++)for(let dx=-r-2;dx<=r+2;dx++){
+    if(dx*dx+dz*dz>(r+2)*(r+2))continue;
+    const x=cx+dx,z=cz+dz;
+    if(x<-320||x>=320||z<-320||z>=320)continue;
+    roadY[hidx(x,z)]=-1;
+  }
+  markBlocked(cx-r-5,cz-r-5,cx+r+5,cz+r+5);
+}
+function genMegaSpires(){
+  const spires=[[-76,-84,8,72,P.neonCyan],[84,-84,8,64,P.neonMagenta],
+    [-84,116,7,58,P.neonAmber],[108,132,7,56,P.neonLime],[-124,-112,7,52,P.neonViolet]];
+  for(const [cx,cz,r,h,c] of spires){
+    megaSpire(cx,cz,r,h,c);
+    // remove plots the tower now owns
+    for(let i=plots.length-1;i>=0;i--){
+      const pl=plots[i];
+      const px=pl.x0+pl.w/2,pz=pl.z0+pl.d/2;
+      if(Math.hypot(px-cx,pz-cz)<r+6)plots.splice(i,1);
+    }
   }
 }

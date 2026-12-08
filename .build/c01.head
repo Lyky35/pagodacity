@@ -3,38 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voxel Pagoda City</title>
+<title>Neon Pagoda City</title>
 <link rel="icon" href="data:,">
 <style>
-  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0a0f18;font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b0614;font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;}
   canvas{display:block;}
-  #overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(1200px 800px at 50% 40%,#16233a 0%,#0a0f18 70%);color:#dfe8f4;z-index:50;transition:opacity .6s;}
+  #overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(1200px 800px at 50% 40%,#241035 0%,#0b0614 70%);color:#dfe8f4;z-index:50;transition:opacity .6s;}
   #overlay.done{opacity:0;pointer-events:none;}
   #overlay h1{font-size:20px;letter-spacing:.35em;font-weight:600;margin:0 0 18px;text-align:center;}
-  #barWrap{width:280px;height:6px;background:#22304a;border-radius:3px;overflow:hidden;}
-  #bar{height:100%;width:0%;background:linear-gradient(90deg,#e8a33d,#d05a43);transition:width .15s;}
+  #barWrap{width:280px;height:6px;background:#2a1a44;border-radius:3px;overflow:hidden;}
+  #bar{height:100%;width:0%;background:linear-gradient(90deg,#35e0ff,#ff2ad4);transition:width .15s;}
   #ovText{margin-top:12px;font-size:12px;color:#8fa3c0;letter-spacing:.12em;}
   #hud{position:fixed;top:14px;left:16px;z-index:20;pointer-events:none;color:#e8eef8;text-shadow:0 1px 3px rgba(0,0,0,.7);}
   #hud .title{font-size:15px;font-weight:700;letter-spacing:.3em;}
   #hud .hint{font-size:11px;color:#aebcd4;margin-top:4px;line-height:1.5;}
   #hud .clock{font-size:22px;font-weight:600;margin-top:8px;font-variant-numeric:tabular-nums;}
   #hud .seed{font-size:11px;color:#aebcd4;margin-top:2px;}
-  #panel{position:fixed;top:14px;right:14px;z-index:30;width:242px;background:rgba(16,24,40,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.09);border-radius:12px;color:#dfe8f4;font-size:12px;}
+  #panel{position:fixed;top:14px;right:14px;z-index:30;width:242px;background:rgba(22,10,40,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.09);border-radius:12px;color:#dfe8f4;font-size:12px;}
   #panelHead{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;cursor:pointer;user-select:none;font-weight:600;letter-spacing:.08em;}
   #panelBody{padding:0 12px 12px;}
   #panel.collapsed #panelBody{display:none;}
   .row{display:flex;justify-content:space-between;align-items:center;margin:7px 0;gap:8px;}
   .row label{color:#9fb0ca;}
-  .row input[type=range]{flex:1;accent-color:#e8a33d;min-width:60px;}
-  .row select{background:#22304a;color:#dfe8f4;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:2px 4px;accent-color:#e8a33d;}
-  .row input[type=checkbox]{accent-color:#e8a33d;}
+  .row input[type=range]{flex:1;accent-color:#35e0ff;min-width:60px;}
+  .row select{background:#2a1a44;color:#dfe8f4;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:2px 4px;accent-color:#35e0ff;}
+  .row input[type=checkbox]{accent-color:#35e0ff;}
   .row .val{width:40px;text-align:right;color:#e8eef8;font-variant-numeric:tabular-nums;}
   .toggles{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin:6px 0;}
   .toggles label{display:flex;gap:5px;align-items:center;color:#9fb0ca;cursor:pointer;}
   #stats{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);color:#8fa3c0;font-size:11px;line-height:1.6;}
   #fps{color:#7fd08f;}
-  button.mini{background:#22304a;border:1px solid rgba(255,255,255,.12);color:#dfe8f4;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px;}
-  button.mini:hover{background:#2c3d5e;}
+  button.mini{background:#2a1a44;border:1px solid rgba(255,255,255,.12);color:#dfe8f4;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px;}
+  button.mini:hover{background:#3a2a5e;}
   @media (max-width:700px){#panel{width:200px;}}
 </style>
 <script type="importmap">
@@ -48,9 +48,9 @@
 </script>
 </head>
 <body>
-<div id="overlay"><h1>VOXEL PAGODA CITY</h1><div id="barWrap"><div id="bar"></div></div><div id="ovText">Building the city… 0%</div></div>
+<div id="overlay"><h1>NEON PAGODA CITY</h1><div id="barWrap"><div id="bar"></div></div><div id="ovText">Building the city… 0%</div></div>
 <div id="hud">
-  <div class="title">VOXEL PAGODA CITY</div>
+  <div class="title">NEON PAGODA CITY</div>
   <div class="hint">drag to orbit · scroll to zoom · right-drag to pan<br>T fast-forward · 1-8 views · N new city</div>
   <div class="clock" id="clock">--:--</div>
   <div class="seed" id="seedLabel">seed …</div>

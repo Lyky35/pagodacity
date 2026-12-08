@@ -1,15 +1,15 @@
-# 🏯 Voxel Pagoda City
+# 🌆 Neon Pagoda City
 
-A huge, living, procedurally generated Japanese city of pagodas — built as **one self-contained `index.html`** (no build step, no assets, Three.js from CDN).
+A huge, living, procedurally generated cyberpunk megacity with a neon-lit pagoda heart — built as **one self-contained `index.html`** (no build step, no assets, Three.js from CDN).
 
-![voxel pagoda city](https://img.shields.io/badge/three-0.186.1-blue) ![seeded](https://img.shields.io/badge/seed-deterministic-orange)
+![neon pagoda city](https://img.shields.io/badge/three-0.186.1-blue) ![seeded](https://img.shields.io/badge/seed-deterministic-orange)
 
 ## What it is
 
-- A 640 × 640 voxel island with a walled imperial city: grand 13-tier pagoda, palace, temple hill with a 5-pagoda cluster, castle tenshu, harbour, and a mountain path of 60 torii gates.
-- Everything is generated from a seed: terrain → river & canals → city wall → street plan → districts → landmarks → houses → bridges → lanterns → trees → rice terraces → meshing → life.
+- A 640 × 640 voxel island with a firewall-ringed megacity: 13-tier grand shrine-spire, corpo palace, shrine hill with a 5-tower cluster, Arasaka-class corporate tower, dockyard, a mountain path of glowing torii gates, and five mega-spires.
+- Everything is generated from a seed: terrain → channel & canals → firewall → street plan → districts → landmarks → cyber-tenements → skyway bridges → neon → bioluminescent flora → hydroponic farms → meshing → traffic & life.
 - Same seed, same city, on every machine. Share a city as a link: `index.html?seed=12345`.
-- Chunked greedy-ish face meshing with per-vertex ambient occlusion, day/night cycle, bloom, instanced citizens, boats, koi, birds, petals, fireflies and a night sky-lantern festival.
+- Chunked face meshing with per-vertex ambient occlusion, night-first day/night cycle, heavy bloom, glowing neon palette, instanced flying cars on lane networks, patrol drones, rain, citizens with glowing visors, cargo barges, bio-koi, holo lanterns, data motes, rooftop cats and a smog sky.
 
 ## Run it
 
@@ -22,6 +22,6 @@ python3 -m http.server
 ## Controls
 
 - drag to orbit · scroll to zoom · right-drag to pan
-- `1`–`8` camera presets (overview, grand pagoda, palace, temple hill, castle, harbour, torii mountain, night festival)
+- `1`–`8` camera presets (skyline, grand spire, corpo palace, shrine hill, arasaka tower, dockyard, neon gate trail, night market)
 - `T` fast-forward time (1× / 20×) · `N` new city (random seed)
-- Top-right panel: time, speed, bloom, exposure, fog, quality, life toggles.
+- Top-right panel: time, speed, bloom, exposure, smog/fog, quality, and toggles for citizens, traffic, rain, lanterns, smog and stars.

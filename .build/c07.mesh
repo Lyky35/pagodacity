@@ -148,11 +148,11 @@ function makeChunkGeometry(d,withWin){
 
 /* ================= WATER ================= */
 // One shared shader for sea and inland water:
-//  - four travelling sine octaves displaced in the vertex stage, with the
-//    analytic gradient reused as the wave normal (so reflections ripple)
+//  - travelling sine octaves displaced in the vertex stage, analytic gradient
+//    reused as the wave normal (so reflections ripple)
 //  - fresnel-weighted reflection sampled from a cube camera render of the
-//    scene (pagodas, castle and sky actually mirror in the water)
-//  - depth tint from a per-vertex attribute, sun glint as a tight specular
+//    scene (neon towers and sky actually mirror in the water)
+//  - depth tint from a per-vertex attribute, glint as a tight specular
 let seaMesh=null, inlandWater=null, cubeRT=null, cubeCam=null;
 let refrEvery=6; // refresh the reflection cube every N frames
 const waterUni={
@@ -160,10 +160,10 @@ const waterUni={
   uEnv:{value:null},
   uSunDir:{value:new THREE.Vector3(0,1,0)},
   uSunCol:{value:new THREE.Color(1,1,1)},
-  // lighthouse beam projection (shared by sea + inland water shaders)
+  // searchlight beam projection (shared by sea + inland water shaders)
   uBeamPos:{value:new THREE.Vector3(0,-999,0)},
   uBeamDir:{value:new THREE.Vector3(0,0,1)},
-  uBeamCol:{value:new THREE.Color(0xffd9a0)},
+  uBeamCol:{value:new THREE.Color(0x9adfff)},
   uBeamI:{value:0},
   uBeamAng:{value:0.115}
 };
@@ -223,7 +223,7 @@ void main(){
   vec3 col=mix(base,refl,clamp(fres*1.2,0.0,1.0));
   vec3 hv=normalize(uSunDir+v);
   col+=uSunCol*pow(max(dot(n,hv),0.0),180.0)*1.2;
-  // lighthouse beam: soft-edged cone projected onto the water surface
+  // searchlight beam: soft-edged cone projected onto the water surface
   vec3 bv=vW-uBeamPos;
   float bd=length(bv);
   bv/=max(bd,0.001);
@@ -263,21 +263,22 @@ function buildSea(){
   }
   geo.setAttribute('aTint',new THREE.Float32BufferAttribute(tint,1));
   geo.setAttribute('aDrop',new THREE.Float32BufferAttribute(drop,1));
-  seaMesh=new THREE.Mesh(geo,waterMaterial(new THREE.Color(0x1d3f5e),new THREE.Color(0x3d8fa6),{amp:1.0,freq:1.0,nrm:2.2},0.94,true));
+  // chem-lit harbour water: near-black violet depths, toxic teal shallows
+  seaMesh=new THREE.Mesh(geo,waterMaterial(new THREE.Color(0x070312),new THREE.Color(0x0e4a52),{amp:1.0,freq:1.0,nrm:2.2},0.94,true));
   seaMesh.position.y=SEA_Y-0.25;
   seaMesh.frustumCulled=false; // waves displace past the flat bounds
   seaMesh.renderOrder=1;
   return seaMesh;
 }
 function buildInlandWater(){
-  // merged quads over every water column (river, canals, moat, ponds, rice terraces)
+  // merged quads over every water column (river, canals, moat, pools, hydro farms)
   const pos=[],nor=[],col=[];
-  const c=[0.24,0.56,0.65];
+  const c=[0.16,0.42,0.48];
   for(let z=-320;z<320;z++)for(let x=-320;x<320;x++){
     const hi=hidx(x,z);
     const L=waterY[hi];
     if(L<=0)continue;
-    if(getV(x,L-1,z)!==0)continue; // covered (rice tufts, bridges)
+    if(getV(x,L-1,z)!==0)continue; // covered (crop tufts, bridges)
     const y=L-0.22;
     pos.push(x,y,z, x,y,z+1, x+1,y,z+1, x+1,y,z);
     for(let k=0;k<4;k++){nor.push(0,1,0);col.push(c[0],c[1],c[2]);}
@@ -295,7 +296,7 @@ function buildInlandWater(){
   for(let i=0;i<nq;i++){const b=i*4;idx.push(b,b+1,b+2,b,b+2,b+3);}
   g.setIndex(idx);
   g.computeBoundingSphere();
-  inlandWater=new THREE.Mesh(g,waterMaterial(new THREE.Color(0x16455c),new THREE.Color(0x3d8fa6),{amp:0.10,freq:5.0,nrm:1.6},0.8,false));
+  inlandWater=new THREE.Mesh(g,waterMaterial(new THREE.Color(0x050a14),new THREE.Color(0x0e4a52),{amp:0.10,freq:5.0,nrm:1.6},0.8,false));
   inlandWater.frustumCulled=false;
   inlandWater.renderOrder=2;
   return inlandWater;
