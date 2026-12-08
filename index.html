@@ -1067,22 +1067,21 @@ function house(pl){
   if(g<5||g>Y_MAX-14)return;
   // --- construction style, deterministic per plot
   const s=hash01(x0*13+7,z0*11+3);
-  let style=s<0.16?'kura':s<0.40?'shop':s<0.62?'minka':s<0.84?'machiya':'inn';
-  if(pl.district===districtOf.merchant&&style==='kura')style='shop';
+  let style=s<0.14?'kura':s<0.36?'shop':s<0.56?'minka':s<0.8?'machiya':'inn';
+  if(pl.district===districtOf.merchant&&style!=='minka')style='mansion';
   if(pl.district===districtOf.craft&&style==='minka')style='shop';
   if(pl.district===districtOf.harbour&&style==='inn')style='shop';
+  const rich=style==='mansion'||style==='inn';
   const stories=(style==='shop'||style==='minka')?1:2;
   const dark=hash01(x0*5,z0*3)<0.25;
-  const wallC=style==='minka'?P.dirt:(style==='kura'||!dark)?P.plaster:P.woodDark;
+  const wallC=style==='minka'?P.dirt:(style==='mansion'||style==='kura'||!dark)?P.plaster:P.woodDark;
   const faceNorth=hash01(x0+1,z0+1)<0.5;
   const x1=x0+w-1,z1=z0+d-1;
   const yTop=g+stories*4-1;
   const streetZ=faceNorth?z0:z1;
-  // shoji window bands on every face; P.window voxels light up at night
-  const band=style==='kura'?[g+6,g+7]
-    :style==='shop'?[g+1,g+2]
-    :stories===2?[g+2,g+3,g+5,g+6]:[g+2,g+3];
-  const winStep=style==='kura'?4:style==='shop'?2:3;
+  const over=rich?2:1;                 // deep eaves on the rich builds
+  // framed 2x2 shoji blocks: timber bands (m%3) with window clusters between
+  const pairs=stories===2?[[g+2,g+3],[g+5,g+6]]:(style==='shop'?[g+1,g+2]:[g+2,g+3]);
   // hollow walls — each edge column starts at its own ground so slopes
   // never leave a floating wall base
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
@@ -1094,10 +1093,14 @@ function house(pl){
       const onX=x===x0||x===x1;
       const hor=onX?z-z0:x-x0;
       const span=onX?d:w;
-      if(hor%winStep===1&&hor>0&&hor<span-1&&band.indexOf(y)>=0)p=P.window;
+      if(hor>0&&hor<span-1){
+        const m=hor&3;
+        if(m===0||m===3){for(const pr of pairs)if(y>=pr[0]-1&&y<=pr[1]+1)p=P.woodDark;}
+        else if(m===1||m===2){for(const pr of pairs)if(y===pr[0]||y===pr[1])p=P.window;}
+      }
       // street-face lattice on the timber townhouses
       const sf=z===streetZ;
-      if((style==='machiya'||style==='inn')&&sf&&((x&1)===0)&&(y===g+1||y===g+2||(stories===2&&y===g+5)))p=P.window;
+      if((style==='machiya'||style==='inn'||style==='mansion')&&sf&&((x&1)===0)&&(y===g+1||y===g+2||(stories===2&&y===g+5)))p=P.window;
       if(sf&&(x===x0||x===x1))p=P.woodDark;
       setV(x,y,z,p);
     }
@@ -1111,46 +1114,49 @@ function house(pl){
   for(let y=Math.min(g,groundAt(dx,dz));y<=g+2;y++)setV(dx,y,dz,P.woodDark);
   const noren=[P.norenIndigo,P.norenRed,P.norenOchre][Math.floor(hash01(dx,dz)*3)];
   setV(dx,g+3,faceNorth?dz-1:dz+1,noren);
-  // --- roof: hip (kura/inn), steep thatch gable (minka), tile gable (rest)
-  const roofA=style==='minka'?P.thatch1:P.roof1;
-  const roofB=style==='minka'?P.thatch2:P.roof2;
-  const edgeC=style==='minka'?P.thatch2:P.roofEdge;
-  const hip=style==='kura'||style==='inn';
+  // --- roof: hip (kura/inn/mansion), steep thatch gable (minka), tile gable (rest)
+  const roofA=style==='minka'?P.thatch1:(rich||style==='kura'?P.slate2:P.roof1);
+  const roofB=style==='minka'?P.thatch2:(rich||style==='kura'?P.slate1:P.roof2);
+  const edgeC=style==='minka'?P.thatch2:(rich||style==='kura'?P.slate3:P.roofEdge);
+  const finialC=rich?P.gold:P.darkStone;
+  const hip=style==='kura'||style==='inn'||style==='mansion';
   const step=style==='minka'?0.9:0.55;
-  const hw=Math.floor(w/2)+1;
+  const hw=Math.floor(w/2)+over;
   const ridgeX=Math.floor((x0+x1)/2);
   const zc=Math.floor((z0+z1)/2);
+  const zA=z0-over,zB=z1+over;
   const ridgeY=yTop+1+Math.round(hw*step);
   if(hip){
     for(let k=0;k<=hw;k++){
       const y=yTop+1+Math.round(k*step);
       const xa=ridgeX-hw+k,xb=ridgeX+hw-k;
-      const za=Math.min(z0-1+k,zc),zf=Math.max(z1+1-k,zc);
+      const za=Math.min(zA+k,zc),zf=Math.max(zB-k,zc);
       fillBox(xa,y,za,xb,y,zf,k>=hw?roofB:(k===0?edgeC:roofA));
     }
   }else{
     for(let k=0;k<=hw;k++){
       const y=yTop+1+Math.round(k*step);
-      fillBox(ridgeX-hw+k,y,z0-1,ridgeX-hw+k,y,z1+1,k===0?edgeC:roofA);
-      fillBox(ridgeX+hw-k,y,z0-1,ridgeX+hw-k,y,z1+1,k===0?edgeC:roofA);
+      fillBox(ridgeX-hw+k,y,zA,ridgeX-hw+k,y,zB,k===0?edgeC:roofA);
+      fillBox(ridgeX+hw-k,y,zA,ridgeX+hw-k,y,zB,k===0?edgeC:roofA);
     }
     for(let k=0;k<hw;k++){
       const y=yTop+1+Math.round(k*step);
-      fillBox(ridgeX-hw+k,y,z0-1,ridgeX+hw-k,y,z1+1,k<hw-1?roofA:roofB);
+      fillBox(ridgeX-hw+k,y,zA,ridgeX+hw-k,y,zB,k<hw-1?roofA:roofB);
     }
     // thick thatch ridge cap on minka, tile ridge otherwise
-    fillBox(ridgeX,ridgeY,z0-1,ridgeX,style==='minka'?ridgeY+1:ridgeY,z1+1,style==='minka'?roofB:edgeC);
+    fillBox(ridgeX,ridgeY,zA,ridgeX,style==='minka'?ridgeY+1:ridgeY,zB,style==='minka'?roofB:edgeC);
     // gable ends
     for(let k=0;k<hw;k++){
       const y=yTop+1+Math.round(k*step);
       const half=hw-k;
       for(let x=ridgeX-half+1;x<=ridgeX+half-1;x++){setV(x,y,z0,wallC);setV(x,y,z1,wallC);}
     }
-    // ridge-end ornaments
-    setV(ridgeX,ridgeY+1,z0-1,P.darkStone);
-    setV(ridgeX,ridgeY+1,z1+1,P.darkStone);
+    setV(ridgeX,yTop+2,z0,P.window);   // gable vent window
+    setV(ridgeX,yTop+2,z1,P.window);
+    setV(ridgeX,ridgeY+1,zA,finialC);  // ridge-end ornaments
+    setV(ridgeX,ridgeY+1,zB,finialC);
   }
-  // --- detail pass: stone footing, timber framing, ring beams
+  // --- detail pass: two-course plinth, timber framing, ring beams
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
     const edge=x===x0||x===x1||z===z0||z===z1;
     if(!edge)continue;
@@ -1158,30 +1164,41 @@ function house(pl){
     for(let y=yb;y<=yTop;y++){
       const v=getV(x,y,z);
       if(v!==wallC&&v!==P.woodDark)continue; // never touch windows / noren
-      if(y===yb)setV(x,y,z,P.wallStone);                    // stone footing course
-      else if(y===g+3||y===yTop)setV(x,y,z,P.woodDark);     // ring beams
-      else if(((x*7+z*3)%5)===0)setV(x,y,z,P.woodDark);     // vertical timber posts
+      if(y===yb||y===yb+1)setV(x,y,z,P.wallStone);           // plinth courses
+      else if(y===g+3||y===yTop)setV(x,y,z,P.woodDark);      // ring beams
+      else if(((x*7+z*3)%(rich?4:5))===0)setV(x,y,z,P.woodDark); // timber posts
     }
   }
   const oz=faceNorth?dz-1:dz+1;
-  if(stories===2){ // balcony: rail + posts projecting one voxel off the street face
-    const bz=oz;
-    for(let x=x0;x<=x1;x++){
+  if(stories===2){ // skirt eave band at first-floor ceiling line
+    for(let x=x0-1;x<=x1+1;x++){setV(x,g+4,z0-1,edgeC);setV(x,g+4,z1+1,edgeC);}
+    for(let z=z0-1;z<=z1+1;z++){setV(x0-1,g+4,z,edgeC);setV(x1+1,g+4,z,edgeC);}
+    // veranda: rail + posts one voxel off every face
+    for(let x=x0-1;x<=x1+1;x++)for(const bz of [z0-1,z1+1]){
       setV(x,g+5,bz,P.woodDark);
       if(((x-x0)&1)===0)setV(x,g+4,bz,P.woodDark);
+    }
+    for(let z=z0-1;z<=z1+1;z++)for(const bx of [x0-1,x1+1]){
+      setV(bx,g+5,z,P.woodDark);
+      if(((z-z0)&1)===0)setV(bx,g+4,z,P.woodDark);
     }
   }
   if(style==='shop'){ // awning over the window band + hanging sign board
     for(let x=x0+1;x<=x1-1;x++)if(x!==dx)setV(x,g+3,oz,P.awning);
     setV(dx-2,g+2,oz,P.wood);
   }
-  if(style==='inn'){ // red lantern beside the door, indigo on the other side
-    setV(dx-1,g+3,oz,P.lanternRed);
-  }
+  if(style==='inn')setV(dx-1,g+3,oz,P.lanternRed);
   setV(dx+1,g+3,oz,P.lantern);   // hung door lantern (glow bucket)
   setV(dx,g,oz,P.lightStone);              // doorstep stone
+  if(style==='mansion'&&d>=9){ // front yard: stone lantern + clipped shrubs
+    stoneLantern(x0+1,z0+1);
+    for(let k=0;k<3;k++){
+      const bx=x1-1-k,bz=z0+2+((k*3)%4);
+      setV(bx,Math.min(g,groundAt(bx,bz)),bz,P.bush);
+    }
+  }
   ridgeSpots.push({x:ridgeX,y:ridgeY+1,z:zc,district:pl.district});
-  markBlocked(x0-1,z0-1,x1+1,z1+1);
+  markBlocked(x0-over-1,z0-over-1,x1+over+1,z1+over+1);
 }
 
 /* ================= BRIDGES ================= */
