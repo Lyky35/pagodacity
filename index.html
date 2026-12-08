@@ -1057,21 +1057,32 @@ async function genHouses(){
       markBlocked(pl.x0,pl.z0,pl.x0+pl.w-1,pl.z0+pl.d-1);
       continue;
     }
-    const merchant=pl.district===districtOf.merchant;
-    const stories=(h>0.72||(merchant&&h>0.45))?2:1;
-    house(pl,stories);
+    house(pl);
     if(i%64===63)await tick();
   }
 }
-function house(pl,stories){
+function house(pl){
   const {x0,z0,w,d}=pl;
   const g=groundAt(x0+Math.floor(w/2),z0+Math.floor(d/2));
   if(g<5||g>Y_MAX-14)return;
+  // --- construction style, deterministic per plot
+  const s=hash01(x0*13+7,z0*11+3);
+  let style=s<0.16?'kura':s<0.40?'shop':s<0.62?'minka':s<0.84?'machiya':'inn';
+  if(pl.district===districtOf.merchant&&style==='kura')style='shop';
+  if(pl.district===districtOf.craft&&style==='minka')style='shop';
+  if(pl.district===districtOf.harbour&&style==='inn')style='shop';
+  const stories=(style==='shop'||style==='minka')?1:2;
   const dark=hash01(x0*5,z0*3)<0.25;
-  const wallC=dark?P.woodDark:P.plaster;
-  const faceNorth=hash01(x0+1,z0+1)<0.5; // door side faces the street strip edge
+  const wallC=style==='minka'?P.dirt:(style==='kura'||!dark)?P.plaster:P.woodDark;
+  const faceNorth=hash01(x0+1,z0+1)<0.5;
   const x1=x0+w-1,z1=z0+d-1;
   const yTop=g+stories*4-1;
+  const streetZ=faceNorth?z0:z1;
+  // shoji window bands on every face; P.window voxels light up at night
+  const band=style==='kura'?[g+6,g+7]
+    :style==='shop'?[g+1,g+2]
+    :stories===2?[g+2,g+3,g+5,g+6]:[g+2,g+3];
+  const winStep=style==='kura'?4:style==='shop'?2:3;
   // hollow walls — each edge column starts at its own ground so slopes
   // never leave a floating wall base
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
@@ -1080,10 +1091,14 @@ function house(pl,stories){
     const yb=Math.min(g,groundAt(x,z));
     for(let y=yb;y<=yTop;y++){
       let p=wallC;
-      // lattice windows facing the street
-      const streetFace=faceNorth?z===z0:z===z1;
-      if(streetFace&&((x&1)===0)&&(y===g+1||y===g+2||(stories===2&&y===g+5)))p=P.window;
-      if(streetFace&&(x===x0||x===x1))p=P.woodDark;
+      const onX=x===x0||x===x1;
+      const hor=onX?z-z0:x-x0;
+      const span=onX?d:w;
+      if(hor%winStep===1&&hor>0&&hor<span-1&&band.indexOf(y)>=0)p=P.window;
+      // street-face lattice on the timber townhouses
+      const sf=z===streetZ;
+      if((style==='machiya'||style==='inn')&&sf&&((x&1)===0)&&(y===g+1||y===g+2||(stories===2&&y===g+5)))p=P.window;
+      if(sf&&(x===x0||x===x1))p=P.woodDark;
       setV(x,y,z,p);
     }
   }
@@ -1092,55 +1107,80 @@ function house(pl,stories){
     for(let y=Math.min(g,groundAt(px,pz));y<=yTop;y++)setV(px,y,pz,P.woodDark);
   // doorway + noren on the street face
   const dx=Math.floor((x0+x1)/2);
-  const dz=faceNorth?z0:z1;
+  const dz=streetZ;
   for(let y=Math.min(g,groundAt(dx,dz));y<=g+2;y++)setV(dx,y,dz,P.woodDark);
   const noren=[P.norenIndigo,P.norenRed,P.norenOchre][Math.floor(hash01(dx,dz)*3)];
   setV(dx,g+3,faceNorth?dz-1:dz+1,noren);
-  // gabled roof along the plot depth, grey tiles in the city
-  const roofC1=hash01(x0,z0)<0.5?P.roof1:P.roof1;
+  // --- roof: hip (kura/inn), steep thatch gable (minka), tile gable (rest)
+  const roofA=style==='minka'?P.thatch1:P.roof1;
+  const roofB=style==='minka'?P.thatch2:P.roof2;
+  const edgeC=style==='minka'?P.thatch2:P.roofEdge;
+  const hip=style==='kura'||style==='inn';
+  const step=style==='minka'?0.9:0.55;
   const hw=Math.floor(w/2)+1;
   const ridgeX=Math.floor((x0+x1)/2);
-  for(let k=0;k<=hw;k++){
-    const y=yTop+1+Math.round(k*0.55);
-    // two sloping sides
-    for(let x=ridgeX-hw+k;x<=ridgeX-hw+k;x++){}
-    fillBox(ridgeX-hw+k,y,z0-1,ridgeX-hw+k,y,z1+1,k===0?P.roofEdge:roofC1);
-    fillBox(ridgeX+hw-k,y,z0-1,ridgeX+hw-k,y,z1+1,k===0?P.roofEdge:roofC1);
+  const zc=Math.floor((z0+z1)/2);
+  const ridgeY=yTop+1+Math.round(hw*step);
+  if(hip){
+    for(let k=0;k<=hw;k++){
+      const y=yTop+1+Math.round(k*step);
+      const xa=ridgeX-hw+k,xb=ridgeX+hw-k;
+      const za=Math.min(z0-1+k,zc),zf=Math.max(z1+1-k,zc);
+      fillBox(xa,y,za,xb,y,zf,k>=hw?roofB:(k===0?edgeC:roofA));
+    }
+  }else{
+    for(let k=0;k<=hw;k++){
+      const y=yTop+1+Math.round(k*step);
+      fillBox(ridgeX-hw+k,y,z0-1,ridgeX-hw+k,y,z1+1,k===0?edgeC:roofA);
+      fillBox(ridgeX+hw-k,y,z0-1,ridgeX+hw-k,y,z1+1,k===0?edgeC:roofA);
+    }
+    for(let k=0;k<hw;k++){
+      const y=yTop+1+Math.round(k*step);
+      fillBox(ridgeX-hw+k,y,z0-1,ridgeX+hw-k,y,z1+1,k<hw-1?roofA:roofB);
+    }
+    // thick thatch ridge cap on minka, tile ridge otherwise
+    fillBox(ridgeX,ridgeY,z0-1,ridgeX,style==='minka'?ridgeY+1:ridgeY,z1+1,style==='minka'?roofB:edgeC);
+    // gable ends
+    for(let k=0;k<hw;k++){
+      const y=yTop+1+Math.round(k*step);
+      const half=hw-k;
+      for(let x=ridgeX-half+1;x<=ridgeX+half-1;x++){setV(x,y,z0,wallC);setV(x,y,z1,wallC);}
+    }
+    // ridge-end ornaments
+    setV(ridgeX,ridgeY+1,z0-1,P.darkStone);
+    setV(ridgeX,ridgeY+1,z1+1,P.darkStone);
   }
-  // fill the roof prism between the two slopes
-  for(let k=0;k<hw;k++){
-    const y=yTop+1+Math.round(k*0.55);
-    fillBox(ridgeX-hw+k,y,z0-1,ridgeX+hw-k,y,z1+1,k<hw-1?roofC1:P.roof2);
-  }
-  fillBox(ridgeX,yTop+1+Math.round(hw*0.55),z0-1,ridgeX,yTop+1+Math.round(hw*0.55),z1+1,P.roofEdge);
-  // gable ends
-  for(let k=0;k<hw;k++){
-    const y=yTop+1+Math.round(k*0.55);
-    const half=hw-k;
-    for(let x=ridgeX-half+1;x<=ridgeX+half-1;x++){setV(x,y,z0,P.plaster);setV(x,y,z1,P.plaster);}
-  }
-  // --- detail pass: stone footing, timber framing, ring beams, balcony, doorstep
+  // --- detail pass: stone footing, timber framing, ring beams
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
     const edge=x===x0||x===x1||z===z0||z===z1;
     if(!edge)continue;
     const yb=Math.min(g,groundAt(x,z));
     for(let y=yb;y<=yTop;y++){
       const v=getV(x,y,z);
-      if(v!==wallC&&v!==P.woodDark)continue; // never touch lattice windows / noren
+      if(v!==wallC&&v!==P.woodDark)continue; // never touch windows / noren
       if(y===yb)setV(x,y,z,P.wallStone);                    // stone footing course
       else if(y===g+3||y===yTop)setV(x,y,z,P.woodDark);     // ring beams
       else if(((x*7+z*3)%5)===0)setV(x,y,z,P.woodDark);     // vertical timber posts
     }
   }
+  const oz=faceNorth?dz-1:dz+1;
   if(stories===2){ // balcony: rail + posts projecting one voxel off the street face
-    const bz=faceNorth?z0-1:z1+1;
+    const bz=oz;
     for(let x=x0;x<=x1;x++){
       setV(x,g+5,bz,P.woodDark);
       if(((x-x0)&1)===0)setV(x,g+4,bz,P.woodDark);
     }
   }
-  setV(dx,g,faceNorth?z0-1:z1+1,P.lightStone);              // doorstep stone
-  ridgeSpots.push({x:ridgeX,y:yTop+1+Math.round(hw*0.55)+1,z:Math.floor((z0+z1)/2),district:pl.district});
+  if(style==='shop'){ // awning over the window band + hanging sign board
+    for(let x=x0+1;x<=x1-1;x++)if(x!==dx)setV(x,g+3,oz,P.awning);
+    setV(dx-2,g+2,oz,P.wood);
+  }
+  if(style==='inn'){ // red lantern beside the door, indigo on the other side
+    setV(dx-1,g+3,oz,P.lanternRed);
+  }
+  setV(dx+1,g+3,oz,P.lantern);   // hung door lantern (glow bucket)
+  setV(dx,g,oz,P.lightStone);              // doorstep stone
+  ridgeSpots.push({x:ridgeX,y:ridgeY+1,z:zc,district:pl.district});
   markBlocked(x0-1,z0-1,x1+1,z1+1);
 }
 
